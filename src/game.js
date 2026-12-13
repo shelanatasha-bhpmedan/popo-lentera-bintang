@@ -929,6 +929,8 @@ function updPlayer(dt){
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   let wx=rx*ix+fx*iy,wz=rz*ix+fz*iy;
   if(kid.ride==='boat'){kidBoat(dt,wx,wz,Math.min(1,l),ix);return;}if(kid.ride==='swing'){kidSwing(dt);return;}if(kid.ride==='balloon'){kidFly(dt,wx,wz,Math.min(1,l),ix);return;}
+  if(keys.td&&P.dashCd<=0&&P.dash<=0&&state==='play')dashQ=true;
+  if((P.dashCd>0)!==P.dcd){P.dcd=P.dashCd>0;$('bDash').classList.toggle('cd',P.dcd);}
   if(dashQ){dashQ=false;if(P.dashCd<=0&&P.kb<=0&&(P.ground||!P.airDash)){let dx=wx,dz=wz;if(l<.15){dx=Math.sin(P.rot);dz=Math.cos(P.rot);}const dl=Math.hypot(dx,dz)||1;P.dvx=dx/dl*14;P.dvz=dz/dl*14;P.dash=.28;P.dashCd=.8;P.rot=Math.atan2(dx,dz);if(!P.ground)P.airDash=true;sfx.spin();burst(P.x,P.y+.4,P.z,8,0xbfe6ff,3,.12);}}
   if(P.dashCd>0)P.dashCd-=dt;if(P.wall>0)P.wall-=dt;
   if(P.dash>0){P.dash-=dt;P.vx=P.dvx;P.vz=P.dvz;if(P.vy<0)P.vy=0;}
@@ -1170,7 +1172,7 @@ function hold(el,down,up){let id=null;el.addEventListener('pointerdown',e=>{e.pr
   const end=e=>{if(e.pointerId===id){id=null;el.classList.remove('on');if(up)up();}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);}
 hold($('bJump'),()=>{if(state==='talk'){nextLine();return;}keys.tj=true;jumpQ=true;},()=>{keys.tj=false;});
 hold($('bAtk'),()=>{if(state==='talk'){nextLine();return;}if(state!=='play')return;if(P.near)talkQ=true;else atkQ=true;});
-hold($('bDash'),()=>{if(state==='play')dashQ=true;});
+hold($('bDash'),()=>{keys.td=true;if(state==='play'){dashQ=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}},()=>{keys.td=false;});
 $('shopGrid').addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('.it'):null;if(b)shopClick(b.dataset.id);});
 $('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('btnShopX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
@@ -1222,7 +1224,7 @@ function step(dt){
   if(hitT>0){hitT-=dt;if(hitT<=0)$('hearts').classList.remove('hit');}
   if(dailyT_>0){dailyT_-=dt;if(dailyT_<=0)$('daily').classList.remove('pop');}
   ambT-=dt;if(ambT<=0&&state==='play'){ambT=rand(3,8);if(nightK>.6)sfx.cricket();else if(rain<.3)sfx.chirp();}
-  if(ambW){const sh=P.z>118?sstep(22,35,Math.hypot(P.x-S2.x,P.z-S2.z)):sstep(48,64,Math.hypot(P.x,P.z));ambW.gain.value=(state==='menu'?.03:.012+sh*.1)*(1+.35*Math.sin(T0*.9));ambR.gain.value=rain*.07;}
+  if(ambW){const sh=P.z>118?sstep(22,35,Math.hypot(P.x-S2.x,P.z-S2.z)):sstep(48,64,Math.hypot(P.x,P.z));ambW.gain.value=(state==='menu'?.03:.012+sh*.1)*(1+.35*Math.sin(T0*.9));rainAudio(rain,dt,!!P.on||circles.some(c=>c.f&&Math.hypot(c.x-P.x,c.z-P.z)<c.f+.6),terrainH(P.x,P.z)<1.3);}
   songT-=dt;if(songT<=0){songT=1;if(song!==4&&song!==-1&&state!=='menu')musicPlay(P.z>118?2:Math.hypot(P.x-CV.x,P.z-CV.z)<7.5?1:nightK>.6?3:0);}
   if(comboT>0){comboT-=dt;if(comboT<=0){comboN=0;$('combo').classList.remove('on');}}
   jumpQ=false;dashQ=false;

@@ -1,5 +1,5 @@
 // ================= suara
-let AC=null,master=null,musicG=null,noiseBuf=null,song=-1,mNext=0,mStep=0,ambW=null,ambR=null;
+let rainBuf=null,rainL=null,rainDT=0,rainTh=20,AC=null,master=null,musicG=null,noiseBuf=null,song=-1,mNext=0,mStep=0,ambW=null;
 const SONGS=[
  {bpm:126,root:261.63,sc:[0,2,4,7,9,12,14,16,19],wave:'triangle',mel:[0,2,4,5,4,-1,2,-1,0,2,4,5,7,-1,5,-1,4,5,7,5,4,-1,2,0,2,4,2,0,-1,-1,0,-1],bass:[0,0,-3,-3,-7,-7,-5,-5]},
  {bpm:104,root:220,sc:[0,3,5,7,10,12,15,17],wave:'sine',mel:[0,-1,3,-1,4,-1,3,-1,2,-1,3,-1,0,-1,-1,-1,0,-1,3,-1,5,-1,4,-1,3,-1,2,-1,3,-1,-1,-1],bass:[0,0,-4,-4,-7,-7,-2,-2]},
@@ -15,7 +15,12 @@ function audioInit(){
     musicG=AC.createGain();musicG.gain.value=.5;musicG.connect(master);
     noiseBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*.8),AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const mk=(type,f)=>{const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;fl.type=type;fl.frequency.value=f;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(master);s.start();return g;};
-    ambW=mk('lowpass',420);ambR=mk('highpass',3200);
+    ambW=mk('lowpass',420);
+    // hujan berlapis: derau merah muda yang panjang supaya tidak terdengar berulang
+    rainBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*4),AC.sampleRate);{const o=rainBuf.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<o.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;o[i]=(b0+b1+b2+w*.1848)*.22;}
+      const n=Math.floor(AC.sampleRate*.25);for(let i=0;i<n;i++){const k=i/n;o[i]=o[i]*k+o[o.length-n+i]*(1-k);}}
+    const lay=(type,f,q)=>{const sr=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();sr.buffer=rainBuf;sr.loop=true;sr.loopEnd=3.75;sr.playbackRate.value=.9+Math.random()*.2;fl.type=type;fl.frequency.value=f;fl.Q.value=q;gn.gain.value=0;sr.connect(fl);fl.connect(gn);gn.connect(master);sr.start(0,Math.random()*3);return{g:gn,f:fl};};
+    rainL=[lay('bandpass',700,.5),lay('bandpass',2600,.7),lay('highpass',6000,.3)];
     setInterval(musicTick,50);
   }catch(e){AC=null;}
 }
@@ -31,6 +36,17 @@ function noise(dur,vol,ftype,freq,when){
   try{const t=AC.currentTime+(when||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
     s.buffer=noiseBuf;f.type=ftype;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
     s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}catch(e){}
+}
+function rainAudio(r,dt,roof,shore){
+  if(!AC||!rainL)return;const t=AC.currentTime,sm=(p,v)=>{try{p.setTargetAtTime(v,t,.35);}catch(e){p.value=v;}};
+  sm(rainL[0].g.gain,r*(roof?.2:.15));sm(rainL[1].g.gain,r*(roof?.035:.09));sm(rainL[2].g.gain,r*(roof?.01:.035));sm(rainL[0].f.frequency,roof?420:700);
+  if(r<.08)return;
+  rainDT-=dt;if(rainDT<=0){rainDT=(.03+Math.random()*.09)/Math.max(.3,r);
+    try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),d=.012+Math.random()*.03,v=(.012+Math.random()*.03)*r;s.buffer=noiseBuf;f.type='bandpass';f.frequency.value=roof?700+Math.random()*900:1800+Math.random()*4500;f.Q.value=roof?5:9;g.gain.setValueAtTime(v*(roof?1.8:1),t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.6);s.stop(t+d+.02);}catch(e){}
+    if(shore&&Math.random()<.3)tone(900+Math.random()*700,.07,'sine',.012*r,-420);
+    else if(roof&&Math.random()<.12)tone(480+Math.random()*260,.09,'sine',.014*r,-160);}
+  rainTh-=dt;if(rainTh<=0&&r>.6){rainTh=26+Math.random()*30;
+    try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rainBuf;f.type='lowpass';f.frequency.value=110;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.5);g.gain.linearRampToValueAtTime(.07,t+1.4);g.gain.exponentialRampToValueAtTime(.0005,t+3.6);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.5);s.stop(t+3.7);}catch(e){}}
 }
 function musicPlay(i){if(song===i)return;song=i;mStep=0;if(AC)mNext=AC.currentTime+.08;}
 function musicTick(){

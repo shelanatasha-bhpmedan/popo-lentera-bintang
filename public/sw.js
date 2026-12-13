@@ -1,5 +1,5 @@
 // Selalu ambil versi terbaru saat ada internet, pakai simpanan saat tidak ada.
-const CACHE = 'popo-v4';
+const CACHE = 'popo-v5';
 const CORE = ['./', 'three.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });

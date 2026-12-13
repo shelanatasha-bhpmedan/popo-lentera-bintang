@@ -54,8 +54,9 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 #bAtk svg{width:38px;height:38px}
 #bAtk .i2{display:none}#bAtk.talk .i1{display:none}#bAtk.talk .i2{display:block}
 #bAtk.talk{background:radial-gradient(circle at 35% 30%,#5fe0d2,#1fa99c)}
-#bDash{width:64px;height:64px;background:radial-gradient(circle at 35% 30%,#7fc4ff,#2a7fe0);margin-bottom:118px;margin-right:-58px}
-#bDash svg{width:32px;height:32px}
+#bDash{width:76px;height:76px;background:radial-gradient(circle at 35% 30%,#7fc4ff,#2a7fe0);margin-bottom:100px;margin-right:-40px;position:relative;transition:transform .08s,opacity .15s}
+#bDash::before{content:'';position:absolute;inset:-14px;border-radius:50%}#bDash.cd{opacity:.5}
+#bDash svg{width:38px;height:38px}
 #bJump{width:98px;height:98px;background:radial-gradient(circle at 35% 30%,#ffe07a,#f7a81b)}
 #bJump svg{width:48px;height:48px}
 #bJump{position:relative}#bJump::before{content:'';position:absolute;inset:-16px -14px -18px -16px;border-radius:50%}
@@ -124,7 +125,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 @keyframes starIn{0%{transform:scale(0) rotate(-120deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @media (max-width:520px){#daily{display:none}#daily.pop{display:block}#quest{font-size:14px;max-width:56vw}#mapWrap{width:88px;height:88px}.chip{font-size:17px}}
 .tag2{font-size:15px;color:#fff;text-shadow:0 2px 6px rgba(20,10,60,.7)}
-@media (max-height:520px){#daily{display:none}#bDash{margin-bottom:84px}.logo{font-size:70px;-webkit-text-stroke:9px var(--ink)}.tag{display:none}.ov{gap:8px}#bAtk{margin-bottom:22px}#mapWrap{width:84px;height:84px}.help{display:none}}
+@media (max-height:520px){#daily{display:none}.logo{font-size:70px;-webkit-text-stroke:9px var(--ink)}.tag{display:none}.ov{gap:8px}#bAtk{margin-bottom:22px}#mapWrap{width:84px;height:84px}.help{display:none}}
 #codeBox{display:none;gap:8px;align-items:center;justify-content:center}#codeIn{font:inherit;font-weight:700;font-size:18px;text-transform:uppercase;text-align:center;width:170px;padding:9px 12px;border-radius:999px;border:3px solid #cfc6e2;outline:none;color:var(--ink);background:#fff}#codeIn:focus{border-color:#4aa3ff}#codeMsg,#codeOn{font-size:15px;font-weight:700;color:#2a7fe0;min-height:0}#codeOn{color:#1fa99c}
 /* ---------- layar mendatar di HP */
 #rot{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#4aa3ff,#bfe6ff);color:#fff;text-align:center;padding:24px;font-weight:700;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -141,7 +142,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 #prompt{bottom:calc(104px + env(safe-area-inset-bottom));font-size:15px}
 #joy{left:max(26px,calc(env(safe-area-inset-left) + 14px));bottom:calc(22px + env(safe-area-inset-bottom));width:118px;height:118px}
 #btns{right:max(22px,calc(env(safe-area-inset-right) + 12px));bottom:calc(16px + env(safe-area-inset-bottom));gap:12px}
-#bJump{width:96px;height:96px}#bAtk{width:68px;height:68px;margin-bottom:26px}#bDash{width:58px;height:58px;margin-bottom:92px;margin-right:-52px}
+#bJump{width:96px;height:96px}#bAtk{width:68px;height:68px;margin-bottom:26px}#bDash{width:72px;height:72px;margin-bottom:88px;margin-right:-38px}
 #dlg{width:min(560px,62vw);bottom:calc(10px + env(safe-area-inset-bottom));padding-top:12px;padding-bottom:14px}
 .ov{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));overflow-y:auto;justify-content:safe center}
 }
