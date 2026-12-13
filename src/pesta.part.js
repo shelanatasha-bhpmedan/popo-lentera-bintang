@@ -11,8 +11,9 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
     for(let i=0;i<pos.count;i++){const h=groundCol(pos.getX(i),pos.getZ(i),c);pos.setY(i,h);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
     g0.setAttribute('color',new THREE.BufferAttribute(col,3));g0.computeVertexNormals();const m=new THREE.Mesh(g0,groundMat());m.receiveShadow=true;scene.add(m);}
   // tali bendera merah putih
+  const flags=[];
   const bunting=(x0,z0,x1,z1,h)=>{const n=Math.max(4,Math.round(Math.hypot(x1-x0,z1-z0)/.9));for(let i=0;i<=n;i++){const t=i/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t),y=Math.max(Y(x0,z0),Y(x1,z1))+h-Math.sin(t*Math.PI)*.7;
-      const f=part(CONE,i%2?RED:WH,x,y,z,.22,.42,.05);f.rotation.z=Math.PI;f.rotation.y=Math.atan2(x1-x0,z1-z0);f.castShadow=false;scene.add(f);}};
+      _d.position.set(x,y,z);_d.scale.set(.22,.42,.05);_d.rotation.set(0,Math.atan2(x1-x0,z1-z0),Math.PI);_d.updateMatrix();flags.push([_d.matrix.clone(),i%2?RED:WH]);}};
   const pole=(x,z,h,c)=>{const p=part(CYL,c||0x8a5a2b,x,Y(x,z)+h/2,z,.09,h,.09);scene.add(p);return p;};
   // gapura
   {const gx=X+21;for(const s of[-1,1]){pole(gx,Z+s*2.6,4.6,RED);const b=part(SPH,0xffd84a,gx,Y(gx,Z+s*2.6)+4.7,Z+s*2.6,.22);scene.add(b);circles.push({x:gx,z:Z+s*2.6,r:.3,top:Y(gx,Z)+4.6});}
@@ -48,6 +49,7 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
   const ferry=(x,z,to)=>{const y=Y(x,z);for(const s of[-1,1]){pole(x+s*1.3,z,3.2,s>0?RED:WH);circles.push({x:x+s*1.3,z,r:.25,top:y+3.2});}bunting(x-1.3,z,x+1.3,z,2.9);const b=part(BOX,WH,x,y+2.2,z,2.2,.6,.12);scene.add(b);const r=part(BOX,RED,x,y+2.5,z,2.2,.3,.14);scene.add(r);
     const o={x,z};pesta.fer.push(o);kid.acts.push({label:to?'Naik kapal ke Pulau Pesta':'Naik kapal pulang',r:2.4,o,ok:()=>!kid.ride,fn:()=>sail3(to)});};
   {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
+  {const im=new THREE.InstancedMesh(CONE,new THREE.MeshLambertMaterial({color:0xffffff}),flags.length);flags.forEach((f,i)=>{im.setMatrixAt(i,f[0]);_col.setHex(f[1]);im.setColorAt(i,_col);});im.frustumCulled=false;scene.add(im);}
   // pohon kelapa sederhana
   [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;const t=part(TRUNK,0x9a7448,x,y+2.2,z,.28,4.4,.28);t.rotation.z=.08;scene.add(t);for(let i=0;i<6;i++){const a=i/6*6.283,l=part(BOX,0x3fa24f,x+Math.cos(a)*1.1,y+4.3,z+Math.sin(a)*1.1,2.2,.06,.5);l.rotation.y=-a;l.rotation.z=-.35;scene.add(l);}circles.push({x,z,r:.35,top:y+4.4});});
 })();

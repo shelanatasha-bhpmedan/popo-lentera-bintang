@@ -114,6 +114,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .endStars{display:flex;gap:4px}.endStars svg{width:32px;height:32px}
 #sndMenu{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+#load{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:700;font-size:20px;color:#4aa3ff}
 #fade{position:fixed;inset:0;background:#fff;opacity:1;pointer-events:none;z-index:9;transition:opacity .6s}
 @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -204,6 +205,6 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div class="ov dim" id="maps"><div class="panel"><h2>Mau ke pulau mana?</h2><div id="mapsGrid"><button class="mapB" data-m="0"><span>🏡</span><b>Pulau Embun</b><i>Desa, gunung, dan kebun</i></button><button class="mapB" data-m="1"><span>🍂</span><b>Pulau Senja</b><i>Mercusuar dan daun emas</i></button><button class="mapB" data-m="2"><span>🎪</span><b>Pulau Pesta</b><i>Lomba dan benda seru</i></button></div><button class="btn small" id="btnMapsX">Batal</button></div></div>
 <div class="ov dim" id="ending"><div class="panel"><h2>Hore, kamu menang!</h2><div class="endStars" id="endStars"></div><p id="endText"></p><button class="btn primary" id="btnEnd">Lanjut jelajah</button></div></div>
 <div class="ov dim" id="err"><div class="panel"><h2>Game belum bisa jalan</h2><p>Perangkat atau browser ini belum mendukung grafik 3D. Coba buka di browser lain ya.</p></div></div>
-<div id="fade"></div>
+<div id="fade"><div id="load">Sebentar ya, Popo lagi siap-siap…</div></div>
 <script src="three.min.js"></script>
 <script>

@@ -115,6 +115,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .endStars{display:flex;gap:4px}.endStars svg{width:32px;height:32px}
 #sndMenu{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+#load{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:700;font-size:20px;color:#4aa3ff}
 #fade{position:fixed;inset:0;background:#fff;opacity:1;pointer-events:none;z-index:9;transition:opacity .6s}
 @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -205,7 +206,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div class="ov dim" id="maps"><div class="panel"><h2>Mau ke pulau mana?</h2><div id="mapsGrid"><button class="mapB" data-m="0"><span>🏡</span><b>Pulau Embun</b><i>Desa, gunung, dan kebun</i></button><button class="mapB" data-m="1"><span>🍂</span><b>Pulau Senja</b><i>Mercusuar dan daun emas</i></button><button class="mapB" data-m="2"><span>🎪</span><b>Pulau Pesta</b><i>Lomba dan benda seru</i></button></div><button class="btn small" id="btnMapsX">Batal</button></div></div>
 <div class="ov dim" id="ending"><div class="panel"><h2>Hore, kamu menang!</h2><div class="endStars" id="endStars"></div><p id="endText"></p><button class="btn primary" id="btnEnd">Lanjut jelajah</button></div></div>
 <div class="ov dim" id="err"><div class="panel"><h2>Game belum bisa jalan</h2><p>Perangkat atau browser ini belum mendukung grafik 3D. Coba buka di browser lain ya.</p></div></div>
-<div id="fade"></div>
+<div id="fade"><div id="load">Sebentar ya, Popo lagi siap-siap…</div></div>
 <script src="three.min.js"></script>
 <script>
 'use strict';
@@ -979,8 +980,9 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
     for(let i=0;i<pos.count;i++){const h=groundCol(pos.getX(i),pos.getZ(i),c);pos.setY(i,h);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
     g0.setAttribute('color',new THREE.BufferAttribute(col,3));g0.computeVertexNormals();const m=new THREE.Mesh(g0,groundMat());m.receiveShadow=true;scene.add(m);}
   // tali bendera merah putih
+  const flags=[];
   const bunting=(x0,z0,x1,z1,h)=>{const n=Math.max(4,Math.round(Math.hypot(x1-x0,z1-z0)/.9));for(let i=0;i<=n;i++){const t=i/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t),y=Math.max(Y(x0,z0),Y(x1,z1))+h-Math.sin(t*Math.PI)*.7;
-      const f=part(CONE,i%2?RED:WH,x,y,z,.22,.42,.05);f.rotation.z=Math.PI;f.rotation.y=Math.atan2(x1-x0,z1-z0);f.castShadow=false;scene.add(f);}};
+      _d.position.set(x,y,z);_d.scale.set(.22,.42,.05);_d.rotation.set(0,Math.atan2(x1-x0,z1-z0),Math.PI);_d.updateMatrix();flags.push([_d.matrix.clone(),i%2?RED:WH]);}};
   const pole=(x,z,h,c)=>{const p=part(CYL,c||0x8a5a2b,x,Y(x,z)+h/2,z,.09,h,.09);scene.add(p);return p;};
   // gapura
   {const gx=X+21;for(const s of[-1,1]){pole(gx,Z+s*2.6,4.6,RED);const b=part(SPH,0xffd84a,gx,Y(gx,Z+s*2.6)+4.7,Z+s*2.6,.22);scene.add(b);circles.push({x:gx,z:Z+s*2.6,r:.3,top:Y(gx,Z)+4.6});}
@@ -1016,6 +1018,7 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
   const ferry=(x,z,to)=>{const y=Y(x,z);for(const s of[-1,1]){pole(x+s*1.3,z,3.2,s>0?RED:WH);circles.push({x:x+s*1.3,z,r:.25,top:y+3.2});}bunting(x-1.3,z,x+1.3,z,2.9);const b=part(BOX,WH,x,y+2.2,z,2.2,.6,.12);scene.add(b);const r=part(BOX,RED,x,y+2.5,z,2.2,.3,.14);scene.add(r);
     const o={x,z};pesta.fer.push(o);kid.acts.push({label:to?'Naik kapal ke Pulau Pesta':'Naik kapal pulang',r:2.4,o,ok:()=>!kid.ride,fn:()=>sail3(to)});};
   {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
+  {const im=new THREE.InstancedMesh(CONE,new THREE.MeshLambertMaterial({color:0xffffff}),flags.length);flags.forEach((f,i)=>{im.setMatrixAt(i,f[0]);_col.setHex(f[1]);im.setColorAt(i,_col);});im.frustumCulled=false;scene.add(im);}
   // pohon kelapa sederhana
   [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;const t=part(TRUNK,0x9a7448,x,y+2.2,z,.28,4.4,.28);t.rotation.z=.08;scene.add(t);for(let i=0;i<6;i++){const a=i/6*6.283,l=part(BOX,0x3fa24f,x+Math.cos(a)*1.1,y+4.3,z+Math.sin(a)*1.1,2.2,.06,.5);l.rotation.y=-a;l.rotation.z=-.35;scene.add(l);}circles.push({x,z,r:.35,top:y+4.4});});
 })();
@@ -1689,12 +1692,18 @@ function lowerQ(){
   else{sun.castShadow=false;shadow.material.opacity=.3;}
   resize();
 }
+const lod=[];let lodI=0;
+function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.children.length))continue;if(o===popo.g||o===sky)continue;const ol=[],cs=[];o.traverse(m=>{if(!m.isMesh)return;if(m.material===olMat)ol.push(m);else if(m.castShadow)cs.push(m);});if(ol.length+cs.length>1)lod.push({o,ol,cs,a:true,b:true,c:false});}}
+function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),a=d<24,b=d<32,far=d>150;
+    if(a!==L.a){L.a=a;for(const m of L.ol)m.visible=a;}if(b!==L.b){L.b=b;for(const m of L.cs)m.castShadow=b;}
+    if(far&&L.o.visible&&!L.c){L.o.visible=false;L.c=true;}else if(!far&&L.c){L.c=false;L.o.visible=true;}}}
 function frame(now){
   if(!last)last=now;const d=(now-last)/1000;acc+=Math.min(.1,d);last=now;
   let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++;}if(n===5)acc=0;
   if(state==='play'&&d<.5){fAcc+=d;fN++;if(fN>=150){const a=fAcc/fN;fAcc=fN=0;if(a>1/43)lowerQ();}}
+  if(lod.length)lodTick();
   renderer.render(scene,camera);
-  if(!booted){booted=true;$('fade').style.opacity=0;}
+  if(!booted){booted=true;lodInit();try{performance.mark('popo-ready');}catch(e){}try{$('load').style.display='none';}catch(e){}$('fade').style.opacity=0;}
   if((mapN=(mapN+1)%6)===0&&state!=='menu')drawMap();
   requestAnimationFrame(frame);
 }
@@ -1705,10 +1714,10 @@ function mapMake(cx,cz,R){try{const c=document.createElement('canvas');c.width=c
     if(h<0){const k=clamp(-h/4,0,1);col.setRGB(lerp(.42,.16,k),lerp(.86,.55,k),lerp(.9,.88,k));}else col.offsetHSL(0,0,clamp((h-2)*.012,-.05,.12));
     im.data[o]=col.r*255;im.data[o+1]=col.g*255;im.data[o+2]=col.b*255;im.data[o+3]=255;}
   x.putImageData(im,0,0);return c;}catch(e){return null;}}
-const mapBase=mctx?mapMake(0,0,84):null,mapBase2=mctx?mapMake(S2.x,S2.z,52):null,mapBase3=mctx?mapMake(S3.x,S3.z,52):null;
+const mapBase=mctx?mapMake(0,0,84):null,mapL={};const mapOf=k=>mapL[k]||(mapL[k]=k===2?mapMake(S2.x,S2.z,52):mapMake(S3.x,S3.z,52));
 function drawMap(){
   if(!mctx||!mapBase)return;const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
-  x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapBase3:on2?mapBase2:mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
+  x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapOf(3):on2?mapOf(2):mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
   const dot=(wx,wz,r,f)=>{if(!here(wz))return;x.beginPath();x.arc(Mx(wx),Mz(wz),r,0,6.283);x.fillStyle=f;x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();};
   for(const s of pickStars)if(s.g.visible)dot(s.x,s.z,5,'#fff3a0');
   for(const n of npcs)if(n.mark.visible)dot(n.x,n.z,6,'#ffc93c');

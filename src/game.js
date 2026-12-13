@@ -1257,12 +1257,18 @@ function lowerQ(){
   else{sun.castShadow=false;shadow.material.opacity=.3;}
   resize();
 }
+const lod=[];let lodI=0;
+function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.children.length))continue;if(o===popo.g||o===sky)continue;const ol=[],cs=[];o.traverse(m=>{if(!m.isMesh)return;if(m.material===olMat)ol.push(m);else if(m.castShadow)cs.push(m);});if(ol.length+cs.length>1)lod.push({o,ol,cs,a:true,b:true,c:false});}}
+function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),a=d<24,b=d<32,far=d>150;
+    if(a!==L.a){L.a=a;for(const m of L.ol)m.visible=a;}if(b!==L.b){L.b=b;for(const m of L.cs)m.castShadow=b;}
+    if(far&&L.o.visible&&!L.c){L.o.visible=false;L.c=true;}else if(!far&&L.c){L.c=false;L.o.visible=true;}}}
 function frame(now){
   if(!last)last=now;const d=(now-last)/1000;acc+=Math.min(.1,d);last=now;
   let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++;}if(n===5)acc=0;
   if(state==='play'&&d<.5){fAcc+=d;fN++;if(fN>=150){const a=fAcc/fN;fAcc=fN=0;if(a>1/43)lowerQ();}}
+  if(lod.length)lodTick();
   renderer.render(scene,camera);
-  if(!booted){booted=true;$('fade').style.opacity=0;}
+  if(!booted){booted=true;lodInit();try{performance.mark('popo-ready');}catch(e){}try{$('load').style.display='none';}catch(e){}$('fade').style.opacity=0;}
   if((mapN=(mapN+1)%6)===0&&state!=='menu')drawMap();
   requestAnimationFrame(frame);
 }
@@ -1273,10 +1279,10 @@ function mapMake(cx,cz,R){try{const c=document.createElement('canvas');c.width=c
     if(h<0){const k=clamp(-h/4,0,1);col.setRGB(lerp(.42,.16,k),lerp(.86,.55,k),lerp(.9,.88,k));}else col.offsetHSL(0,0,clamp((h-2)*.012,-.05,.12));
     im.data[o]=col.r*255;im.data[o+1]=col.g*255;im.data[o+2]=col.b*255;im.data[o+3]=255;}
   x.putImageData(im,0,0);return c;}catch(e){return null;}}
-const mapBase=mctx?mapMake(0,0,84):null,mapBase2=mctx?mapMake(S2.x,S2.z,52):null,mapBase3=mctx?mapMake(S3.x,S3.z,52):null;
+const mapBase=mctx?mapMake(0,0,84):null,mapL={};const mapOf=k=>mapL[k]||(mapL[k]=k===2?mapMake(S2.x,S2.z,52):mapMake(S3.x,S3.z,52));
 function drawMap(){
   if(!mctx||!mapBase)return;const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
-  x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapBase3:on2?mapBase2:mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
+  x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapOf(3):on2?mapOf(2):mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
   const dot=(wx,wz,r,f)=>{if(!here(wz))return;x.beginPath();x.arc(Mx(wx),Mz(wz),r,0,6.283);x.fillStyle=f;x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();};
   for(const s of pickStars)if(s.g.visible)dot(s.x,s.z,5,'#fff3a0');
   for(const n of npcs)if(n.mark.visible)dot(n.x,n.z,6,'#ffc93c');
