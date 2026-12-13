@@ -531,6 +531,7 @@ const STK=[
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
 {id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
 {id:'skin',e:'\u{1F455}',n:'Kolektor Skin',h:'Punya 3 skin Popo',p:()=>[Math.min(3,(save.skins||['asli']).length),3]},
+{id:'kopdes',e:'\u{1FA96}',n:'Manager Kopdes',h:'Tuntaskan latihan di Pulau Kopdes',p:()=>[(save.kd||{}).done?1:0,1]},
 {id:'awan',e:'\u{2601}\u{FE0F}',n:'Penakluk Awan',h:'Sampai di Puncak Awan',p:()=>[(save.sk||{}).done?1:0,1]},
 {id:'roda1',e:'\u{1F3AA}',n:'Jago Roda Satu',h:'Seberangi jembatan gantung pakai sepeda roda satu',p:()=>[(save.sk||{}).uni?1:0,1]},
 {id:'sobat',e:'\u{1F43E}',n:'Sobat Sejati',h:'Buka tiga peti dan ambil 10 bintang kembar bareng temanmu',p:()=>[(save.sb||[]).filter(Boolean).length+Math.min(10,(save.sb2||[]).length),13]},
@@ -687,6 +688,7 @@ function wrapA(a){while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;return a;
 })();
 /*PESTA*/
 /*AWAN*/
+/*KOPDES*/
 function kidAct(){if(kid.ride)return kid.offAct;let b=null,bd=1e9;for(const a of kid.acts){if(!a.ok())continue;const d=Math.hypot(a.o.x-P.x,a.o.z-P.z);if(d<a.r&&d<bd){bd=d;b=a;}}return b;}
 function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);
   if(k==='bike'){popo.g.add(b.g);b.g.position.set(0,0,0);b.g.rotation.set(0,0,0);kid.pr=P.rot;toast('Sepeda! Gerakkan arah buat mengayuh. Tombol putar ekor buat bel.',3.6);}
@@ -758,7 +760,7 @@ function kidAnim(dt){const m=popo;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
 function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
-  if(P.x>120)return skyGoal();
+  if(P.x>120)return P.z<-90?kopGoal():skyGoal();
   if(!kid.ride&&P.x<-112)return pestaGoal();
   if(kid.ride==='swing')return T('\u{1F3A0}','Tekan lompat waktu lewat bawah. Tombol hijau buat turun');
   if(kid.ride==='balloon'){const q=nearestOf(kid.sky,o=>!o.got);return q?T('\u{1F388}','Ambil bintang awan '+s.ks.length+'/8. Tahan lompat buat naik',q):T('\u{1F388}','Terbang bebas! Turun di daratan pakai tombol hijau');}
@@ -793,7 +795,8 @@ function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t
   if(!on2&&lombaWins()<4)return T('\u{1F3AA}','Ada lomba seru di Pulau Pesta. Naik kapal hias!',pesta.fer[0]);
   return T('\u{1F389}','Semua beres! Main bebas ya');}
 function areaOf(){const x=P.x,z=P.z;
-  if(x>120)return['Pulau Awan',SKYR.names[Math.min(SKYR.FIN,SKYR.cp)]];
+  if(x>120&&P.z<-90)return['Pulau Kopdes',KOP.names[Math.min(KOP.FIN,KOP.st)]];
+  if(x>120)return['Pulau Awan',SKYR.names[Math.min(SKYR.FIN,SKYR.st)]];
   if(x<-112)return['Pulau Pesta','Ikut lomba dan sentuh semuanya'];
   if(z>118){if(Math.hypot(x-LH.x,z-LH.z)<9)return['Mercusuar','Panjat sampai puncak'];if(Math.hypot(x-S2.x,z-S2.z)<11&&P.y>5)return['Bukit Pegas','Lompat dan meluncur lewat cincin'];if(z<S2.z-25)return['Dermaga Senja','Sapa Nek Sasa'];return['Padang Senja','Cari daun emas'];}
   if(z>98||Math.hypot(x,z)>80)return['Laut Biru','Dayung perahumu'];
@@ -1238,9 +1241,9 @@ $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persis
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
 // pindah pulau dari satu tombol
-function isleNow(){return P.x>120?3:P.x<-112?2:P.z>118?1:0;}
+function isleNow(){return P.x>120?(P.z<-90?4:3):P.x<-112?2:P.z>118?1:0;}
 function openMaps(){if(state!=='play')return;if(kid.ride==='swing')kidOff(true);state='maps';const h=isleNow();document.querySelectorAll('.mapB').forEach(b=>b.classList.toggle('here',+b.getAttribute('data-m')===h));show('maps');}
-function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===3){skyGo();return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
+function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===3){skyGo();return;}if(m===4){kopGo();return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
 $('btnMaps').onclick=()=>{sfx.tap();openMaps();};$('btnMapsX').onclick=()=>{sfx.tap();state='play';show(null);};
 document.querySelectorAll('.mapB').forEach(b=>{b.onclick=()=>{sfx.tap();goMap(+b.getAttribute('data-m'));};});
 // kode rahasia: tambah kode baru cukup di daftar ini
@@ -1262,7 +1265,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 function step(dt){
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -1274,7 +1277,7 @@ function step(dt){
   if(dailyT_>0){dailyT_-=dt;if(dailyT_<=0)$('daily').classList.remove('pop');}
   ambT-=dt;if(ambT<=0&&state==='play'){ambT=rand(3,8);if(nightK>.6)sfx.cricket();else if(rain<.3)sfx.chirp();}
   if(ambW){const sh=P.z>118?sstep(22,35,Math.hypot(P.x-S2.x,P.z-S2.z)):sstep(48,64,Math.hypot(P.x,P.z));ambW.gain.value=(state==='menu'?.03:.012+sh*.1)*(1+.35*Math.sin(T0*.9));rainAudio(rain,dt,!!P.on||circles.some(c=>c.f&&Math.hypot(c.x-P.x,c.z-P.z)<c.f+.6),terrainH(P.x,P.z)<1.3);}
-  songT-=dt;if(songT<=0){songT=1;if(song!==4&&song!==-1&&state!=='menu')musicPlay(P.x<-112?5:P.z>118?2:Math.hypot(P.x-CV.x,P.z-CV.z)<7.5?1:nightK>.6?3:0);}
+  songT-=dt;if(songT<=0){songT=1;if(song!==4&&song!==-1&&state!=='menu')musicPlay(P.x>120&&P.z<-90?6:P.x<-112?5:P.z>118?2:Math.hypot(P.x-CV.x,P.z-CV.z)<7.5?1:nightK>.6?3:0);}
   if(comboT>0){comboT-=dt;if(comboT<=0){comboN=0;$('combo').classList.remove('on');}}
   jumpQ=false;dashQ=false;
 }
@@ -1310,7 +1313,7 @@ function mapMake(cx,cz,R){try{const c=document.createElement('canvas');c.width=c
   x.putImageData(im,0,0);return c;}catch(e){return null;}}
 const mapBase=mctx?mapMake(0,0,84):null,mapL={};const mapOf=k=>mapL[k]||(mapL[k]=k===2?mapMake(S2.x,S2.z,52):mapMake(S3.x,S3.z,52));
 function drawMap(){
-  if(!mctx||!mapBase)return;if(P.x>120){skyMap(mctx);return;}const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
+  if(!mctx||!mapBase)return;if(P.x>120){P.z<-90?kopMap(mctx):skyMap(mctx);return;}const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
   x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapOf(3):on2?mapOf(2):mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
   const dot=(wx,wz,r,f)=>{if(!here(wz))return;x.beginPath();x.arc(Mx(wx),Mz(wz),r,0,6.283);x.fillStyle=f;x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();};
   for(const s of pickStars)if(s.g.visible)dot(s.x,s.z,5,'#fff3a0');
@@ -1340,5 +1343,5 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
-  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
+  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
