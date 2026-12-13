@@ -1202,6 +1202,10 @@ P.y=terrainH(0,34);safeA=safeB={x:0,y:P.y,z:34};
 setTouch(touchUI);setMuted(save.muted);applyWear();makePortraits();resize();refreshWorld();hud();updCam(0,true);animate(0);drawMap();
 if(save.intro)$('btnPlay').textContent='Lanjut main',$('btnNew').style.display='',$('menuStat').textContent=statText();
 requestAnimationFrame(frame);
+// aplikasi web: hanya saat halaman dibuka langsung lewat https, bukan di dalam bingkai
+try{if(window.top===window&&location.protocol==='https:'){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);const i=document.createElement('link');i.rel='apple-touch-icon';i.href='icons/apple-touch-icon.png';document.head.appendChild(i);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
+  let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();

@@ -1,0 +1,19 @@
+{
+  "name": "Popo dan Lentera Bintang",
+  "short_name": "Popo",
+  "description": "Game petualangan 3D untuk anak. Jelajahi dua pulau bersama Popo dan kumpulkan lentera bintang.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#bfe6ff",
+  "theme_color": "#4aa3ff",
+  "categories": ["games", "kids"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

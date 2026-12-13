@@ -1,4 +1,4 @@
-"""Rakit index.html dari berkas di src/ dan fonts/. Jalankan: python3 build.py"""
+"""Rakit public/index.html dari berkas di src/ dan fonts/. Jalankan: python3 build.py"""
 import base64, os
 R = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: open(os.path.join(R, p), encoding='utf8').read()
@@ -9,5 +9,5 @@ def ff(name, path, w):
     return "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (name, w, d)
 fonts = ff('Fredoka', 'fredoka-latin-600-normal.woff2', '500 700') + '\n' + ff('Baloo 2', 'baloo-2-latin-800-normal.woff2', '700 800')
 out = h.replace('/*FONTS*/', fonts) + g.replace('/*AUDIO*/', a) + '\n</script>\n</body>\n</html>\n'
-open(os.path.join(R, 'index.html'), 'w', encoding='utf8').write(out)
+open(os.path.join(R, 'public', 'index.html'), 'w', encoding='utf8').write(out)
 print('built', len(out))
