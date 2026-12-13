@@ -15,7 +15,8 @@ let touchUI=false;
 try{touchUI=('ontouchstart' in window)||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||/[?&]touch=1/.test(location.search);}catch(e){}
 let mqP=null;try{mqP=window.matchMedia('(orientation:portrait) and (max-width:820px)');}catch(e){}
 // layar penuh dan kunci mendatar, kalau browser mengizinkan
-let fsAsked=false;
+let fsAsked=false,anyRot=false;
+function rotSkip(){anyRot=true;document.body.classList.add('anyrot');resize();}
 function goLandscape(){if(!touchUI||fsAsked)return;fsAsked=true;try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const lock=()=>{try{const o=screen.orientation;if(o&&o.lock){const q=o.lock('landscape');if(q&&q.catch)q.catch(()=>{});}}catch(e){}};if(f&&!document.fullscreenElement){const q=f.call(el,{navigationUI:'hide'});if(q&&q.then)q.then(lock).catch(lock);else lock();}else lock();}catch(e){}}
 function setTouch(v){touchUI=v;document.body.classList.toggle('touch',v);}
 
@@ -1207,6 +1208,8 @@ function startGame(){
 function pause(){if(state!=='play')return;state='pause';$('stat').textContent=statText();show('pause');}
 function resume(){if(state!=='pause')return;state='play';show(null);}
 $('btnPlay').onclick=()=>{goLandscape();sfx.tap();startGame();};
+// layar putar HP tidak boleh jadi jalan buntu: coba kunci mendatar, kalau tetap tegak izinkan main tegak
+$('rotGo').onclick=()=>{audioInit();fsAsked=false;goLandscape();setTimeout(()=>{if(mqP&&mqP.matches)rotSkip();},1500);};$('rotSkip').onclick=()=>{audioInit();rotSkip();};
 $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persist();try{window.location.reload();}catch(e){}};
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
@@ -1233,7 +1236,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 
 // ================= putaran
 function step(dt){
-  if(touchUI&&mqP&&mqP.matches)return;
+  if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
   if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
