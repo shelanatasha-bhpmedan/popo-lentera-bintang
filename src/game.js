@@ -918,6 +918,7 @@ function endRace(win){racing=false;rings.forEach(r=>r.m.visible=false);const k=n
 // ================= pemain
 function respawn(x,y,z,inv){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;P.on=null;P.inv=inv||0;P.kb=0;}
 function hurt(sx,sz){
+  if(save.ch&&save.ch.kebal){if(P.inv<=0){P.inv=.5;sfx.check();burst(P.x,P.y+.8,P.z,6,0x9fe8ff,3,.1);}return;}
   if(P.inv>0||state!=='play'||kid.ride==='boat'||kid.ride==='swing'||kid.ride==='balloon')return;$('hearts').classList.add('hit');hitT=.45;P.hearts--;P.inv=1.6;P.kb=.35;shake=.4;sfx.hurt();
   const dx=P.x-sx,dz=P.z-sz,l=Math.hypot(dx,dz)||1;P.vx=dx/l*7;P.vz=dz/l*7;P.vy=7;P.ground=false;P.on=null;burst(P.x,P.y+.8,P.z,8,0xff8fa3,4);
   if(P.hearts<=0){P.hearts=3;sfx.over();$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},350);if(P.z>118){respawn(-3,terrainH(-3,S2.z-32),S2.z-32,2);cam.yaw=Math.PI;toast('Popo kecapekan! Istirahat dulu di dermaga.',3);}else{respawn(0,terrainH(0,34),34,2);cam.yaw=0;toast('Popo kecapekan! Istirahat dulu di desa.',3);}if(racing)endRace(false);bossSleep();}
@@ -1084,7 +1085,7 @@ function updSky(dt){
 function animate(dt){
   const m=popo,sp=Math.hypot(P.vx,P.vz),run=P.ground&&sp>.8,c=Math.sin(P.anim*13);
   m.g.position.set(P.x,P.y,P.z);m.g.rotation.y=P.rot+(P.atk>0?(1-P.atk/.36)*12.566:0);
-  m.g.visible=!(P.inv>0&&Math.floor(P.inv*14)%2);
+  m.g.visible=!(P.inv>0&&Math.floor(P.inv*14)%2&&!(save.ch&&save.ch.kebal));if(shield.visible)shield.scale.setScalar(1.15+Math.sin(T0*4)*.04);
   const sq=P.land>0?P.land/.18:0,st=!P.ground?clamp(Math.abs(P.vy)/20,0,.18):0;
   m.g.scale.set(1+sq*.2-st*.5,1-sq*.25+st,1+sq*.2-st*.5);
   m.body.position.y=run?Math.abs(c)*.07:Math.sin(T0*3)*.018;m.body.rotation.x=run?.16:0;m.body.rotation.z=run?c*.04:0;
@@ -1135,7 +1136,7 @@ function readInput(){
   inp.x=x;inp.y=y;inp.jump=!!(keys.jump||keys.tj);
 }
 const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',q:'q',Q:'q',r:'e2',R:'e2'};
-window.addEventListener('keydown',e=>{
+window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key;audioInit();
   if(KM[k]){keys[KM[k]]=true;e.preventDefault();return;}
   if(k===' '){e.preventDefault();if(e.repeat)return;if(state==='talk')nextLine();else if(state==='play'){keys.jump=true;jumpQ=true;}else primary();return;}
@@ -1191,6 +1192,16 @@ $('btnPlay').onclick=()=>{goLandscape();sfx.tap();startGame();};
 $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persist();try{window.location.reload();}catch(e){}};
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
+// kode rahasia: tambah kode baru cukup di daftar ini
+const CODES={POPOKEBAL:{k:'kebal',on:'Popo kebal dari Gumpal dan Gumpil!',off:'Kebal dimatikan.'}};
+const shield=part(SPH,new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.22,depthWrite:false}),0,.8,0,1.15,1.25,1.15,popo.g);shield.castShadow=false;
+function cheatUI(){if(!save.ch)save.ch={};shield.visible=!!save.ch.kebal;const a=$('codeOn');if(a)a.textContent=save.ch.kebal?'Kebal menyala. Ketik kodenya lagi buat mematikan.':'';}
+function cheatTry(){const el=$('codeIn'),v=(el.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=CODES[v];if(!save.ch)save.ch={};
+  if(!c){$('codeMsg').textContent=v?'Kode belum cocok. Coba lagi ya.':'';sfx.tap();return;}
+  save.ch[c.k]=!save.ch[c.k];persist();el.value='';$('codeMsg').textContent=save.ch[c.k]?c.on:c.off;sfx.win();cheatUI();}
+$('btnCode').onclick=()=>{sfx.tap();$('codeBox').style.display='flex';$('btnCode').style.display='none';try{$('codeIn').focus();}catch(e){}};
+$('btnCodeOk').onclick=cheatTry;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')cheatTry();e.stopPropagation();});
+cheatUI();
 $('btnHome').onclick=()=>{sfx.tap();if(racing)endRace(false);bossSleep();respawn(0,terrainH(0,34),34,1);cam.yaw=0;resume();};
 $('btnEnd').onclick=()=>{sfx.tap();state='play';show(null);};
 $('btnSound').onclick=$('sndMenu').onclick=()=>{audioInit();setMuted(!save.muted);sfx.tap();};

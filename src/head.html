@@ -125,6 +125,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 @media (max-width:520px){#daily{display:none}#daily.pop{display:block}#quest{font-size:14px;max-width:56vw}#mapWrap{width:88px;height:88px}.chip{font-size:17px}}
 .tag2{font-size:15px;color:#fff;text-shadow:0 2px 6px rgba(20,10,60,.7)}
 @media (max-height:520px){#daily{display:none}#bDash{margin-bottom:84px}.logo{font-size:70px;-webkit-text-stroke:9px var(--ink)}.tag{display:none}.ov{gap:8px}#bAtk{margin-bottom:22px}#mapWrap{width:84px;height:84px}.help{display:none}}
+#codeBox{display:none;gap:8px;align-items:center;justify-content:center}#codeIn{font:inherit;font-weight:700;font-size:18px;text-transform:uppercase;text-align:center;width:170px;padding:9px 12px;border-radius:999px;border:3px solid #cfc6e2;outline:none;color:var(--ink);background:#fff}#codeIn:focus{border-color:#4aa3ff}#codeMsg,#codeOn{font-size:15px;font-weight:700;color:#2a7fe0;min-height:0}#codeOn{color:#1fa99c}
 /* ---------- layar mendatar di HP */
 #rot{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#4aa3ff,#bfe6ff);color:#fff;text-align:center;padding:24px;font-weight:700;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 #rot .ph{width:74px;height:124px;border:6px solid #fff;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:rotPh 2.2s ease-in-out infinite}
@@ -192,7 +193,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 </div>
 <div class="ov dim" id="pause"><div class="panel"><h2>Jeda dulu</h2><div class="stat" id="stat"></div>
   <div class="help"><b>Jalan</b><span>Joystick kiri, WASD, atau panah</span><b>Kamera</b><span>Geser layar atau tahan klik lalu geser</span><b>Lompat</b><span>Tombol kuning atau spasi. Dua kali buat lompat ganda, tahan di udara buat meluncur</span><b>Lari kencang</b><span>Tombol biru atau Shift</span><b>Putar ekor</b><span>Tombol oranye atau J</span><b>Ngobrol</b><span>Dekati warga, lalu tombol hijau atau E</span></div>
-  <button class="btn primary" id="btnResume">Lanjut</button><button class="btn small" id="btnHome">Balik ke desa</button></div></div>
+  <button class="btn primary" id="btnResume">Lanjut</button><button class="btn small" id="btnHome">Balik ke desa</button><button class="btn small" id="btnCode">Kode rahasia</button><div id="codeBox"><input id="codeIn" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik kode"><button class="btn small" id="btnCodeOk">Oke</button></div><div id="codeMsg"></div><div id="codeOn"></div></div></div>
 <div class="ov dim" id="shop"><div class="panel"><h2>Toko Kostum</h2><div id="shopCoins"></div><div id="shopGrid"></div><button class="btn primary" id="btnShopX">Selesai</button></div></div>
 <div class="ov dim" id="album"><div class="panel wide"><h2>Album Stiker</h2><div id="albumN"></div><div id="albumGrid"></div><button class="btn primary" id="btnAlbumX">Tutup</button></div></div>
 <div class="ov dim" id="ending"><div class="panel"><h2>Hore, kamu menang!</h2><div class="endStars" id="endStars"></div><p id="endText"></p><button class="btn primary" id="btnEnd">Lanjut jelajah</button></div></div>
