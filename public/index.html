@@ -1179,14 +1179,16 @@ function miniFrame(dt){if(state!=='mini')return;miniStep(dt);if(!MG.run)mgFx(dt)
 })();
 
 // ---------- main dari dua HP: kode ruangan, tanpa nama, tanpa obrolan. Data lomba lewat sambungan langsung antar HP.
-const NET={on:false,host:false,pc:null,dc:null,poll:0};
+const NET={on:false,host:false,pc:null,dc:null,poll:0,to:0};
+const NETFAIL='Belum bisa tersambung. Coba sambungkan kedua HP ke Wi-Fi yang sama, lalu buat ruangan baru.';
+function netGiveUp(){if(NET.on)return;netStop();netMsg(NETFAIL);$('netCode').textContent='';}
 function netMsg(t){const e=$('netMsg');if(e)e.textContent=t;}
 function netPanel(){$('mgStart').style.display='none';$('mgEnd').style.display='none';$('mgNetP').style.display='flex';$('netCode').textContent='';netMsg('Satu anak membuat ruangan, satu lagi mengetik kodenya.');}
-function netStop(){clearInterval(NET.poll);NET.poll=0;try{if(NET.dc)NET.dc.close();}catch(e){}try{if(NET.pc)NET.pc.close();}catch(e){}NET.pc=NET.dc=null;NET.on=false;NET.host=false;BUD.net=false;const s=$('mgSwap');if(s)s.style.display='none';const a=$('mgAgain');if(a)a.style.display='';}
+function netStop(){clearInterval(NET.poll);NET.poll=0;clearTimeout(NET.to);NET.to=0;try{if(NET.dc)NET.dc.close();}catch(e){}try{if(NET.pc)NET.pc.close();}catch(e){}NET.pc=NET.dc=null;NET.on=false;NET.host=false;BUD.net=false;const s=$('mgSwap');if(s)s.style.display='none';const a=$('mgAgain');if(a)a.style.display='';}
 function netSend(o){try{if(NET.dc&&NET.dc.readyState==='open')NET.dc.send(JSON.stringify(o));}catch(e){}}
-function netPC(){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});NET.pc=pc;pc.onconnectionstatechange=()=>{if(NET.on&&(pc.connectionState==='failed'||pc.connectionState==='disconnected'||pc.connectionState==='closed'))netLost();};return pc;}
+function netPC(){const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]});NET.pc=pc;pc.onconnectionstatechange=()=>{if(pc!==NET.pc)return;if(NET.on&&(pc.connectionState==='failed'||pc.connectionState==='disconnected'||pc.connectionState==='closed'))netLost();else if(!NET.on&&pc.connectionState==='failed')netGiveUp();};return pc;}
 function netLost(){if(!NET.on)return;netStop();MG.run=false;$('mgEnd').style.display='none';$('mgStart').style.display=MG.id?'flex':'none';toast('Sambungan ke temanmu putus. Yuk sambung lagi.',3.5);}
-function netWire(dc){NET.dc=dc;dc.onopen=()=>{NET.on=true;clearInterval(NET.poll);$('mgNetP').style.display='none';$('mgSwap').style.display=NET.host?'':'none';$('mgAgain').style.display=NET.host?'':'none';sfx.win();if(NET.host){if(BUD.ww){BUD.ww=0;miniClose();}else miniStart(true);}else{$('mgEnd').style.display='none';}};
+function netWire(dc){NET.dc=dc;dc.onopen=()=>{NET.on=true;clearInterval(NET.poll);clearTimeout(NET.to);$('mgNetP').style.display='none';$('mgSwap').style.display=NET.host?'':'none';$('mgAgain').style.display=NET.host?'':'none';sfx.win();if(NET.host){if(BUD.ww){BUD.ww=0;miniClose();}else miniStart(true);}else{$('mgEnd').style.display='none';}};
   dc.onclose=()=>netLost();
   dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;
     if(m.t==='pos'){const x=+m.x,y=+m.y,z=+m.z,r=+m.r;if(isFinite(x)&&isFinite(y)&&isFinite(z)&&isFinite(r)){BUD.rx=x;BUD.ry=y;BUD.rz=z;BUD.rr=r;BUD.rt=1.5;}return;}
@@ -1200,12 +1202,12 @@ const netIce=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r()
 async function netHost(){try{sfx.tap();netStop();if(typeof RTCPeerConnection==='undefined'){netMsg('HP ini belum bisa main dari dua HP.');return;}netMsg('Membuat ruangan…');NET.host=true;const pc=netPC();netWire(pc.createDataChannel('popo'));await pc.setLocalDescription(await pc.createOffer());await netIce(pc);
     const r=await fetch('api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offer:pc.localDescription.sdp})}),j=await r.json();if(!j.code){netMsg('Ruangan belum bisa dibuat. Coba lagi sebentar ya.');return;}
     $('netCode').textContent=j.code;netMsg('Sebutkan kode ini ke temanmu. Menunggu teman masuk…');let n=0;
-    NET.poll=setInterval(async()=>{if(++n>150){clearInterval(NET.poll);netMsg('Kodenya sudah kedaluwarsa. Buat ruangan lagi ya.');return;}try{const q=await(await fetch('api/room?code='+j.code,{cache:'no-store'})).json();if(q.answer&&pc.signalingState==='have-local-offer'){clearInterval(NET.poll);await pc.setRemoteDescription({type:'answer',sdp:q.answer});netMsg('Teman ketemu! Menyambungkan…');}}catch(e){}},2000);
+    NET.poll=setInterval(async()=>{if(++n>190){clearInterval(NET.poll);netMsg('Kodenya sudah kedaluwarsa. Buat ruangan lagi ya.');return;}try{const q=await(await fetch('api/room?w=1&code='+j.code+'&n='+n,{cache:'no-store'})).json();if(q.answer&&pc.signalingState==='have-local-offer'){clearInterval(NET.poll);await pc.setRemoteDescription({type:'answer',sdp:q.answer});netMsg('Teman ketemu! Menyambungkan…');NET.to=setTimeout(netGiveUp,30000);}}catch(e){}},1500);
   }catch(e){netMsg('Ruangan belum bisa dibuat. Periksa internetmu ya.');}}
 async function netJoin(){try{sfx.tap();const code=($('netIn').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){netMsg('Kodenya 4 huruf ya.');return;}netStop();if(typeof RTCPeerConnection==='undefined'){netMsg('HP ini belum bisa main dari dua HP.');return;}netMsg('Mencari ruangan…');
-    const r=await fetch('api/room?code='+code,{cache:'no-store'}),j=await r.json();if(!j.offer){netMsg('Ruangan tidak ketemu. Cek lagi kodenya ya.');return;}if(j.answer){netMsg('Ruangan itu sudah penuh.');return;}
+    let j={};for(let i=0;i<4&&!j.offer;i++){if(i){netMsg('Masih mencari ruangan…');await new Promise(r=>setTimeout(r,2000));}j=await(await fetch('api/room?code='+code+'&n='+i,{cache:'no-store'})).json();}if(!j.offer){netMsg('Ruangan tidak ketemu. Cek lagi kodenya ya.');return;}if(j.answer){netMsg('Ruangan itu sudah penuh.');return;}
     const pc=netPC();pc.ondatachannel=e=>netWire(e.channel);await pc.setRemoteDescription({type:'offer',sdp:j.offer});await pc.setLocalDescription(await pc.createAnswer());await netIce(pc);
-    const w=await(await fetch('api/room',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({code,answer:pc.localDescription.sdp})})).json();netMsg(w.ok?'Menyambungkan ke temanmu…':'Ruangan itu sudah penuh.');
+    const w=await(await fetch('api/room',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({code,answer:pc.localDescription.sdp})})).json();if(!w.ok){netMsg('Ruangan itu sudah penuh. Minta temanmu membuat ruangan baru.');return;}netMsg('Kode benar! Menyambungkan ke temanmu, tunggu sebentar ya…');NET.to=setTimeout(netGiveUp,75000);
   }catch(e){netMsg('Belum bisa masuk. Periksa internetmu ya.');}}
 
 // ---------- Sobat: Popo kedua di Pulau Pesta. Teman bot bernama Pipi, atau teman dari HP lain.
