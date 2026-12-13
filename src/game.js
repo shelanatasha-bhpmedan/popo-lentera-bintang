@@ -786,7 +786,7 @@ function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t
   if(!on2&&lombaWins()<4)return T('\u{1F3AA}','Ada lomba seru di Pulau Pesta. Naik kapal hias!',pesta.fer[0]);
   return T('\u{1F389}','Semua beres! Main bebas ya');}
 function areaOf(){const x=P.x,z=P.z;
-  if(x>120)return['Pulau Awan',SKYR.names[Math.min(4,SKYR.cp)]];
+  if(x>120)return['Pulau Awan',SKYR.names[Math.min(SKYR.FIN,SKYR.cp)]];
   if(x<-112)return['Pulau Pesta','Ikut lomba dan sentuh semuanya'];
   if(z>118){if(Math.hypot(x-LH.x,z-LH.z)<9)return['Mercusuar','Panjat sampai puncak'];if(Math.hypot(x-S2.x,z-S2.z)<11&&P.y>5)return['Bukit Pegas','Lompat dan meluncur lewat cincin'];if(z<S2.z-25)return['Dermaga Senja','Sapa Nek Sasa'];return['Padang Senja','Cari daun emas'];}
   if(z>98||Math.hypot(x,z)>80)return['Laut Biru','Dayung perahumu'];
@@ -1274,8 +1274,8 @@ function lowerQ(){
   resize();
 }
 const lod=[];let lodI=0;
-function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.children.length))continue;if(o===popo.g||o===sky)continue;const ol=[],cs=[];o.traverse(m=>{if(!m.isMesh)return;if(m.material===olMat)ol.push(m);else if(m.castShadow)cs.push(m);});if(ol.length+cs.length>1)lod.push({o,ol,cs,a:true,b:true,c:false});}}
-function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),q=Q.level,a=d<[24,18,14,10][q],b=d<[32,26,20,0][q],far=d>[150,125,100,85][q];
+function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.children.length))continue;if(o===popo.g||o===sky||o.userData.nolod)continue;const ol=[],cs=[];o.traverse(m=>{if(!m.isMesh)return;if(m.material===olMat)ol.push(m);else if(m.castShadow)cs.push(m);});if(ol.length+cs.length>1)lod.push({o,ol,cs,a:true,b:true,c:false});}}
+function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),q=Q.level,a=d<[24,18,14,10][q],b=d<[32,26,20,0][q],far=L.o.parent===scene&&d>[150,125,100,85][q];
     if(a!==L.a){L.a=a;for(const m of L.ol)m.visible=a;}if(b!==L.b){L.b=b;for(const m of L.cs)m.castShadow=b;}
     if(far&&L.o.visible&&!L.c){L.o.visible=false;L.c=true;}else if(!far&&L.c){L.c=false;L.o.visible=true;}}}
 function frame(now){
@@ -1297,7 +1297,7 @@ function mapMake(cx,cz,R){try{const c=document.createElement('canvas');c.width=c
   x.putImageData(im,0,0);return c;}catch(e){return null;}}
 const mapBase=mctx?mapMake(0,0,84):null,mapL={};const mapOf=k=>mapL[k]||(mapL[k]=k===2?mapMake(S2.x,S2.z,52):mapMake(S3.x,S3.z,52));
 function drawMap(){
-  if(!mctx||!mapBase)return;const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
+  if(!mctx||!mapBase)return;if(P.x>120){skyMap(mctx);return;}const x=mctx,on3=P.x<-112,on2=!on3&&P.z>118,R=on2||on3?52:84,cz=on3?S3.z:on2?S2.z:0,cx3=on3?S3.x:0,Mx=v=>(v-cx3)/R*100+100,Mz=v=>(v-cz)/R*100+100,here=z=>!on3&&(z>118)===on2;
   x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100,100,0,6.283);x.clip();x.drawImage(on3?mapOf(3):on2?mapOf(2):mapBase,0,0);if(on3){for(const n of pesta.npc)if(n.mark.visible){x.beginPath();x.arc(Mx(n.x),Mz(n.z),6,0,6.283);x.fillStyle='#ffc93c';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();}}
   const dot=(wx,wz,r,f)=>{if(!here(wz))return;x.beginPath();x.arc(Mx(wx),Mz(wz),r,0,6.283);x.fillStyle=f;x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();};
   for(const s of pickStars)if(s.g.visible)dot(s.x,s.z,5,'#fff3a0');
