@@ -1,7 +1,7 @@
 // ================= Pulau Pesta: semua bisa disentuh, plus lomba tradisional
 const pesta={th:[],npc:[],fer:[],hop:[],lamp:[],t:0};
 function sail3(to){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
-  const x=to?S3.x+25:pesta.fer[0].x-1.5,z=to?S3.z:pesta.fer[0].z-2;respawn(x,terrainH(x,z),z,1);safeA=safeB={x,y:P.y,z};cam.yaw=to?-Math.PI/2:0;P.rot=to?-Math.PI/2:Math.PI;updCam(0,true);sfx.splash();
+  const x=to?S3.x+25:pesta.fer[0].x-1.5,z=to?S3.z:pesta.fer[0].z-2;respawn(x,terrainH(x,z),z,1);safeA=safeB={x,y:P.y,z};cam.yaw=to?Math.PI/2:0;P.rot=to?-Math.PI/2:Math.PI;updCam(0,true);sfx.splash();
   toast(to?'Selamat datang di Pulau Pesta! Sentuh apa saja di sini.':'Kembali ke Pulau Embun.',3.4);hud();}
 function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt.push(id);persist();if(save.pt.length<=12)toast('Benda seru ke-'+save.pt.length+' dari 12 sudah disentuh!',2);stkCheck();}}
 (()=>{
@@ -74,7 +74,7 @@ function pestaTalk(n){const k=n.id.slice(3),w=(save.lm||{})[k]||0;
 const MG={id:null,two:false,run:false,ctx:null,W:800,H:400,t:0,p:null,rival:''};
 const MGHELP={suit:'Pilih batu, kertas, atau gunting. Batu kalah dari kertas, kertas kalah dari gunting, gunting kalah dari batu. Yang lebih dulu menang 3 kali jadi juara.',
   tambang:'Ketuk layar secepat-cepatnya buat menarik tali ke sisimu!',karung:'Ketuk tepat saat karung mendarat supaya lompat lagi. Kalau mengetuk waktu masih melayang, kamu tersandung.',kerupuk:'Kerupuknya berayun. Ketuk saat kerupuk pas di depan mulut buat menggigit. Lima gigitan dan kamu menang!'};
-function miniOpen(k,rival){MG.id=k;MG.rival=rival||'Warga';MG.run=false;state='mini';for(const q in keys)keys[q]=false;$('mgTitle').textContent='Lomba '+LOMBA[k][0];$('mgHelp').textContent=MGHELP[k];$('mgStart').style.display='flex';$('mgEnd').style.display='none';show('mini');miniSize();miniDraw();}
+function miniOpen(k,rival){MG.id=k;MG.rival=rival||'Warga';MG.run=false;MG.p=null;MG.btn=null;state='mini';for(const q in keys)keys[q]=false;$('mgTitle').textContent='Lomba '+LOMBA[k][0];$('mgHelp').textContent=MGHELP[k];$('mgStart').style.display='flex';$('mgEnd').style.display='none';show('mini');miniSize();miniDraw();}
 function miniSize(){const c=$('mg');if(!c||!c.getContext)return;const r=c.getBoundingClientRect?c.getBoundingClientRect():{width:800,height:400},d=Math.min(window.devicePixelRatio||1,2);MG.W=Math.max(320,r.width||800);MG.H=Math.max(200,r.height||400);c.width=MG.W*d;c.height=MG.H*d;MG.ctx=c.getContext('2d');if(MG.ctx&&MG.ctx.setTransform)MG.ctx.setTransform(d,0,0,d,0,0);}
 function miniStart(two){MG.two=two;MG.run=true;MG.t=0;MG.over=0;MG.win=-1;$('mgStart').style.display='none';$('mgEnd').style.display='none';sfx.check();
   const k=MG.id;if(k==='suit')MG.p={sc:[0,0],pick:[-1,-1],ph:0,pt:0,ai:0};
@@ -84,7 +84,7 @@ function miniStart(two){MG.two=two;MG.run=true;MG.t=0;MG.over=0;MG.win=-1;$('mgS
 function miniEnd(w){if(MG.over)return;MG.over=1;MG.win=w;MG.run=false;const me=w===0;if(!save.lm)save.lm={};
   if(me||MG.two){save.lm[MG.id]=(save.lm[MG.id]||0)+1;save.coins+=5;persist();sfx.win();stkCheck();}else sfx.over();
   $('mgRes').textContent=MG.two?(w===0?'Pemain kiri menang!':'Pemain kanan menang!'):(me?'Hore, Popo menang! Dapat 5 koin.':MG.rival+' menang. Coba lagi yuk!');$('mgEnd').style.display='flex';hud();}
-function miniClose(){MG.run=false;MG.id=null;state='play';show(null);hud();}
+function miniClose(){MG.run=false;MG.id=null;MG.p=null;state='play';show(null);hud();}
 // sisi 0 = kiri (Popo), sisi 1 = kanan. a = pilihan suit 0..2 kalau ada
 function miniTap(side,a){const p=MG.p;if(!MG.run||!p)return;if(!MG.two&&side===1)side=0;const k=MG.id;
   if(k==='suit'){if(p.ph!==0||p.pick[side]>=0||a===undefined)return;p.pick[side]=a;sfx.tap();}
