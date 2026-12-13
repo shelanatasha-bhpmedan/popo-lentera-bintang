@@ -53,7 +53,7 @@ function skyGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t};if(kid.ride==='uni
 function skyUniOn(){const u=SKYR.uni;kid.ride='uni';kid.rb=null;popo.g.add(u);u.position.set(0,0,0);u.rotation.set(0,0,0);SKYR.u={s:0,tilt:0,tv:0,t:0,ph:Math.random()*6};P.vx=P.vy=P.vz=0;sfx.check();SKYR.meter.style.display='block';toast('Sepeda roda satu! Geser ke kiri atau kanan supaya titik merah tetap di tengah.',4.5);}
 function skyUniOff(done){const u=SKYR.uni;scene.add(u);u.position.set(SKYR.bx0-1.5,9,S4.z);u.rotation.set(0,0,0);kid.ride=null;popo.g.rotation.z=0;SKYR.u=null;SKYR.meter.style.display='none';if(!done)skyBack('Ups, oleng! Popo balik ke awal jembatan. Coba lagi ya.');}
 function skyUni(dt,ix,iy){const u=SKYR.u,L=SKYR.L;u.t+=dt;const ramp=Math.min(1,u.t/2.5),gust=(Math.sin(u.t*.8+u.ph)*.8+Math.sin(u.t*1.9+u.ph*2)*.2)*ramp;
-  u.tv+=(gust*1.0+u.tilt*.7+ix*2.6)*dt;u.tv*=1-Math.min(1,dt*2.4);u.tilt+=u.tv*dt;
+  u.tv+=(gust*(skB?.45:1)+u.tilt*.7+ix*2.6)*dt;u.tv*=1-Math.min(1,dt*2.4);u.tilt+=u.tv*dt;
   u.s+=(2.1+Math.max(0,iy)*1.1)*(1-Math.min(1,Math.abs(u.tilt))*.5)*dt;const t=Math.min(1,u.s/L);
   P.x=SKYR.bx0+u.s;P.z=S4.z+u.tilt*.3;P.y=SKYR.by-.3-Math.sin(t*Math.PI)*.9+Math.sin(u.t*2.2)*.04;P.vx=P.vy=P.vz=0;P.rot=Math.PI/2;P.ground=false;P.on=null;P.glide=false;jumpQ=false;atkQ=false;dashQ=false;P.atk=0;
   cam.yaw+=wrapA(-Math.PI/2-cam.yaw)*Math.min(1,dt*3);SKYR.wheel.rotation.x+=dt*6;
@@ -65,14 +65,15 @@ function updAwan(dt){if(P.x<120)return;const R=SKYR;
   for(const q of R.tiles){if(q.st===0){if(P.on===q.b){q.st=1;q.t=.75;tone(700,.08,'triangle',.06);}}else if(q.st===1){q.t-=dt;q.b.m.position.y=(q.y0+q.y1)/2+Math.sin(T0*40)*.04;if(q.t<=0){q.st=2;q.t=3;q.b.y0-=60;q.b.y1-=60;q.b.m.visible=false;noise(.08,.08,'highpass',2000);}}else{q.t-=dt;if(q.t<=0){q.st=0;q.b.y0=q.y0;q.b.y1=q.y1;q.b.m.visible=true;q.b.m.position.y=(q.y0+q.y1)/2;}}}
   for(const o of R.orbit){const a=T0*.55+o.ph,nx=o.cx+Math.cos(a)*o.r,nz=o.cz+Math.sin(a)*o.r,b=o.b,dx=nx-(b.x0+b.x1)/2,dz=nz-(b.z0+b.z1)/2;b.dx=dx;b.dz=dz;b.x0+=dx;b.x1+=dx;b.z0+=dz;b.z1+=dz;b.m.position.x+=dx;b.m.position.z+=dz;}
   for(const q of R.pushers){const nz=q.z0+Math.sin(T0*q.spd+q.ph)*3.4,v=(nz-q.pz)/Math.max(dt,.001);q.pz=nz;q.g.position.z=nz;if(q.cd>0)q.cd-=dt;
-    if(q.cd<=0&&Math.abs(P.x-q.x)<1.05&&Math.abs(P.z-nz)<1.7&&P.y<q.y+1.15&&P.y>q.y-.3){q.cd=.6;P.vz=(v>=0?1:-1)*7;P.vx=0;P.vy=4.5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);}}
+    if(!skB&&q.cd<=0&&Math.abs(P.x-q.x)<1.05&&Math.abs(P.z-nz)<1.7&&P.y<q.y+1.15&&P.y>q.y-.3){q.cd=.6;P.vz=(v>=0?1:-1)*7;P.vx=0;P.vy=4.5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);}}
   {const f=R.fan;f.a+=dt*1.15;f.arm.rotation.y=f.a;if(f.cd>0)f.cd-=dt;const dx=P.x-f.x,dz=P.z-f.z,c=Math.cos(f.a),s=Math.sin(f.a),al=dx*c-dz*s,pe=dx*s+dz*c;
-    if(f.cd<=0&&Math.abs(al)<4.6&&Math.abs(al)>.3&&Math.abs(pe)<.6&&P.y<f.y+.85&&P.y>f.y-.3){f.cd=.6;const sg=al>0?1:-1;P.vx=-s*sg*7;P.vz=-c*sg*7;P.vy=5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);}}
-  if(kid.ride!=='uni'){for(const c of R.cps){if(c.i>R.cp&&c.i<R.FIN&&P.ground&&Math.abs(P.x-c.x)<2.6&&Math.abs(P.z-c.z)<2.6&&Math.abs(P.y-c.y)<.6){R.cp=c.i;c.fm.color.setHex(0x5cc46a);sfx.star();burst(c.x,c.y+2,c.z,18,0x5cc46a,5,.13);toast('Pos '+R.names[c.i]+' tercapai! Kalau jatuh, kamu mulai dari sini.',2.6);hud();}}
+    if(!skB&&f.cd<=0&&Math.abs(al)<4.6&&Math.abs(al)>.3&&Math.abs(pe)<.6&&P.y<f.y+.85&&P.y>f.y-.3){f.cd=.6;const sg=al>0?1:-1;P.vx=-s*sg*7;P.vz=-c*sg*7;P.vy=5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);}}
+  if(kid.ride!=='uni'){for(const c of R.cps){if(c.i>R.cp&&c.i<R.FIN&&P.ground&&Math.abs(P.x-c.x)<2.6&&Math.abs(P.z-c.z)<2.6&&Math.abs(P.y-c.y)<.6){R.cp=c.i;c.fm.color.setHex(0x5cc46a);sfx.star();burst(c.x,c.y+2,c.z,18,0x5cc46a,5,.13);toast('Pos '+R.names[c.i]+' tercapai! Kalau jatuh, kamu mulai dari sini.',2.6);R.spinT=1;hud();}}
+    if(R.spinT>0&&P.ground){R.spinT-=dt;if(R.spinT<=0)spinOpen();}
     if(!R.run&&R.cp===0&&P.x>S4.x+5){R.run=true;R.t=0;}if(R.run)R.t+=dt;
     if(P.y<3.2){skyBack();return;}
     const f=R.fin;if(R.cp<R.FIN&&Math.hypot(P.x-f.x,P.z-f.z)<2.4&&P.y>f.top-.5){R.cp=R.FIN;if(!save.sk)save.sk={};const sec=Math.round(R.t),first=!save.sk.done,best=!save.sk.best||sec<save.sk.best;save.sk.done=(save.sk.done||0)+1;if(best&&R.run)save.sk.best=sec;save.coins+=first?25:5;R.run=false;persist();sfx.win();starT=Math.max(starT,2);burst(f.x,P.y+2,f.z,40,0xffe27a,7,.16);
-      toast((first?'Hore! Kamu sampai di Puncak Awan! Dapat 25 koin.':'Puncak Awan lagi! Dapat 5 koin.')+' Waktumu '+sec+' detik'+(best&&!first?', rekor baru!':'.'),5);stkCheck();hud();}
+      toast((first?'Hore! Kamu sampai di Puncak Awan! Dapat 25 koin.':'Puncak Awan lagi! Dapat 5 koin.')+' Waktumu '+sec+' detik'+(best&&!first?', rekor baru!':'.'),5);R.spinT=1.6;stkCheck();hud();}
     f.g.rotation.y+=dt*1.2;}
 }
 

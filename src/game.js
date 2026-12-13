@@ -11,6 +11,7 @@ const sr=(a,b)=>a+srand()*(b-a);
 let seed2=777;const r2=()=>{seed2|=0;seed2=seed2+0x6D2B79F5|0;let t=Math.imul(seed2^seed2>>>15,1|seed2);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const rr=(a,b)=>a+r2()*(b-a);
 const STEP=1/60,GRAV=26,JUMP=9.4,JUMP2=8.2,RUN=6.6,PH=1.4,PR=.42;
+let skJ=1,skR=1,skN=2,skM=1,skB=false;
 let touchUI=false;
 try{touchUI=('ontouchstart' in window)||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||/[?&]touch=1/.test(location.search);}catch(e){}
 let mqP=null;try{mqP=window.matchMedia('(orientation:portrait) and (max-width:820px)');}catch(e){}
@@ -529,6 +530,7 @@ const STK=[
 {id:'kerupuk',e:'\u{1F358}',n:'Pemakan Kerupuk',h:'Menang makan kerupuk di Pulau Pesta',p:()=>[(save.lm||{}).kerupuk?1:0,1]},
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
 {id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
+{id:'skin',e:'\u{1F455}',n:'Kolektor Skin',h:'Punya 3 skin Popo',p:()=>[Math.min(3,(save.skins||['asli']).length),3]},
 {id:'awan',e:'\u{2601}\u{FE0F}',n:'Penakluk Awan',h:'Sampai di Puncak Awan',p:()=>[(save.sk||{}).done?1:0,1]},
 {id:'roda1',e:'\u{1F3AA}',n:'Jago Roda Satu',h:'Seberangi jembatan gantung pakai sepeda roda satu',p:()=>[(save.sk||{}).uni?1:0,1]},
 {id:'sobat',e:'\u{1F43E}',n:'Sobat Sejati',h:'Buka tiga peti dan ambil 10 bintang kembar bareng temanmu',p:()=>[(save.sb||[]).filter(Boolean).length+Math.min(10,(save.sb2||[]).length),13]},
@@ -879,6 +881,7 @@ function shopClick(id){const it=ITEMS.find(q=>q.id===id);if(!it)return;const own
   if(!own){if(it.p<0){toast('Jubah ini hadiah kalau kamu bawa 5 kristal gua.',2.6);return;}if(save.coins<it.p){toast('Koinmu belum cukup. Kurang '+(it.p-save.coins)+' koin.',2.6);sfx.hurt();return;}save.coins-=it.p;save.own.push(id);sfx.star();}else sfx.tap();
   save.wear[it.slot]=(own&&save.wear[it.slot]===id&&it.slot!=='scarf')?'':id;persist();applyWear();renderShop();hud();}
 function openShop(){state='shop';renderShop();show('shop');}
+/*SKIN*/
 function fillEndStars(){let h='';const n=starCount();for(let i=0;i<9;i++)h+='<svg viewBox="0 0 24 24"><path d="'+STARP+'" fill="'+(i<n?'#ffd84a':'#d9d2c2')+'" stroke="'+(i<n?'#e39a12':'#bdb5a3')+'" stroke-width="1.2" stroke-linejoin="round"/></svg>';$('endStars').innerHTML=h;}
 function giveStar(id,x,y,z){
   if(save.stars[id])return;save.stars[id]=1;persist();sfx.star();burst(x,y,z,24,0xffe27a,6,.18);
@@ -966,14 +969,14 @@ function updPlayer(dt){
   if(P.dashCd>0)P.dashCd-=dt;if(P.wall>0)P.wall-=dt;
   if(P.dash>0){P.dash-=dt;P.vx=P.dvx;P.vz=P.dvz;if(P.vy<0)P.vy=0;}
   else if(P.kb>0){P.kb-=dt;}
-  else{const bk_=kid.ride==='bike',RS=RUN*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
+  else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
     if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*.9*dt;}}
   P.coy=P.ground?.15:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
   if(jumpQ){P.buf=.18;jumpQ=false;}
   if(P.buf>0){
-    if(P.coy>0){P.vy=JUMP;P.coy=0;P.buf=0;P.jumps=1;P.jt=0;P.ground=false;P.on=null;sfx.jump();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);}
+    if(P.coy>0){P.vy=JUMP*skJ;P.coy=0;P.buf=0;P.jumps=1;P.jt=0;P.ground=false;P.on=null;sfx.jump();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);}
     else if(P.wall>0&&!P.wj){P.vy=JUMP;P.vx=P.wnx*7.5;P.vz=P.wnz*7.5;P.kb=.2;P.wj=true;P.jumps=1;P.buf=0;P.wall=0;P.rot=Math.atan2(P.wnx,P.wnz);sfx.jump2();burst(P.x,P.y+.6,P.z,6,0xffffff,3,.1);}
-    else if(P.jumps<2){P.vy=Math.max(P.vy,JUMP2);P.jumps=2;P.jt=0;P.buf=0;dailyAdd('dj',1);sfx.jump2();burst(P.x,P.y+.1,P.z,7,0xfff3a0,3,.1);}
+    else if(P.jumps<skN){P.vy=Math.max(P.vy,JUMP2);P.jumps=Math.max(2,P.jumps+1);P.jt=0;P.buf=0;dailyAdd('dj',1);sfx.jump2();burst(P.x,P.y+.1,P.z,7,0xfff3a0,3,.1);}
   }
   if(!inp.jump&&P.vy>0&&!P.boost&&P.jt>.1)P.vy-=20*dt;
   P.vy=Math.max(P.vy-GRAV*(P.vy<-1.2?1.3:Math.abs(P.vy)<1.2&&inp.jump&&!P.ground?.7:1)*dt,-30);
@@ -1005,7 +1008,7 @@ function updPlayer(dt){
 function updThings(dt){
   for(const b of boxes){if(!b.mv)continue;const m=b.mv;m.t+=dt;const top=m.base+(1-Math.cos(m.t*m.spd))/2*m.range,d=top-b.y1;b.dy=d;b.y1+=d;b.y0+=d;b.m.position.y+=d;}
   for(let i=0;i<coins.length;i++){const c=coins[i];if(c.got)continue;
-    if(Math.abs(c.x-P.x)<1&&Math.abs(c.z-P.z)<1&&Math.abs(c.y-(P.y+.7))<1.3){c.got=true;coinSet(i,c.y,0,true);save.coins++;save.cg.ids.push(i);persist();sfx.coin();burst(c.x,c.y,c.z,5,0xffe27a,2.5,.09);comboAdd();dailyAdd('coin',1);hud();}
+    if(Math.abs(c.x-P.x)<skM&&Math.abs(c.z-P.z)<skM&&Math.abs(c.y-(P.y+.7))<.3+skM){c.got=true;coinSet(i,c.y,0,true);save.coins++;save.cg.ids.push(i);persist();sfx.coin();burst(c.x,c.y,c.z,5,0xffe27a,2.5,.09);comboAdd();dailyAdd('coin',1);hud();}
     else coinSet(i,c.y+Math.sin(T0*3+c.x)*.12,T0*3+c.x);}
   coinIM.instanceMatrix.needsUpdate=true;
   for(const s of pickStars){if(!s.g.visible)continue;s.g.rotation.y=T0*2;s.g.position.y=s.y+Math.sin(T0*2.5)*.2;s.g.rotation.z=Math.sin(T0*1.7)*.12;if(Math.hypot(s.x-P.x,s.z-P.z)<1.5&&Math.abs(s.y-(P.y+.7))<1.9)giveStar(s.id,s.x,s.y,s.z);}
@@ -1259,7 +1262,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 function step(dt){
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -1337,5 +1340,5 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
-  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SKYR,S4,skyGo,updAwan,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
+  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
