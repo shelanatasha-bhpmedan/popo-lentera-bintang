@@ -1,0 +1,135 @@
+// ================= Pulau Pesta: semua bisa disentuh, plus lomba tradisional
+const pesta={th:[],npc:[],fer:[],hop:[],lamp:[],t:0};
+function sail3(to){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
+  const x=to?S3.x+25:pesta.fer[0].x-1.5,z=to?S3.z:pesta.fer[0].z-2;respawn(x,terrainH(x,z),z,1);safeA=safeB={x,y:P.y,z};cam.yaw=to?-Math.PI/2:0;P.rot=to?-Math.PI/2:Math.PI;updCam(0,true);sfx.splash();
+  toast(to?'Selamat datang di Pulau Pesta! Sentuh apa saja di sini.':'Kembali ke Pulau Embun.',3.4);hud();}
+function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt.push(id);persist();if(save.pt.length<=12)toast('Benda seru ke-'+save.pt.length+' dari 12 sudah disentuh!',2);stkCheck();}}
+(()=>{
+  const X=S3.x,Z=S3.z,Y=(x,z)=>terrainH(x,z),RED=0xe2382f,WH=0xffffff;
+  const g0=new THREE.PlaneGeometry(96,96,84,84);g0.rotateX(-Math.PI/2);g0.translate(X,0,Z);
+  {const pos=g0.attributes.position,col=new Float32Array(pos.count*3),c=new THREE.Color();
+    for(let i=0;i<pos.count;i++){const h=groundCol(pos.getX(i),pos.getZ(i),c);pos.setY(i,h);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+    g0.setAttribute('color',new THREE.BufferAttribute(col,3));g0.computeVertexNormals();const m=new THREE.Mesh(g0,groundMat());m.receiveShadow=true;scene.add(m);}
+  // tali bendera merah putih
+  const bunting=(x0,z0,x1,z1,h)=>{const n=Math.max(4,Math.round(Math.hypot(x1-x0,z1-z0)/.9));for(let i=0;i<=n;i++){const t=i/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t),y=Math.max(Y(x0,z0),Y(x1,z1))+h-Math.sin(t*Math.PI)*.7;
+      const f=part(CONE,i%2?RED:WH,x,y,z,.22,.42,.05);f.rotation.z=Math.PI;f.rotation.y=Math.atan2(x1-x0,z1-z0);f.castShadow=false;scene.add(f);}};
+  const pole=(x,z,h,c)=>{const p=part(CYL,c||0x8a5a2b,x,Y(x,z)+h/2,z,.09,h,.09);scene.add(p);return p;};
+  // gapura
+  {const gx=X+21;for(const s of[-1,1]){pole(gx,Z+s*2.6,4.6,RED);const b=part(SPH,0xffd84a,gx,Y(gx,Z+s*2.6)+4.7,Z+s*2.6,.22);scene.add(b);circles.push({x:gx,z:Z+s*2.6,r:.3,top:Y(gx,Z)+4.6});}
+    const bar=part(BOX,WH,gx,Y(gx,Z)+4.3,Z,.25,.5,5.6);scene.add(bar);const bar2=part(BOX,RED,gx,Y(gx,Z)+4.75,Z,.27,.4,5.6);scene.add(bar2);bunting(gx,Z-2.6,gx,Z+2.6,3.6);}
+  const posts=[[12,-12],[12,12],[-12,12],[-12,-12]];posts.forEach((q,i)=>{pole(X+q[0],Z+q[1],4.2,i%2?RED:WH);const n=posts[(i+1)%4];bunting(X+q[0],Z+q[1],X+n[0],Z+n[1],4);bunting(X+q[0],Z+q[1],X,Z,4);});
+  // panjat pinang di tengah: disentuh, hadiahnya goyang dan jatuh koin
+  {const p=part(CYL,0x6b4a2b,X,Y(X,Z)+4,Z,.22,8,.22);scene.add(p);circles.push({x:X,z:Z,r:.45,top:Y(X,Z)+8});const ring=new THREE.Group();ring.position.set(X,Y(X,Z)+7.6,Z);scene.add(ring);
+    [0xff7a9c,0x4aa3ff,0xffd84a,0x5cc46a,0xb07ae0,0xff8a3a].forEach((c,i)=>{const a=i/6*6.283;part(i%2?BOX:SPH,c,Math.cos(a)*1.1,-.5,Math.sin(a)*1.1,.3,.34,.3,ring);part(CYL,0x8a5a2b,Math.cos(a)*1.1,-.1,Math.sin(a)*1.1,.02,.6,.02,ring);});
+    part(TOR,0x8a5a2b,0,.2,0,1.1,1.1,.4,ring).rotation.x=Math.PI/2;pesta.th.push({id:'pinang',x:X,z:Z,r:1.5,cd:0,w:0,g:ring,fn(o){o.w=1.4;sfx.coin();save.coins+=2;burst(X,P.y+2.5,Z,10,0xffd84a,4,.12);toast('Hadiah panjat pinang goyang! Dapat 2 koin.',2);hud();}});}
+  // kentongan
+  [[8,-4,392],[-8,5,330]].forEach((q,i)=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);pole(x-.5,z,2.4);pole(x+.5,z,2.4);const top=part(BOX,0x8a5a2b,x,y+2.4,z,1.3,.12,.14);scene.add(top);const k=new THREE.Group();k.position.set(x,y+2.3,z);part(CYL,0xb9773a,0,-.75,0,.2,1.1,.2,k);part(BOX,0x4a2f1a,0,-.75,.2,.05,.7,.03,k);scene.add(k);
+    pesta.th.push({id:'ktg'+i,x,z,r:1.3,cd:0,w:0,g:k,sw:1,fn(o){o.w=1.2;tone(q[2],.18,'square',.09,-40);tone(q[2],.18,'square',.08,-40,.22);tone(q[2]*1.5,.3,'triangle',.08,0,.44);}});});
+  // gamelan injak: lima bilah bernada
+  [0,2,4,7,9].forEach((sv,i)=>{const x=X-6+i*1.5,z=Z-9,y=Y(x,z),c=[0xffd84a,0xffb347,0xff8a3a,0xff7a9c,0xb07ae0][i],m=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0}),b=part(BOX,m,x,y+.12,z,1.25,.2,1.9);b.receiveShadow=true;scene.add(b);boxes.push({x0:x-.62,x1:x+.62,z0:z-.95,z1:z+.95,y0:y-.2,y1:y+.22,dx:0,dy:0,dz:0,mv:null});
+    pesta.th.push({id:'gam'+i,x,z,r:.85,cd:0,w:0,m,stand:1,fn(o){o.w=.6;tone(523.25*Math.pow(2,sv/12),.6,'triangle',.14);tone(1046.5*Math.pow(2,sv/12),.4,'sine',.05);}});});
+  // bedug pegas
+  [[-9,-3],[9,7]].forEach((q,i)=>{const s=addSpring(X+q[0],Z+q[1],13,false);pesta.th.push({id:'bdg'+i,x:s.x,z:s.z,r:1.1,cd:0,w:0,air:1,fn(){tone(90,.3,'sine',.3,-30);}});});
+  // lampion: disentuh menyala
+  [[5,10],[-5,10],[14,0],[-14,-2],[0,-14],[3,-5]].forEach((q,i)=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);pole(x,z,2.6,0x4a2f1a);const m=new THREE.MeshLambertMaterial({color:0xe2382f,emissive:0xff6a2a,emissiveIntensity:0}),l=part(SPH,m,x,y+2.9,z,.42,.5,.42);scene.add(l);part(CYL,0xffd84a,0,.95,0,.5,.12,.5,l);part(CYL,0xffd84a,0,-.95,0,.5,.12,.5,l);const gl=glow(0xffb060,3.2,scene,0,0);if(gl){gl.position.set(x,y+2.9,z);gl.visible=false;}circles.push({x,z,r:.25,top:y+2.6});
+    const o={id:'lmp'+i,x,z,r:1.4,cd:0,w:0,m,gl,on:false,fn(o){o.on=!o.on;m.emissiveIntensity=o.on?.9:0;if(gl)gl.visible=o.on;tone(o.on?880:440,.2,'sine',.1);}};pesta.th.push(o);pesta.lamp.push(o);});
+  // balon: disentuh meletus, nanti tumbuh lagi
+  [[10,-9,0xff7a9c],[-11,9,0x4aa3ff],[4,14,0xffd84a],[-3,6,0x5cc46a],[15,6,0xb07ae0]].forEach((q,i)=>{const x=X+q[0],z=Z+q[1],y=Y(x,z),g=new THREE.Group();g.position.set(x,y,z);part(CYL,0xffffff,0,.7,0,.015,1.4,.015,g);part(SPH,shiny(q[2]),0,1.75,0,.42,.5,.42,g);scene.add(g);
+    pesta.th.push({id:'bal'+i,x,z,r:1,cd:0,w:0,g,bal:1,c:q[2],fn(o){o.g.visible=false;o.cd=14;noise(.08,.3,'highpass',2500);save.coins++;burst(x,y+1.7,z,14,q[2],5,.1);hud();}});});
+  // semak rimbun: digoyang, jatuh koin
+  [[17,-8],[-17,8],[6,-15],[-8,-13]].forEach((q,i)=>{const x=X+q[0],z=Z+q[1],y=Y(x,z),g=new THREE.Group();g.position.set(x,y,z);part(ICO,0x4fae52,0,.5,0,.95,.75,.95,g);part(ICO,0x66c468,.6,.4,.3,.6,.5,.6,g);part(SPH,0xff5a6e,.3,.9,.5,.1,.1,.1,g);part(SPH,0xff5a6e,-.4,.7,.6,.1,.1,.1,g);scene.add(g);
+    pesta.th.push({id:'smk'+i,x,z,r:1.25,cd:0,w:0,g,shake:1,fn(o){o.w=1;o.cd=8;noise(.2,.08,'highpass',3000);save.coins++;sfx.coin();burst(x,y+.8,z,8,0x7fd45a,3,.09);hud();}});});
+  // ayam yang kabur kalau didekati
+  [[2,4],[-4,-4],[7,2]].forEach((q,i)=>{const m=makeNPC('duck');m.mark.visible=false;m.g.scale.setScalar(.5);const x=X+q[0],z=Z+q[1];m.g.position.set(x,Y(x,z),z);scene.add(m.g);pesta.hop.push({g:m.g,x,z,vx:0,vz:0,t:0,i});});
+  // warung lomba dan warganya
+  const stall=(x,z,c)=>{const y=Y(x,z),g=new THREE.Group();part(BOX,0xb9773a,0,.5,0,2.6,1,1,g);for(const s of[-1,1]){part(CYL,0x8a5a2b,s*1.25,1.5,-.45,.06,3,.06,g);part(CYL,0x8a5a2b,s*1.25,1.4,.45,.06,2.8,.06,g);}for(let i=0;i<4;i++){const m=part(BOX,i%2?WH:c,-.98+i*.65,2.95,0,.65,.08,1.5,g);m.rotation.x=.2;}g.position.set(x,y,z);g.rotation.y=Math.atan2(X-x,Z-z);scene.add(g);boxes.push({x0:x-1.2,x1:x+1.2,z0:z-1.2,z1:z+1.2,y0:y,y1:y+1.05,dx:0,dy:0,dz:0,mv:null});};
+  [['ps_suit','frog','Kak Dodo',9,-9,0x5cc46a],['ps_tambang','mole','Pak Beno',-9,-9,0x4aa3ff],['ps_karung','rabbit','Kiki Kecil',-9,10,0xff7a9c],['ps_kerupuk','duck','Bu Meri',9,10,0xffd84a]].forEach(q=>{const x=X+q[3],z=Z+q[4];stall(x+Math.sign(q[3])*2.6,z+Math.sign(q[4])*2.6,q[5]);const n=addNPC(q[0],q[1],q[2],x,z);pesta.npc.push(n);});
+  // dermaga kapal hias di dua pulau
+  const ferry=(x,z,to)=>{const y=Y(x,z);for(const s of[-1,1]){pole(x+s*1.3,z,3.2,s>0?RED:WH);circles.push({x:x+s*1.3,z,r:.25,top:y+3.2});}bunting(x-1.3,z,x+1.3,z,2.9);const b=part(BOX,WH,x,y+2.2,z,2.2,.6,.12);scene.add(b);const r=part(BOX,RED,x,y+2.5,z,2.2,.3,.14);scene.add(r);
+    const o={x,z};pesta.fer.push(o);kid.acts.push({label:to?'Naik kapal ke Pulau Pesta':'Naik kapal pulang',r:2.4,o,ok:()=>!kid.ride,fn:()=>sail3(to)});};
+  {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
+  // pohon kelapa sederhana
+  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;const t=part(TRUNK,0x9a7448,x,y+2.2,z,.28,4.4,.28);t.rotation.z=.08;scene.add(t);for(let i=0;i<6;i++){const a=i/6*6.283,l=part(BOX,0x3fa24f,x+Math.cos(a)*1.1,y+4.3,z+Math.sin(a)*1.1,2.2,.06,.5);l.rotation.y=-a;l.rotation.z=-.35;scene.add(l);}circles.push({x,z,r:.35,top:y+4.4});});
+})();
+function updPesta(dt){
+  if(P.x>-112)return;const stand=P.ground;
+  for(const o of pesta.th){if(o.cd>0){o.cd-=dt;if(o.cd<=0&&o.bal)o.g.visible=true;}
+    if(o.w>0){o.w=Math.max(0,o.w-dt);const k=o.w;if(o.sw)o.g.rotation.z=Math.sin(k*14)*.5*k;else if(o.shake)o.g.rotation.z=Math.sin(k*30)*.12*k;else if(o.m&&o.stand)o.m.emissiveIntensity=k*1.4;else if(o.id==='pinang')o.g.rotation.y+=dt*6*k;}
+    const d=Math.hypot(o.x-P.x,o.z-P.z),near=d<o.r&&(!o.air||!stand)&&(!o.stand||stand)&&(!o.bal||o.g.visible);
+    if(near&&!o.in&&o.cd<=0){o.in=true;o.fn(o);pestaTouch(o.id);}else if(!near&&d>o.r+.3)o.in=false;}
+  for(const h of pesta.hop){const dx=h.x-P.x,dz=h.z-P.z,d=Math.hypot(dx,dz);if(d<3.2&&d>.01){if(h.t<=0){h.t=.5;noise(.05,.08,'bandpass',1800);tone(700,.08,'square',.04,300);pestaTouch('aym'+h.i);}h.vx=dx/d*6;h.vz=dz/d*6;}
+    h.t-=dt;h.vx*=1-Math.min(1,dt*3);h.vz*=1-Math.min(1,dt*3);let nx=h.x+h.vx*dt,nz=h.z+h.vz*dt;if(Math.hypot(nx-S3.x,nz-S3.z)>22){h.vx=(S3.x-h.x)*.5;h.vz=(S3.z-h.z)*.5;nx=h.x;nz=h.z;}h.x=nx;h.z=nz;const sp=Math.hypot(h.vx,h.vz);
+    h.g.position.set(h.x,terrainH(h.x,h.z)+(sp>.5?Math.abs(Math.sin(T0*18+h.i))*.35:0),h.z);if(sp>.5)h.g.rotation.y=Math.atan2(h.vx,h.vz);}
+}
+const LOMBA={suit:['Suit','✊'],tambang:['Tarik Tambang','\u{1FAA2}'],karung:['Balap Karung','\u{1F3C3}'],kerupuk:['Makan Kerupuk','\u{1F358}']};
+function lombaWins(){const l=save.lm||{};return['suit','tambang','karung','kerupuk'].filter(k=>l[k]>0).length;}
+function pestaGoal(){const l=save.lm||{},T=(e,t,o)=>({e,t,x:o.x,z:o.z});
+  for(const n of pesta.npc){const k=n.id.slice(3);if(!l[k])return T(LOMBA[k][1],'Ikut lomba '+LOMBA[k][0]+' bareng '+n.name,n);}
+  if((save.pt||[]).length<12){const o=nearestOf(pesta.th,o=>save.pt.indexOf(o.id)<0);if(o)return T('\u{1F3AA}','Sentuh benda seru '+save.pt.length+'/12',o);}
+  return{e:'\u{1F389}',t:'Kamu juara pesta! Ulangi lomba atau main berdua'};}
+function pestaTalk(n){const k=n.id.slice(3),w=(save.lm||{})[k]||0;
+  say(n.name,[w?'Mau tanding '+LOMBA[k][0]+' lagi? Kamu sudah menang '+w+' kali!':'Halo Popo! Ini lomba '+LOMBA[k][0]+'. Berani coba?'],()=>miniOpen(k,n.name));}
+
+// ---------- lomba: layar main sendiri, bisa lawan warga atau berdua di satu HP
+const MG={id:null,two:false,run:false,ctx:null,W:800,H:400,t:0,p:null,rival:''};
+const MGHELP={suit:'Pilih batu, kertas, atau gunting. Batu kalah dari kertas, kertas kalah dari gunting, gunting kalah dari batu. Yang lebih dulu menang 3 kali jadi juara.',
+  tambang:'Ketuk layar secepat-cepatnya buat menarik tali ke sisimu!',karung:'Ketuk tepat saat karung mendarat supaya lompat lagi. Kalau mengetuk waktu masih melayang, kamu tersandung.',kerupuk:'Kerupuknya berayun. Ketuk saat kerupuk pas di depan mulut buat menggigit. Lima gigitan dan kamu menang!'};
+function miniOpen(k,rival){MG.id=k;MG.rival=rival||'Warga';MG.run=false;state='mini';for(const q in keys)keys[q]=false;$('mgTitle').textContent='Lomba '+LOMBA[k][0];$('mgHelp').textContent=MGHELP[k];$('mgStart').style.display='flex';$('mgEnd').style.display='none';show('mini');miniSize();miniDraw();}
+function miniSize(){const c=$('mg');if(!c||!c.getContext)return;const r=c.getBoundingClientRect?c.getBoundingClientRect():{width:800,height:400},d=Math.min(window.devicePixelRatio||1,2);MG.W=Math.max(320,r.width||800);MG.H=Math.max(200,r.height||400);c.width=MG.W*d;c.height=MG.H*d;MG.ctx=c.getContext('2d');if(MG.ctx&&MG.ctx.setTransform)MG.ctx.setTransform(d,0,0,d,0,0);}
+function miniStart(two){MG.two=two;MG.run=true;MG.t=0;MG.over=0;MG.win=-1;$('mgStart').style.display='none';$('mgEnd').style.display='none';sfx.check();
+  const k=MG.id;if(k==='suit')MG.p={sc:[0,0],pick:[-1,-1],ph:0,pt:0,ai:0};
+  else if(k==='tambang')MG.p={x:0,ai:.4,pull:[0,0]};
+  else if(k==='karung')MG.p={pos:[0,0],air:[0,0],st:[0,0],ai:.5};
+  else MG.p={bite:[0,0],cd:[0,0],ph:[0,1.9],ai:1,chomp:[0,0]};miniSize();}
+function miniEnd(w){if(MG.over)return;MG.over=1;MG.win=w;MG.run=false;const me=w===0;if(!save.lm)save.lm={};
+  if(me||MG.two){save.lm[MG.id]=(save.lm[MG.id]||0)+1;save.coins+=5;persist();sfx.win();stkCheck();}else sfx.over();
+  $('mgRes').textContent=MG.two?(w===0?'Pemain kiri menang!':'Pemain kanan menang!'):(me?'Hore, Popo menang! Dapat 5 koin.':MG.rival+' menang. Coba lagi yuk!');$('mgEnd').style.display='flex';hud();}
+function miniClose(){MG.run=false;MG.id=null;state='play';show(null);hud();}
+// sisi 0 = kiri (Popo), sisi 1 = kanan. a = pilihan suit 0..2 kalau ada
+function miniTap(side,a){const p=MG.p;if(!MG.run||!p)return;if(!MG.two&&side===1)side=0;const k=MG.id;
+  if(k==='suit'){if(p.ph!==0||p.pick[side]>=0||a===undefined)return;p.pick[side]=a;sfx.tap();}
+  else if(k==='tambang'){p.x+=side?.045:-.045;p.pull[side]=.12;if(side===0||MG.two)sfx.tap();}
+  else if(k==='karung'){if(p.st[side]>0)return;if(p.air[side]>0){p.st[side]=.7;p.air[side]=0;noise(.1,.15,'lowpass',400);}else{p.air[side]=.42;sfx.jump();}}
+  else{if(p.cd[side]>0)return;const th=Math.sin(MG.t*2.6+p.ph[side]);if(Math.abs(th)<.24){p.bite[side]++;p.chomp[side]=.25;p.cd[side]=.4;noise(.06,.2,'highpass',1800);tone(300,.08,'square',.06,-80);}else{p.cd[side]=.45;tone(180,.1,'sine',.06,-40);}}}
+function miniStep(dt){const p=MG.p;if(!MG.run||!p)return;MG.t+=dt;const k=MG.id,ai=!MG.two;
+  if(k==='suit'){if(p.ph===0){if(ai&&p.pick[0]>=0&&p.pick[1]<0)p.pick[1]=Math.floor(Math.random()*3);if(p.pick[0]>=0&&p.pick[1]>=0){p.ph=1;p.pt=.9;}}
+    else if(p.ph===1){p.pt-=dt;if(p.pt<=0){p.ph=2;p.pt=1.3;const a=p.pick[0],b=p.pick[1];p.rw=a===b?-1:((a+2)%3===b?0:1);if(p.rw>=0){p.sc[p.rw]++;sfx.coin();}else sfx.tap();}}
+    else{p.pt-=dt;if(p.pt<=0){if(p.sc[0]>=3)miniEnd(0);else if(p.sc[1]>=3)miniEnd(1);else{p.ph=0;p.pick=[-1,-1];}}}}
+  else if(k==='tambang'){if(ai&&MG.t>.6){p.ai-=dt;if(p.ai<=0){p.ai=.17+Math.random()*.12;p.x+=.045;p.pull[1]=.12;}}p.pull[0]-=dt;p.pull[1]-=dt;if(p.x<=-1)miniEnd(0);else if(p.x>=1)miniEnd(1);}
+  else if(k==='karung'){for(let s=0;s<2;s++){if(p.st[s]>0)p.st[s]-=dt;if(p.air[s]>0){p.air[s]-=dt;p.pos[s]+=dt/.42*.07;if(p.air[s]<=0){p.air[s]=0;noise(.05,.1,'lowpass',500);}}}
+    if(ai&&p.air[1]<=0&&p.st[1]<=0&&MG.t>.5){p.ai-=dt;if(p.ai<=0){p.ai=.16+Math.random()*.22;p.air[1]=.42;}}if(p.pos[0]>=1)miniEnd(0);else if(p.pos[1]>=1)miniEnd(1);}
+  else{for(let s=0;s<2;s++){if(p.cd[s]>0)p.cd[s]-=dt;if(p.chomp[s]>0)p.chomp[s]-=dt;}
+    if(ai){const th=Math.sin(MG.t*2.6+p.ph[1]);if(Math.abs(th)<.12&&p.cd[1]<=0){p.cd[1]=.5;if(Math.random()<.5){p.bite[1]++;p.chomp[1]=.25;}}}if(p.bite[0]>=5)miniEnd(0);else if(p.bite[1]>=5)miniEnd(1);}}
+function miniDraw(){const x=MG.ctx;if(!x||!x.fillRect)return;const W=MG.W,H=MG.H,p=MG.p,k=MG.id,E=(t,px,py,s)=>{x.font=s+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py);},
+    T=(t,px,py,s,c)=>{x.font='800 '+s+'px "Baloo 2",Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=s*.22;x.strokeStyle='#2a1b4a';x.lineJoin='round';x.strokeText(t,px,py);x.fillStyle=c||'#fff';x.fillText(t,px,py);};
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#7fd0ff');gr.addColorStop(.62,'#d8f3ff');gr.addColorStop(.62,'#7ed067');gr.addColorStop(1,'#4fae52');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  for(let i=0;i<24;i++){const fx=i/23*W,fy=26+Math.sin(i/23*Math.PI)*16+Math.sin(MG.t*3+i)*2;x.fillStyle=i%2?'#e2382f':'#fff';x.beginPath();x.moveTo(fx-9,fy);x.lineTo(fx+9,fy);x.lineTo(fx,fy+20);x.closePath();x.fill();}
+  const me='\u{1F98A}',ri=MG.two?'\u{1F43B}':({ps_suit:'\u{1F438}',ps_tambang:'\u{1F9AB}',ps_karung:'\u{1F430}',ps_kerupuk:'\u{1F425}'})['ps_'+k]||'\u{1F438}';
+  if(!p){E(me,W*.3,H*.55,H*.3);E(ri,W*.7,H*.55,H*.3);return;}
+  if(k==='suit'){const HN=['✊','✋','✌️'];T(p.sc[0]+'  :  '+p.sc[1],W/2,H*.2,H*.12,'#ffe07a');E(me,W*.2,H*.42,H*.2);E(ri,W*.8,H*.42,H*.2);
+    const sh=p.ph===1?Math.sin(p.pt*20)*H*.03:0;
+    if(p.ph===2){E(HN[p.pick[0]],W*.38,H*.45,H*.22);E(HN[p.pick[1]],W*.62,H*.45,H*.22);T(p.rw<0?'Seri!':p.rw===0?(MG.two?'Kiri menang!':'Popo menang!'):(MG.two?'Kanan menang!':MG.rival+' menang!'),W/2,H*.68,H*.09);}
+    else{E(p.ph===1||p.pick[0]>=0?'✊':'❔',W*.38,H*.45+sh,H*.2);E(p.ph===1||p.pick[1]>=0?'✊':'❔',W*.62,H*.45-sh,H*.2);if(p.ph===1)T('Gunting, batu, kertas!',W/2,H*.68,H*.08);}
+    MG.btn=[];const B=(side,a,bx,by,r)=>{MG.btn.push({side,a,x:bx,y:by,r});x.beginPath();x.arc(bx,by,r,0,6.283);x.fillStyle=p.pick[side]===a&&(!MG.two||p.ph===2)?'#ffe07a':'#fff';x.fill();x.lineWidth=4;x.strokeStyle='#2a1b4a';x.stroke();E(HN[a],bx,by+2,r*1.1);};
+    const r=Math.min(H*.115,W*.06);if(MG.two){for(let a=0;a<3;a++){B(0,a,W*.08+a*r*2.3,H*.87,r);B(1,a,W*.92-(2-a)*r*2.3,H*.87,r);}}else for(let a=0;a<3;a++)B(0,a,W/2+(a-1)*r*2.6,H*.87,r*1.1);}
+  else if(k==='tambang'){const cx=W/2+p.x*W*.3,y=H*.6;x.strokeStyle='#b9773a';x.lineWidth=H*.03;x.beginPath();x.moveTo(cx-W*.34,y);x.lineTo(cx+W*.34,y);x.stroke();x.fillStyle='#e2382f';x.fillRect(cx-4,y-H*.09,8,H*.09);
+    x.strokeStyle='#fff';x.lineWidth=4;x.setLineDash&&x.setLineDash([8,8]);for(const lx of[W/2,W*.2,W*.8]){x.beginPath();x.moveTo(lx,H*.66);x.lineTo(lx,H*.95);x.stroke();}x.setLineDash&&x.setLineDash([]);
+    E(me,cx-W*.3-(p.pull[0]>0?8:0),y-H*.06,H*.24);E(ri,cx+W*.3+(p.pull[1]>0?8:0),y-H*.06,H*.24);T(MG.two?'Ketuk sisimu secepatnya!':'Ketuk, ketuk, ketuk!',W/2,H*.26,H*.09);}
+  else if(k==='karung'){for(let s=0;s<2;s++){const ly=H*(.5+s*.27),px=W*.1+p.pos[s]*W*.76,j=p.air[s]>0?Math.sin((1-p.air[s]/.42)*Math.PI)*H*.13:0;x.fillStyle='rgba(255,255,255,.35)';x.fillRect(W*.08,ly+H*.07,W*.84,5);
+      x.fillStyle='#fff';x.fillRect(W*.86,ly-H*.12,6,H*.2);E('\u{1F3C1}',W*.89,ly-H*.1,H*.09);x.save();x.translate(px,ly-j);if(p.st[s]>0)x.rotate(Math.sin(MG.t*30)*.3);x.fillStyle='#c79a5b';x.beginPath();x.ellipse?x.ellipse(0,H*.03,H*.07,H*.075,0,0,6.283):x.arc(0,H*.03,H*.07,0,6.283);x.fill();E(s?ri:me,0,-H*.05,H*.15);x.restore();}
+    T(MG.two?'Kiri: ketuk kiri. Kanan: ketuk kanan.':'Ketuk saat karung mendarat!',W/2,H*.26,H*.075);}
+  else{for(let s=0;s<2;s++){const cx=W*(s?.72:.28),th=Math.sin(MG.t*2.6+p.ph[s])*.9,L=H*.34,kx=cx+Math.sin(th)*L,ky=H*.2+Math.cos(th)*L,sz=H*.1*(1-p.bite[s]*.13);
+      x.strokeStyle='#8a5a2b';x.lineWidth=6;x.beginPath();x.moveTo(cx-W*.12,H*.2);x.lineTo(cx+W*.12,H*.2);x.stroke();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(cx,H*.2);x.lineTo(kx,ky);x.stroke();
+      if(p.bite[s]<5){x.fillStyle='#f3d28a';x.beginPath();x.arc(kx,ky,sz,0,6.283);x.fill();x.strokeStyle='#c79a5b';x.lineWidth=3;x.stroke();}
+      E(s?ri:me,cx,H*.72+(p.chomp[s]>0?-H*.05:0),H*.22);T(p.bite[s]+'/5',cx,H*.92,H*.08,'#ffe07a');if(p.cd[s]>0)T('Meleset!',cx,H*.42,H*.06,'#ffb3b3');}
+    T('Ketuk saat kerupuk di depan mulut!',W/2,H*.1+30,H*.07);}
+}
+function miniFrame(dt){if(state!=='mini')return;miniStep(dt);miniDraw();}
+(()=>{const c=$('mg');if(!c||!c.addEventListener)return;
+  c.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,side=px<r.width/2?0:1;
+    if(MG.id==='suit'&&MG.btn){let b=null,bd=1e9;for(const q of MG.btn){const d=Math.hypot(q.x-px,q.y-py);if(d<q.r*1.5&&d<bd){bd=d;b=q;}}if(b)miniTap(b.side,b.a);}else miniTap(side);});
+  window.addEventListener('keydown',e=>{if(state!=='mini'||e.repeat)return;const k=e.key.toLowerCase();
+    if(MG.id==='suit'){const a='asd'.indexOf(k),b='jkl'.indexOf(k);if(a>=0)miniTap(0,a);else if(b>=0)miniTap(1,b);}else if(k===' '||k==='a'||k==='s'||k==='d'){e.preventDefault();miniTap(0);}else if(k==='enter'||k==='j'||k==='k'||k==='l')miniTap(1);});
+  window.addEventListener('resize',()=>{if(state==='mini')miniSize();});
+  $('mgOne').onclick=()=>miniStart(false);$('mgTwo').onclick=()=>miniStart(true);$('mgAgain').onclick=()=>miniStart(MG.two);$('mgDone').onclick=()=>{sfx.tap();miniClose();};$('mgBack').onclick=()=>{sfx.tap();miniClose();};
+})();
