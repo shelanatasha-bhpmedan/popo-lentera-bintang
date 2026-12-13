@@ -15,7 +15,8 @@ let touchUI=false;
 try{touchUI=('ontouchstart' in window)||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||/[?&]touch=1/.test(location.search);}catch(e){}
 let mqP=null;try{mqP=window.matchMedia('(orientation:portrait) and (max-width:820px)');}catch(e){}
 // layar penuh dan kunci mendatar, kalau browser mengizinkan
-function goLandscape(){if(!touchUI)return;try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const lock=()=>{try{const o=screen.orientation;if(o&&o.lock){const q=o.lock('landscape');if(q&&q.catch)q.catch(()=>{});}}catch(e){}};if(f&&!document.fullscreenElement){const q=f.call(el,{navigationUI:'hide'});if(q&&q.then)q.then(lock).catch(lock);else lock();}else lock();}catch(e){}}
+let fsAsked=false;
+function goLandscape(){if(!touchUI||fsAsked)return;fsAsked=true;try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const lock=()=>{try{const o=screen.orientation;if(o&&o.lock){const q=o.lock('landscape');if(q&&q.catch)q.catch(()=>{});}}catch(e){}};if(f&&!document.fullscreenElement){const q=f.call(el,{navigationUI:'hide'});if(q&&q.then)q.then(lock).catch(lock);else lock();}else lock();}catch(e){}}
 function setTouch(v){touchUI=v;document.body.classList.toggle('touch',v);}
 
 // ================= simpanan
@@ -77,7 +78,7 @@ function groundCol(x,z,c){
 // ================= three dasar
 const cvs=$('c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'});}catch(e){fatal();return;}
-const Q={pr:Math.min(window.devicePixelRatio||1,2),level:0};
+const Q={pr:Math.min(window.devicePixelRatio||1,touchUI?1.5:2),level:touchUI?1:0};
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const FOGC=0xc6e8fa;
 const scene=new THREE.Scene();scene.background=new THREE.Color(FOGC);scene.fog=new THREE.Fog(FOGC,55,235);
@@ -94,6 +95,7 @@ function resize(){
   camera.aspect=W/H;camera.fov=W<H?72:60;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize);
+{const later=()=>{resize();setTimeout(resize,250);setTimeout(resize,800);};window.addEventListener('orientationchange',later);document.addEventListener('fullscreenchange',later);try{if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);}catch(e){}}
 const windU={value:0};const mats={};
 const mat=c=>mats[c]||(mats[c]=touchUI?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshPhongMaterial({color:c,specular:0x161616,shininess:14}));
 const shiny=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:e||0,specular:0xffffff,shininess:70});
@@ -1259,13 +1261,13 @@ function lowerQ(){
 }
 const lod=[];let lodI=0;
 function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.children.length))continue;if(o===popo.g||o===sky)continue;const ol=[],cs=[];o.traverse(m=>{if(!m.isMesh)return;if(m.material===olMat)ol.push(m);else if(m.castShadow)cs.push(m);});if(ol.length+cs.length>1)lod.push({o,ol,cs,a:true,b:true,c:false});}}
-function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),a=d<24,b=d<32,far=d>150;
+function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),q=Q.level,a=d<[24,18,14,10][q],b=d<[32,26,20,0][q],far=d>[150,125,100,85][q];
     if(a!==L.a){L.a=a;for(const m of L.ol)m.visible=a;}if(b!==L.b){L.b=b;for(const m of L.cs)m.castShadow=b;}
     if(far&&L.o.visible&&!L.c){L.o.visible=false;L.c=true;}else if(!far&&L.c){L.c=false;L.o.visible=true;}}}
 function frame(now){
   if(!last)last=now;const d=(now-last)/1000;acc+=Math.min(.1,d);last=now;
   let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++;}if(n===5)acc=0;
-  if(state==='play'&&d<.5){fAcc+=d;fN++;if(fN>=150){const a=fAcc/fN;fAcc=fN=0;if(a>1/43)lowerQ();}}
+  if(state==='play'&&d<.5){fAcc+=d;fN++;if(fN>=150){const a=fAcc/fN;fAcc=fN=0;if(a>1/50)lowerQ();}}
   if(lod.length)lodTick();
   renderer.render(scene,camera);
   if(!booted){booted=true;lodInit();try{performance.mark('popo-ready');}catch(e){}try{$('load').style.display='none';}catch(e){}$('fade').style.opacity=0;}
@@ -1295,10 +1297,10 @@ function drawMap(){
 }
 const portraits={};
 function makePortraits(){try{
-  if(!cvs.toDataURL)return;animate(0);const pc=new THREE.PerspectiveCamera(32,1,.1,400);renderer.setPixelRatio(1);renderer.setSize(144,144,false);
+  if(!cvs.toDataURL)return;animate(0);const pc=new THREE.PerspectiveCamera(32,1,.1,45),cs0=sun.castShadow;sun.castShadow=false;renderer.setPixelRatio(1);renderer.setSize(144,144,false);
   const shot=(k,x,y,z,dz)=>{sunFollow(x,y,z);pc.position.set(x+dz*.3,y+1.2,z+dz);pc.lookAt(x,y+.92,z);sky.position.copy(pc.position);renderer.render(scene,pc);portraits[k]=cvs.toDataURL('image/jpeg',.88);};
   for(const n of npcs){n.mark.visible=false;shot(n.name,n.x,n.y,n.z,2.5);}
-  shot('Cerita',P.x,P.y,P.z,-2.3);
+  shot('Cerita',P.x,P.y,P.z,-2.3);sun.castShadow=cs0;
 }catch(e){}}
 sfx.spin=()=>{tone(500,.25,'sawtooth',.05,500);};
 sfx.step=()=>noise(.035,.045,'bandpass',380+Math.random()*120);sfx.chirp=()=>{const f=2300+Math.random()*900;tone(f,.07,'sine',.025,500);tone(f*1.12,.08,'sine',.025,300,.11);};sfx.cricket=()=>{for(let i=0;i<3;i++)tone(4300,.03,'square',.007,0,i*.07);};
