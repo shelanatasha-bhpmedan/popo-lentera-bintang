@@ -1129,7 +1129,8 @@ function updSky(dt){
 }
 function animate(dt){
   const m=popo,sp=Math.hypot(P.vx,P.vz),run=P.ground&&sp>.8,c=Math.sin(P.anim*13);
-  m.g.position.set(P.x,P.y,P.z);m.g.rotation.y=P.rot+(P.atk>0?(1-P.atk/.36)*12.566:0);
+  if(P.vsy===undefined||!P.ground||Math.abs(P.y-P.vsy)>.75||kid.ride)P.vsy=P.y;else P.vsy+=(P.y-P.vsy)*Math.min(1,dt*16);
+  m.g.position.set(P.x,P.vsy,P.z);m.g.rotation.y=P.rot+(P.atk>0?(1-P.atk/.36)*12.566:0);
   m.g.visible=!(P.inv>0&&Math.floor(P.inv*14)%2&&!(save.ch&&save.ch.kebal));if(shield.visible)shield.scale.setScalar(1.15+Math.sin(T0*4)*.04);
   const sq=P.land>0?P.land/.18:0,st=!P.ground?clamp(Math.abs(P.vy)/20,0,.18):0;
   m.g.scale.set(1+sq*.2-st*.5,1-sq*.25+st,1+sq*.2-st*.5);
@@ -1298,13 +1299,19 @@ function lodInit(){for(const o of scene.children){if(!o.isGroup&&!(o.isMesh&&o.c
 function lodTick(){const n=Math.min(lod.length,60);for(let i=0;i<n;i++){lodI=(lodI+1)%lod.length;const L=lod[lodI],p=L.o.position,d=Math.hypot(p.x-P.x,p.z-P.z),q=Q.level,a=d<[24,18,14,10][q],b=d<[32,26,20,0][q],far=L.o.parent===scene&&d>[150,125,100,85][q];
     if(a!==L.a){L.a=a;for(const m of L.ol)m.visible=a;}if(b!==L.b){L.b=b;for(const m of L.cs)m.castShadow=b;}
     if(far&&L.o.visible&&!L.c){L.o.visible=false;L.c=true;}else if(!far&&L.c){L.c=false;L.o.visible=true;}}}
+// Gambar di antara dua langkah fisika supaya gerak tetap halus di layar 90 atau 120 Hz dan saat laju gambar naik turun.
+const IPL=[];function ipAdd(o){try{if(o&&o.position&&o.position.clone&&IPL.indexOf(o)<0){o.userData.ip={p:o.position.clone(),c:o.position.clone()};IPL.push(o);}}catch(e){}}
+let cullI=0;function cullTick(){const n=Math.min(boxes.length,90);for(let i=0;i<n;i++){cullI=(cullI+1)%boxes.length;const b=boxes[cullI];if(!b.m)continue;const far=Math.hypot((b.x0+b.x1)/2-P.x,(b.z0+b.z1)/2-P.z)>250+Math.max(b.x1-b.x0,b.z1-b.z0)/2;if(far!==!!b.far){b.far=far;if(far){b.wv=b.m.visible;b.m.visible=false;}else if(b.wv&&b.y1>-20)b.m.visible=true;}}}
 function frame(now){
   if(!last)last=now;const d=(now-last)/1000;acc+=Math.min(.1,d);last=now;
-  let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++;}if(n===5)acc=0;
+  let n=0;while(acc>=STEP&&n<5){for(const o of IPL)o.userData.ip.p.copy(o.position);step(STEP);acc-=STEP;n++;}if(n===5)acc=0;
+  if(n)for(const o of IPL)o.userData.ip.c.copy(o.position);
+  {const a=Math.min(1,acc/STEP);for(const o of IPL){const q=o.userData.ip;if(q.p.distanceToSquared(q.c)<6)o.position.lerpVectors(q.p,q.c,a);}}
+  cullTick();
   if(state==='play'&&d<.5){fAcc+=d;fN++;if(fN>=150){const a=fAcc/fN;fAcc=fN=0;if(a>1/50)lowerQ();}}
   if(lod.length)lodTick();
-  renderer.render(scene,camera);
-  if(!booted){booted=true;lodInit();try{performance.mark('popo-ready');}catch(e){}try{$('load').style.display='none';}catch(e){}$('fade').style.opacity=0;}
+  renderer.render(scene,camera);for(const o of IPL)o.position.copy(o.userData.ip.c);
+  if(!booted){booted=true;lodInit();ipAdd(popo.g);ipAdd(camera);for(const b of STB.bots)ipAdd(b.g);if(BUD.a)ipAdd(BUD.a.g);ipAdd(KOP.wo);try{performance.mark('popo-ready');}catch(e){}try{$('load').style.display='none';}catch(e){}$('fade').style.opacity=0;}
   if((mapN=(mapN+1)%6)===0&&state!=='menu')drawMap();
   requestAnimationFrame(frame);
 }

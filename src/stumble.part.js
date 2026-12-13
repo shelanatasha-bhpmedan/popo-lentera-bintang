@@ -77,12 +77,13 @@ function stPrank(b,kind){const nm=b.name;STB.imm=3.6;STB.gcd=2.6;if(kind==='slid
   // 7 Perosotan Air: seluncur air raksasa menurun, hindari pelampung bebek
   mk('Perosotan Air','Meluncur di perosotan air raksasa, hindari bebek pelampung',104,(R,x,z)=>{const N=48,D=2,DR=.375,H=N*DR,top=y+H;R.sy=top;R.bsp=1.75;addBox(R.x0+4,z,8,9.4,y-.8,top,0x1f6f9a,0x7ad1ff);const sl=[];
       for(let k=0;k<N;k++){const b=addBox(x+k*D+D/2,z,D,9.4,y-.8,top-(k+1)*DR,0x1f6f9a,0x4ab8e8);b.m.visible=false;sl.push(b);}fl(x+N*D+4,z,8,9.4,0x1f6f9a,0x7ad1ff);
-      R.h=q=>q<x?top:q<x+N*D?top-(Math.floor((q-x)/D)+1)*DR:y;const L=Math.hypot(N*D,H),an=Math.atan2(H,N*D),g=grp(x+N*D/2,y+H/2-.2,z);g.rotation.z=-an;
+      R.h=q=>q<x?top:q<x+N*D?top-(q-x)/D*DR:y;const L=Math.hypot(N*D,H),an=Math.atan2(H,N*D),g=grp(x+N*D/2,y+H/2-.2,z);g.rotation.z=-an;
       part(BOX,0x39b6ea,0,0,0,L,.3,9.4,g);for(const s of[-1,1])part(BOX,0xffd84a,0,.45,s*4.9,L,1.1,.4,g);const foam=[];for(let k=0;k<9;k++){const f=part(BOX,0xffffff,0,.17,(k%3-1)*2.8,2.2,.04,.5,g);f.material=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.7});foam.push(f);}
       for(let k=0;k<4;k++){const t=part(CYL,0x1f6f9a,x+10+k*26,y-.8+(R.h(x+10+k*26)-y)/2,z,.6,Math.max(.5,R.h(x+10+k*26)-y+.8),.6);scene.add(t);}
       const ducks=[];[[12,-2.6],[20,2.2],[30,0],[40,-3],[48,2.8],[58,-1],[66,1.8],[76,-2.8],[84,.6],[90,3]].forEach((q,i)=>{const dx=x+q[0],dz=z+q[1],d=grp(dx,R.h(dx),dz);part(TOR,0xff8a3a,0,.3,0,.75,.75,.6,d).rotation.x=Math.PI/2;part(SPH,0xffd84a,0,.75,0,.5,.45,.5,d);part(SPH,0xffd84a,.35,1.25,0,.3,.3,.3,d);part(CONE,0xff8a3a,.68,1.22,0,.1,.26,.1,d).rotation.z=-Math.PI/2;ducks.push({x:dx,z:dz,g:d,cd:0});R.zones.push([dx-1.5,dx,.3]);if(i%2)addCoin(dx,z-q[1],R.h(dx)+1.2);});
       R.cps.push(x+24.5,x+48.5,x+72.5);
       R.dyn.push(dt=>{foam.forEach((f,k)=>{f.position.x=((T0*9+k*L/9)%L)-L/2;});for(const d of ducks){d.g.rotation.y=Math.sin(T0*2+d.x)*.3;if(d.cd>0)d.cd-=dt;if(d.cd<=0&&Math.hypot(P.x-d.x,P.z-d.z)<1.25&&Math.abs(P.y-R.h(d.x))<1.4&&skyKnock(-3,(P.z>=d.z?1:-1)*6))d.cd=.7;}
+        if(P.x>x&&P.x<x+N*D&&P.vy<=.01&&P.y<R.h(P.x)+.1&&P.y>R.h(P.x)-.7&&Math.abs(P.z-z)<4.7){P.y=R.h(P.x);P.vy=0;P.ground=true;P.jumps=0;}
         if(STB.ph===2&&P.x>x&&P.x<x+N*D&&P.y<R.h(P.x)+.7&&P.kb<=0){P.x+=6.5*dt;if(Math.random()<.5)burst(P.x-.4,P.y+.1,P.z+rand(-.4,.4),1,0xffffff,2,.08);}});});
   // teman-teman bot
   const mkBot=(c,i)=>{const g=new THREE.Group();g.userData.nolod=1;const bd=part(SPH,c,0,.48,0,.36,.4,.33,g);part(SPH,WH,0,.44,.14,.24,.27,.22,g);const hd=new THREE.Group();hd.position.set(0,1.02,.02);g.add(hd);part(SPH,c,0,0,0,.4,.36,.37,hd);for(const s of[-1,1]){if(i%3===0)part(SPH,c,s*.17,.5,0,.09,.3,.07,hd);else if(i%3===1)part(SPH,c,s*.3,.3,0,.14,.14,.08,hd);else part(CONE,c,s*.24,.4,0,.13,.26,.1,hd);part(SPH,0x21110a,s*.15,.06,.33,.06,.075,.04,hd);part(SPH,0x3f2015,s*.17,.1,.03,.15,.1,.21,g);}part(SPH,WH,0,-.08,.3,.17,.13,.13,hd);part(SPH,0x21110a,0,-.04,.42,.05,.04,.03,hd);
@@ -119,13 +120,13 @@ function updStb(dt){if(!onStb())return;const S=STB,R=S.r>=0?S.rounds[S.r]:null;i
   S.far=Math.max(S.far,P.x);
   for(const b of S.bots){if(b.fin){b.g.position.set(b.x,b.y+Math.abs(Math.sin(T0*6+b.ph))*.2,b.z);continue;}
     if(b.sl>0){b.sl-=dt;b.x+=b.svx*dt;b.z+=b.svz*dt;b.g.rotation.x=-1.25;if(S.imm<=0&&P.ground&&Math.hypot(P.x-b.x,P.z-b.z)<.95&&Math.abs(P.y-b.y)<.8)stPrank(b,'slide');if(b.sl<=0){b.g.rotation.x=0;b.st=.5;}}
-    else if(b.st>0){b.st-=dt;b.g.rotation.y+=dt*12;if(b.st<=0)b.g.rotation.y=Math.PI/2;}
+    else if(b.st>0){b.st-=dt;b.g.rotation.y+=dt*12;b.g.rotation.z=Math.sin(b.st*9)*.25;if(b.st<=0){b.g.rotation.y=Math.PI/2;b.g.rotation.z=0;}}
     else{const d=b.x-P.x,rb=d>14?.82:d<-14?1.12:1;b.x+=b.sp*rb*dt;const zn=R.zones[b.zi];if(zn&&b.x>=zn[0]){b.zi++;if(Math.random()<zn[2])b.st=.6+Math.random()*.7;}
-      if(Math.random()<dt*.5)b.tz=R.z+(Math.random()-.5)*6.4;b.z+=(b.tz-b.z)*Math.min(1,dt*2);b.g.rotation.set(0,Math.PI/2,0);
+      if(Math.random()<dt*.5)b.tz=R.z+(Math.random()-.5)*6.4;b.z+=(b.tz-b.z)*Math.min(1,dt*2);b.g.rotation.set(0,Math.PI/2-clamp((b.tz-b.z)*.12,-.5,.5),0);
       // jahil: sleding dari dekat, atau kentut kalau ada di depan pemain
       b.cd-=dt;if(b.cd<=0&&S.gcd<=0&&S.imm<=0&&S.t>3&&S.stun<=0){const dz=P.z-b.z,dd=Math.hypot(d,dz);if(dd<3.2&&dd>.6){b.cd=5+Math.random()*5;S.gcd=2.4;b.sl=.42;b.svx=-d/dd*8.5+3;b.svz=dz/dd*8.5;tone(500,.3,'sawtooth',.04,-300);toast(b.name+' mau nyeleding! Lompat!',1.2);}
         else if(d>1.5&&d<6&&Math.abs(dz)<2.6){const c=S.clouds.find(q=>q.t<=0);if(c){b.cd=5+Math.random()*5;S.gcd=2.4;c.t=1.8;c.x=b.x-.5;c.y=b.y;c.z=b.z;c.by=b.name;tone(90,.35,'sawtooth',.09,60);noise(.3,.06,'lowpass',300);}}}}
-    let gy=R.h?R.h(b.x):8,hop=Math.abs(Math.sin(T0*10+b.ph))*.12;for(const g of R.gaps)if(b.x>g[0]-.6&&b.x<g[1]+.6)hop=Math.sin((b.x-g[0]+.6)/(g[1]-g[0]+1.2)*3.14)*1.3;b.y=gy;b.g.position.set(b.x,gy+hop,b.z);
+    let gy=R.h?R.h(b.x):8,hop=Math.abs(Math.sin(T0*10+b.ph))*.12;for(const g of R.gaps)if(b.x>g[0]-.6&&b.x<g[1]+.6)hop=Math.sin((b.x-g[0]+.6)/(g[1]-g[0]+1.2)*3.14)*1.3;b.y+=(gy-b.y)*Math.min(1,dt*10);b.g.position.set(b.x,b.y+hop,b.z);
     if(b.x>=R.fx+1.5){b.fin=true;S.order.push({n:b.name,c:'#'+b.bd.material.color.getHexString()});b.x=R.fx+2+Math.random()*4;b.g.rotation.set(0,-Math.PI/2,0);S.nfin++;}}
   // pemain menyerang balik: putaran serang bikin bot terpeleset
   if(P.atk>0)for(const b of S.bots)if(!b.fin&&b.st<=0&&Math.hypot(P.x-b.x,P.z-b.z)<1.5){b.st=1.2;b.sl=0;b.g.rotation.x=0;burst(b.x,b.y+.6,b.z,8,0xffffff,4,.1);toast('Kena! '+b.name+' terpeleset.',1.4);}
