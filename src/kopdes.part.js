@@ -98,7 +98,7 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
 })();
 function updKop(dt){const on=onKop(),K=KOP;if(K.suit[0].visible!==on){K.suit[0].visible=K.suit[1].visible=on;const L=$('lyr');if(L)L.style.display=on?'block':'none';}
   if(!on)return;
-  {const L=$('lyr');if(L&&song===6){const k=Math.floor((((mStep-1)%128)+128)%128/16);if(K.lk!==k){K.lk=k;L.textContent='\u{1F3B5} '+K.lyr[k];kopSing(k,Math.floor((mStep-1)/128));}}}
+  {const L=$('lyr');if(L){if(mStep!==K.ms){K.ms=mStep;K.idle=0;}else K.idle=(K.idle||0)+dt;let k,lp;if(song===6&&K.idle<1.5){k=Math.floor((((mStep-1)%128)+128)%128/16);lp=Math.floor((mStep-1)/128);K.fb=k*4;}else{K.fb=(K.fb||0)+dt;k=Math.floor(K.fb/4)%8;lp=Math.floor(K.fb/32);}if(K.lk!==k){K.lk=k;L.textContent='\u{1F3B5} '+K.lyr[k];kopSing(k,lp);}}}
   for(const d of K.dyn)if(Math.abs(d.x+12-P.x)<48)d.u(dt);
   {const w=K.wo;if(K.woT>0){K.woT-=dt;const u=1.7-K.woT;w.position.y=K.cps[Math.min(K.st,K.FIN)].y+Math.abs(Math.sin(u*7))*.5*Math.max(0,1-u/1.7);K.woArm[0].rotation.z=-2.6;K.woArm[1].rotation.z=2.6;if(K.woT<=0){K.woArm[0].rotation.z=K.woArm[1].rotation.z=0;kopWoAt(K.st+1);}}else{K.woArm[1].rotation.z=Math.sin(T0*2)*.08;K.woHd.rotation.y=Math.sin(T0*.8)*.25;}}
   for(const c of K.cps){if(c.i>K.st&&c.i<K.FIN&&P.ground&&Math.abs(P.x-c.x)<3&&Math.abs(P.z-c.z)<3&&Math.abs(P.y-c.y)<.6){K.st=c.i;kopWoAt(c.i);kopCheer();if(c.ck){K.cp=c.i;c.fm.color.setHex(0x5cc46a);burst(c.x,c.y+2,c.z,18,0x5cc46a,5,.13);}else burst(c.x,c.y+2,c.z,10,0xffe27a,4,.12);sfx.star();
