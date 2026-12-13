@@ -63,5 +63,6 @@ const sfx={
   bossHit(){tone(200,.36,'square',.14,-130);noise(.25,.4,'lowpass',1200);},
   drop(){tone(900,.16,'sine',.05,-600);},
   splash(){noise(.25,.3,'bandpass',1200);},
+  foot(k){const r=.85+Math.random()*.3;if(k==='wood'){tone(150*r,.06,'sine',.06,-40);noise(.03,.035,'bandpass',1400*r);}else if(k==='rock')noise(.035,.06,'bandpass',2200*r);else if(k==='sand')noise(.09,.04,'highpass',2600*r);else if(k==='dirt')noise(.06,.06,'lowpass',520*r);else if(k==='wet')noise(.13,.07,'bandpass',1500*r);else noise(.07,.045,'lowpass',950*r);},
   tap(){tone(700,.06,'sine',.1);}
 };
