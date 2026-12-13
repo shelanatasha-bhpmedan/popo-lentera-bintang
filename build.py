@@ -3,7 +3,7 @@ import base64, os
 R = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: open(os.path.join(R, p), encoding='utf8').read()
 h, g, a = rd('src/head.html'), rd('src/game.js'), rd('src/audio.part.js')
-g = g.replace('/*TEX*/', rd('src/tex.part.js')).replace('/*PESTA*/', rd('src/pesta.part.js')).replace('/*AWAN*/', rd('src/awan.part.js')).replace('/*KOPDES*/', rd('src/kopdes.part.js')).replace('/*SKIN*/', rd('src/skin.part.js'))
+g = g.replace('/*TEX*/', rd('src/tex.part.js')).replace('/*PESTA*/', rd('src/pesta.part.js')).replace('/*AWAN*/', rd('src/awan.part.js')).replace('/*KOPDES*/', rd('src/kopdes.part.js')).replace('/*STUMBLE*/', rd('src/stumble.part.js')).replace('/*SKIN*/', rd('src/skin.part.js'))
 assert '/*AUDIO*/' in g and '/*FONTS*/' in h
 def ff(name, path, w):
     d = base64.b64encode(open(os.path.join(R, 'fonts', path), 'rb').read()).decode()

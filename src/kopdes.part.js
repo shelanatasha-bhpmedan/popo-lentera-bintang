@@ -5,7 +5,7 @@ const KOP={st:0,cp:0,cps:[],dyn:[],rs:[],FIN:12,t:0,run:false,CK:{0:1,2:1,4:1,6:
   names:['Zigzag Karung Beras','Titian Bambu','Lompat Ban','Kelapa Gelinding','Tembok Panjat','Ayunan Karung','Papan Goyang','Angkut Karung','Ban Berjalan Gudang','Semprotan Air','Palang Sapu','Trampolin Terpal','Menara Bendera'],
   tips:['Lari zigzag di antara tumpukan karung','Jalan pelan di bambu, jangan nyebur ke lumpur','Lompat dari ban ke ban','Lompati kelapa yang menggelinding','Panjat tembok satu per satu, lalu turun','Lewat saat karung berayun menjauh','Naik papan yang bergeser kiri kanan','Ambil 5 karung beras supaya jalan ke gudang terbuka','Lawan arah ban berjalan','Lewat saat air berhenti menyemprot','Lompati palang yang menyapu lantai','Pantul naik ke Menara Bendera'],
   lyr:['Kopdes, kopdes, koperasi desa!','Beras, gula, kerupuk, ada semua!','Manager Popo siap siaga,','utang dicatat, senyum dijaga!','Satu, dua, tiga, baris yang rapi!','Yang nyalip antrean, push-up lagi!','Komandan Wowo teriak lagi:','Hidup Popowi! Hidup Popowi!']};
-const onKop=()=>P.x>120&&P.z<-90;
+const onKop=()=>P.x>120&&P.z<-90&&P.z>-230;
 function kopGo(){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
   KOP.cp=0;KOP.st=0;KOP.t=0;KOP.run=false;KOP.spinT=0;KOP.woT=0;KOP.lk=-1;song=-2;musicPlay(6);for(const r of KOP.rs)r();const c=KOP.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();kopWoAt(1);
   for(const q of KOP.cps)if(q.ck)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);

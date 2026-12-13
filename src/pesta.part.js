@@ -101,7 +101,7 @@ function miniEnd(w){if(MG.over)return;MG.over=1;MG.win=w;MG.run=false;MG.cf=3;mg
   if(COOP[MG.id]?me:(me||MG.two)){save.lm[MG.id]=(save.lm[MG.id]||0)+1;save.coins+=5;persist();sfx.win();stkCheck();}else sfx.over();
   if(NET.on&&NET.host)netSend({t:'end',w,p:MG.p});
   $('mgRes').textContent=COOP[MG.id]?(me?(MG.id==='pinang'?'Kalian kompak sekali! Hadiahnya dapat!':'Kalian kompak sekali! Sampai garis akhir!'):'Waktunya habis. Coba lagi bareng-bareng ya!'):NET.on?((w===0)===NET.host?'Hore, kamu menang!':'Temanmu menang. Seru!'):MG.two?(w===0?'Pemain kiri menang!':'Pemain kanan menang!'):(me?'Hore, Popo menang! Dapat 5 koin.':MG.rival+' menang. Coba lagi yuk!');$('mgEnd').style.display='flex';hud();}
-function miniClose(){const walk=NET.on;if(walk){BUD.net=true;netSend({t:'walk'});}else netStop();MG.run=false;MG.id=null;MG.p=null;state='play';show(null);hud();if(walk){if(P.x>-112)sail3(true);toast('Kalian sekarang jalan bareng di Pulau Pesta!',3);}}
+function miniClose(){const walk=NET.on;if(walk){BUD.net=true;netSend({t:'walk'});}else netStop();MG.run=false;MG.id=null;MG.p=null;state='play';show(null);hud();if(walk){if(onStb())toast('Kalian sekarang main bareng di Stumble Popo!',3);else{if(P.x>-112)sail3(true);toast('Kalian sekarang jalan bareng di Pulau Pesta!',3);}}}
 // sisi 0 = kiri (Popo), sisi 1 = kanan. a = pilihan suit 0..2 kalau ada
 function miniTap(side,a,remote){const p=MG.p;if(!MG.run||!p||MG.t<0)return;if(NET.on&&!remote){if(!NET.host){netSend({t:'tap',a});return;}side=0;}if(!MG.two&&side===1)side=0;const k=MG.id;
   if(k==='suit'){if(p.ph!==0||p.pick[side]>=0||a===undefined)return;p.pick[side]=a;sfx.tap();}
@@ -215,7 +215,8 @@ function netWire(dc){NET.dc=dc;dc.onopen=()=>{NET.on=true;clearInterval(NET.poll
   dc.onclose=()=>netLost();
   dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;
     if(m.t==='pos'){const x=+m.x,y=+m.y,z=+m.z,r=+m.r;if(isFinite(x)&&isFinite(y)&&isFinite(z)&&isFinite(r)){BUD.rx=x;BUD.ry=y;BUD.rz=z;BUD.rr=r;BUD.rt=1.5;}return;}
-    if(m.t==='walk'){BUD.net=true;BUD.ww=0;MG.run=false;MG.id=null;MG.p=null;$('mgNetP').style.display='none';if(state==='mini'){state='play';show(null);hud();}if(P.x>-112)sail3(true);toast('Kalian sekarang jalan bareng di Pulau Pesta!',3);return;}
+    if(m.t==='sp'){stNet(m);return;}
+    if(m.t==='walk'){BUD.net=true;BUD.ww=0;MG.run=false;MG.id=null;MG.p=null;$('mgNetP').style.display='none';if(state==='mini'){state='play';show(null);hud();}if(onStb())toast('Kalian sekarang main bareng di Stumble Popo!',3);else{if(P.x>-112)sail3(true);toast('Kalian sekarang jalan bareng di Pulau Pesta!',3);}return;}
     if(m.t==='star'){budStar(m.i|0,true);return;}
     if(NET.host){if(m.t==='tap')miniTap(1,typeof m.a==='number'?m.a:undefined,true);}
     else if(m.t==='start'&&LOMBA[m.id]){if(state==='play'){state='mini';for(const q in keys)keys[q]=false;show('mini');}if(state!=='mini')return;miniSize();MG.id=m.id;MG.two=true;MG.run=true;MG.over=0;MG.p=null;$('mgEnd').style.display='none';$('mgStart').style.display='none';$('mgTitle').textContent='Lomba '+LOMBA[m.id][0];}
