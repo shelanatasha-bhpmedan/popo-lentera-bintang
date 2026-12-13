@@ -832,7 +832,7 @@ const STK=[
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
 {id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
 {id:'skin',e:'\u{1F455}',n:'Kolektor Skin',h:'Punya 3 skin Popo',p:()=>[Math.min(3,(save.skins||['asli']).length),3]},
-{id:'kopdes',e:'\u{1FA96}',n:'Manager Kopdes',h:'Tuntaskan latihan di Pulau Kopdes',p:()=>[(save.kd||{}).done?1:0,1]},
+{id:'kopdes',e:'\u{1FA96}',n:'Manager Kopdes',h:'Tuntaskan latihan di Pulau Kopdes',p:()=>[(save.kop||{}).done?1:0,1]},
 {id:'awan',e:'\u{2601}\u{FE0F}',n:'Penakluk Awan',h:'Sampai di Puncak Awan',p:()=>[(save.sk||{}).done?1:0,1]},
 {id:'roda1',e:'\u{1F3AA}',n:'Jago Roda Satu',h:'Seberangi jembatan gantung pakai sepeda roda satu',p:()=>[(save.sk||{}).uni?1:0,1]},
 {id:'sobat',e:'\u{1F43E}',n:'Sobat Sejati',h:'Buka tiga peti dan ambil 10 bintang kembar bareng temanmu',p:()=>[(save.sb||[]).filter(Boolean).length+Math.min(10,(save.sb2||[]).length),13]},
@@ -1521,7 +1521,7 @@ function updKop(dt){const on=onKop(),K=KOP;if(K.suit[0].visible!==on){K.suit[0].
   if(K.spinT>0&&P.ground){K.spinT-=dt;if(K.spinT<=0)spinOpen();}
   if(!K.run&&K.st===0&&P.x>S5.x+5){K.run=true;K.t=0;}if(K.run)K.t+=dt;
   if(P.y<6.9){kopBack();return;}
-  const f=K.fin;if(K.st<K.FIN&&Math.hypot(P.x-f.x,P.z-f.z)<2.4&&P.y>f.top-.5){K.st=K.FIN;kopWoAt(K.FIN);kopCheer();if(!save.kd)save.kd={};const sec=Math.round(K.t),first=!save.kd.done,best=!save.kd.best||sec<save.kd.best;save.kd.done=(save.kd.done||0)+1;if(best&&K.run)save.kd.best=sec;save.coins+=first?30:5;K.run=false;persist();sfx.win();starT=Math.max(starT,2);burst(f.x,P.y+2,f.z,40,0xffe27a,7,.16);
+  const f=K.fin;if(K.st<K.FIN&&Math.hypot(P.x-f.x,P.z-f.z)<2.4&&P.y>f.top-.5){K.st=K.FIN;kopWoAt(K.FIN);kopCheer();if(!save.kop)save.kop={};const sec=Math.round(K.t),first=!save.kop.done,best=!save.kop.best||sec<save.kop.best;save.kop.done=(save.kop.done||0)+1;if(best&&K.run)save.kop.best=sec;save.coins+=first?30:5;K.run=false;persist();sfx.win();starT=Math.max(starT,2);burst(f.x,P.y+2,f.z,40,0xffe27a,7,.16);
     toast('\u{1F43B} Komandan Wowo: "Hidup Popowi!!" '+(first?'Latihan tuntas, Manager Kopdes! Dapat 30 koin.':'Latihan tuntas lagi! Dapat 5 koin.')+' Waktumu '+sec+' detik'+(best&&!first?', rekor baru!':'.'),5.5);K.spinT=1.8;stkCheck();hud();}
   f.fl.rotation.y=Math.sin(T0*2.2)*.18;
 }
