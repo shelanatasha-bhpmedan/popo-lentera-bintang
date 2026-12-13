@@ -932,17 +932,17 @@ function updPlayer(dt){
   if(P.dashCd>0)P.dashCd-=dt;if(P.wall>0)P.wall-=dt;
   if(P.dash>0){P.dash-=dt;P.vx=P.dvx;P.vz=P.dvz;if(P.vy<0)P.vy=0;}
   else if(P.kb>0){P.kb-=dt;}
-  else{const bk_=kid.ride==='bike',RS=RUN*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:6)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
+  else{const bk_=kid.ride==='bike',RS=RUN*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
     if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*.9*dt;}}
-  P.coy=P.ground?.12:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);
-  if(jumpQ){P.buf=.15;jumpQ=false;}
+  P.coy=P.ground?.15:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
+  if(jumpQ){P.buf=.18;jumpQ=false;}
   if(P.buf>0){
-    if(P.coy>0){P.vy=JUMP;P.coy=0;P.buf=0;P.jumps=1;P.ground=false;P.on=null;sfx.jump();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);}
+    if(P.coy>0){P.vy=JUMP;P.coy=0;P.buf=0;P.jumps=1;P.jt=0;P.ground=false;P.on=null;sfx.jump();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);}
     else if(P.wall>0&&!P.wj){P.vy=JUMP;P.vx=P.wnx*7.5;P.vz=P.wnz*7.5;P.kb=.2;P.wj=true;P.jumps=1;P.buf=0;P.wall=0;P.rot=Math.atan2(P.wnx,P.wnz);sfx.jump2();burst(P.x,P.y+.6,P.z,6,0xffffff,3,.1);}
-    else if(P.jumps<2){P.vy=Math.max(P.vy,JUMP2);P.jumps=2;P.buf=0;dailyAdd('dj',1);sfx.jump2();burst(P.x,P.y+.1,P.z,7,0xfff3a0,3,.1);}
+    else if(P.jumps<2){P.vy=Math.max(P.vy,JUMP2);P.jumps=2;P.jt=0;P.buf=0;dailyAdd('dj',1);sfx.jump2();burst(P.x,P.y+.1,P.z,7,0xfff3a0,3,.1);}
   }
-  if(!inp.jump&&P.vy>0&&!P.boost)P.vy-=10*dt;
-  P.vy=Math.max(P.vy-GRAV*dt,-30);
+  if(!inp.jump&&P.vy>0&&!P.boost&&P.jt>.1)P.vy-=20*dt;
+  P.vy=Math.max(P.vy-GRAV*(P.vy<-1.2?1.3:Math.abs(P.vy)<1.2&&inp.jump&&!P.ground?.7:1)*dt,-30);
   P.glide=!P.ground&&inp.jump&&P.jumps>=2&&P.vy<-2.6&&P.kb<=0&&P.dash<=0;if(P.glide)P.vy=-2.6;
   if(atkQ){atkQ=false;if(kid.ride==='bike')kidBell();else if(P.atkCd<=0){P.atk=.36;P.atkCd=.55;sfx.spin();}}
   if(P.atk>0)P.atk-=dt;if(P.atkCd>0)P.atkCd-=dt;
@@ -958,7 +958,7 @@ function updPlayer(dt){
   if(!g.on&&P.y<=g.y&&P.vy<=0){const gx=(terrainH(P.x+.3,P.z)-terrainH(P.x-.3,P.z))/.6,gz=(terrainH(P.x,P.z+.3)-terrainH(P.x,P.z-.3))/.6,gl=Math.hypot(gx,gz);
     if(gl>1.7){steep=true;P.x-=gx/gl*7*dt;P.z-=gz/gl*7*dt;P.y=Math.max(terrainH(P.x,P.z),P.y-9*dt);P.vy=-3;P.ground=false;P.jumps=2;P.coy=0;P.on=null;}}
   if(steep){}
-  else if(P.y<=g.y&&P.vy<=0){P.y=g.y;P.vy=0;P.ground=true;P.on=g.on;P.jumps=0;P.boost=false;P.wj=false;P.airDash=false;if(!was&&fall<-9){sfx.land();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);P.land=.18;}}
+  else if(P.y<=g.y&&P.vy<=0){P.y=g.y;P.vy=0;P.ground=true;P.on=g.on;P.jumps=0;P.boost=false;P.wj=false;P.airDash=false;if(!was&&fall<-9){sfx.land();burst(P.x,P.y+.1,P.z,7,0xffffff,2.8,.11);P.land=.18;}else if(!was&&fall<-3){sfx.foot(surfAt());burst(P.x,P.y+.1,P.z,3,0xffffff,1.8,.08);P.land=.1;}}
   else{P.ground=false;if(P.vy<=0&&P.y>g.y+.3)P.on=null;}
   if(P.ground&&Math.hypot(P.vx,P.vz)>.8)P.anim+=dt;
   if(P.inv>0)P.inv-=dt;if(P.land>0)P.land-=dt;
@@ -1119,7 +1119,7 @@ function updCam(dt,snap){
   if(keys.q)cam.yaw+=1.8*dt;if(keys.e2)cam.yaw-=1.8*dt;
   cam.pitch=clamp(cam.pitch,.06,1.25);
   const td=state==='menu'?13:kid.ride==='balloon'?12.5:7.4;cam.dist=snap?td:lerp(cam.dist,td,Math.min(1,dt*2.2));
-  const ty=P.y+1.25;cam.ly=snap?ty:lerp(cam.ly,ty,Math.min(1,dt*9));const cp=Math.cos(cam.pitch);
+  const hop=!P.ground&&!P.boost&&!kid.ride&&P.gy!==undefined&&P.y>P.gy&&P.y-P.gy<2.8,ty=hop?P.gy+1.25+(P.y-P.gy)*.4:P.y+1.25;cam.ly=snap?ty:lerp(cam.ly,ty,Math.min(1,dt*(hop?5:9)));const cp=Math.cos(cam.pitch);
   let x=P.x+Math.sin(cam.yaw)*cp*cam.dist,z=P.z+Math.cos(cam.yaw)*cp*cam.dist,y=cam.ly+Math.sin(cam.pitch)*cam.dist;
   if(state!=='menu'){let g=1;for(let i=1;i<=10;i++){const f=i/10;if(camSolid(P.x+(x-P.x)*f,cam.ly+(y-cam.ly)*f,P.z+(z-P.z)*f)){g=Math.max((i-1)/10,.08);break;}}
     cam.cg=snap?g:g<cam.cg?lerp(cam.cg,g,Math.min(1,dt*16)):lerp(cam.cg,g,Math.min(1,dt*2.2));const q=cam.cg;if(q<.995){x=P.x+(x-P.x)*q;y=cam.ly+(y-cam.ly)*q+Math.max(0,.45-q)*4.5;z=P.z+(z-P.z)*q;}}
