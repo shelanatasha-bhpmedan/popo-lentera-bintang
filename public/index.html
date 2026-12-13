@@ -1582,7 +1582,7 @@ function stEnd(rank,msg){const S=STB,R=S.rounds[S.r];S.ph=3;S.t=0;S.rank=rank;S.
   const col=b=>'#'+b.bd.material.color.getHexString(),me={n:'Kamu',c:'#ff8a3a',me:true};
   if(R.surv){const al=S.bots.filter(b=>!b.out).map(b=>({n:b.name,c:col(b)}));S.order=rank===1?[me].concat(al,S.order.slice().reverse()):al.concat([me],S.order.slice().reverse());}
   else{S.order.push(me);S.bots.filter(b=>!b.fin).sort((a,b)=>b.x-a.x).forEach(b=>S.order.push({n:b.name,c:col(b)}));if(S.bud.on&&!S.budFin)S.order.push({n:'Temanmu',c:'#e5632a'});}
-  if(rank<=3){sfx.win();starT=Math.max(starT,1.5);burst(P.x,P.y+2,P.z,36,0xffe27a,7,.16);}else sfx.star();stFx(rank===1?'JUARA 1!':'FINIS!');stkCheck();hud();}
+  if(rank<=3){sfx.win();starT=Math.max(starT,1.5);burst(P.x,P.y+2,P.z,36,0xffe27a,7,.16);}else sfx.star();stFx(rank===1?'JUARA 1!':R.surv?'BYUR!':'FINIS!');stkCheck();hud();}
 function stNet(m){if(m.go){if(!onStb())stGo(true);return;}if(m.r!==undefined){const i=+m.r;if(i>=0&&i<STB.rounds.length){if(!onStb())stGo(true);if(state==='stres'||state==='stpick'){state='play';show(null);}STB.ph=0;stStart(i,true);}return;}if(m.f){STB.budFin=true;if(STB.ph===2){STB.nfin++;STB.order.push({n:'Temanmu',c:'#e5632a'});}}}
 function stGoal(){const T=(e,t)=>({e,t});if(STB.ph===0||STB.r<0)return T('\u{1F3C1}','Masuk salah satu gerbang buat pilih babak lomba');const R=STB.rounds[STB.r];
   if(STB.ph===3)return T('\u{1F3C6}','Kamu urutan '+STB.rank+'! Sebentar lagi balik ke gerbang');
@@ -1627,11 +1627,11 @@ function stPrank(b,kind){const nm=b.name;STB.imm=3.6;STB.gcd=2.6;if(kind==='slid
   mk('Ubin Hilang','Ubin hilang setelah diinjak. Bertahan paling lama',0,(R,x,z)=>{R.surv=true;const N=7,S=2.5,tiles=[],ox=x+4+S/2,oz=z-(N-1)*S/2;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const b=addBox(ox+i*S,oz+j*S,S-.12,S-.12,y-.5,y,0x5a4a9a,[0xff7ab8,0x7ad1ff,0xffd84a,0x8fe08a][(i+j)%4]);tiles.push({b,i,j,st:0,t:0,x:ox+i*S,z:oz+j*S});}
       const at=(i,j)=>i<0||j<0||i>=N||j>=N?null:tiles[i*N+j];R.at=at;R.tiles=tiles;R.sx=ox+3*S;R.cps=[R.sx];R.spawn=k=>{const q=[[0,0],[6,6],[0,6],[6,0],[1,3],[5,3],[3,5]][k%7],t=at(q[0],q[1]);return{i:q[0],j:q[1],x:t.x,z:t.z};};
       R.reset=()=>{for(const t of tiles){t.st=0;hide(t.b,false);t.b.m.position.y=y-.25;}};R.step=t=>{if(t&&t.st===0){t.st=1;t.t=.75;tone(700,.06,'triangle',.05);}};
-      R.dyn.push(dt=>{if(STB.ph!==2)return;if(P.ground)for(const t of tiles)if(P.on===t.b)R.step(t);for(const t of tiles)if(t.st===1){t.t-=dt;t.b.m.position.y=y-.25+Math.sin(T0*40)*.04;if(t.t<=0){t.st=2;hide(t.b,true);noise(.06,.07,'highpass',2000);}}});});
+      R.dyn.push(dt=>{if(STB.ph!==2)return;if(P.ground&&STB.t>1)for(const t of tiles)if(P.on===t.b)R.step(t);for(const t of tiles)if(t.st===1){t.t-=dt;t.b.m.position.y=y-.25+Math.sin(T0*40)*.04;if(t.t<=0){t.st=2;hide(t.b,true);noise(.06,.07,'highpass',2000);}}});});
   // teman-teman bot
   const mkBot=(c,i)=>{const g=new THREE.Group();g.userData.nolod=1;const bd=part(SPH,c,0,.48,0,.36,.4,.33,g);part(SPH,WH,0,.44,.14,.24,.27,.22,g);const hd=new THREE.Group();hd.position.set(0,1.02,.02);g.add(hd);part(SPH,c,0,0,0,.4,.36,.37,hd);for(const s of[-1,1]){if(i%3===0)part(SPH,c,s*.17,.5,0,.09,.3,.07,hd);else if(i%3===1)part(SPH,c,s*.3,.3,0,.14,.14,.08,hd);else part(CONE,c,s*.24,.4,0,.13,.26,.1,hd);part(SPH,0x21110a,s*.15,.06,.33,.06,.075,.04,hd);part(SPH,0x3f2015,s*.17,.1,.03,.15,.1,.21,g);}part(SPH,WH,0,-.08,.3,.17,.13,.13,hd);part(SPH,0x21110a,0,-.04,.42,.05,.04,.03,hd);
     const num=part(BOX,WH,0,.52,-.31,.3,.3,.04,g);scene.add(g);return{g,bd,hd,name:STB.names[i],x:0,y:8,z:0,sp:5.5,st:0,sl:0,cd:5,zi:0,tz:0,out:false,fin:false,ph:Math.random()*6};};
-  [0xff7ab8,0x8a5a3a,0x4aa3ff,0xffd84a,0x5cc46a,0xb07ae0,0xff8a3a].forEach((c,i)=>STB.bots.push(mkBot(c,i)));
+  [0xff7ab8,0x8a5a3a,0x4aa3ff,0xffd84a,0x5cc46a,0xb07ae0,0x2ec4b6].forEach((c,i)=>STB.bots.push(mkBot(c,i)));
   for(let k=0;k<3;k++){const m=new THREE.Mesh(SPH,new THREE.MeshLambertMaterial({color:0x9bd45a,transparent:true,opacity:.5,depthWrite:false}));m.visible=false;m.userData.nolod=1;scene.add(m);STB.clouds.push({m,t:0,x:0,y:0,z:0,by:''});}
   {const g=new THREE.Group();g.userData.nolod=1;for(let k=0;k<3;k++)part(ICO,shiny(0xffe27a,0x8a6a00),Math.cos(k*2.09)*.5,0,Math.sin(k*2.09)*.5,.12,.12,.12,g);g.visible=false;scene.add(g);STB.stars=g;}
   // papan ajak teman dari HP lain
@@ -1657,7 +1657,7 @@ function updStb(dt){if(!onStb())return;const S=STB,R=S.r>=0?S.rounds[S.r]:null;i
       if(b.mv>0){b.mv-=dt;const k=Math.min(1,dt*9);b.x+=(cur.x-b.x)*k;b.z+=(cur.z-b.z)*k;if(b.mv<=0)R.step(cur);}
       else{b.mt-=dt;if(cur.st===2){b.out=true;S.order.push({n:b.name,c:'#'+b.bd.material.color.getHexString()});sfx.splash();continue;}if(b.mt<=0||cur.st===1&&cur.t<.3){const op=[[1,0],[-1,0],[0,1],[0,-1]].map(q=>R.at(b.ti+q[0],b.tj+q[1])).filter(t=>t&&t.st===0&&!S.bots.some(o=>o!==b&&!o.out&&o.ti===t.i&&o.tj===t.j));if(op.length){const t=op[Math.floor(Math.random()*op.length)];b.ti=t.i;b.tj=t.j;b.mv=.32;b.g.rotation.y=Math.atan2(t.x-b.x,t.z-b.z);}b.mt=.7+Math.random()*.8;}}
       b.g.position.set(b.x,8+(b.mv>0?Math.sin((1-b.mv/.32)*3.14)*.5:0),b.z);}
-    if(P.y<6.9){const c=R.cps[0];respawn(c,8,R.z,1);P.kb=0;R.reset();stEnd(alive+1,alive?'Byur! Kamu jatuh, urutan '+(alive+1)+' di babak Ubin Hilang.':null);return;}
+    if(P.y<6.9){const c=R.cps[0];respawn(c,8,R.z,1);P.kb=0;R.reset();stEnd(alive+1,alive?'Byur, kamu jatuh!':null);return;}
     if(!alive||S.t>75){stEnd(1,alive?'Waktu habis dan kamu masih bertahan. Hebat!':null);}return;}
   // lomba lari
   S.far=Math.max(S.far,P.x);
