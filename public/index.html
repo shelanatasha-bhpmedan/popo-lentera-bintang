@@ -726,7 +726,12 @@ function makePopo(){
   for(const s of[-1,1]){part(SPH,shiny(0x1a1030),s*.17,.07,.4,.11,.1,.04,hats.kacamata);}part(BOX,0x1a1030,0,.09,.41,.14,.03,.03,hats.kacamata);
   for(const k in hats){head.add(hats[k]);hats[k].visible=false;}
   const cape=part(SPH,shiny(0x66e0ff,0x1a6a8a),0,.52,-.3,.38,.44,.07,body);cape.rotation.x=.25;cape.visible=false;
-  return{g,body,head,arms,legs,tail,segs,eyes,ears,sw,hats,cape};
+  // ransel kecil dan lentera bintang di punggung, bulu pipi, sarung tangan gelap
+  part(SPH,0x9a6234,0,.6,-.31,.25,.27,.15,body);part(SPH,0xc98f4e,0,.71,-.38,.2,.11,.09,body);part(SPH,0xffd84a,0,.66,-.46,.035,.035,.03,body);for(const s of[-1,1]){const st2=part(BOX,0x6b4423,s*.2,.68,-.12,.05,.34,.3,body);st2.rotation.z=s*.12;}
+  const lan=new THREE.Group();lan.position.set(.24,.74,-.36);body.add(lan);part(CYL,0x6b4423,0,-.1,0,.012,.2,.012,lan);const lg=new THREE.Group();lg.position.y=-.27;lan.add(lg);part(CYL,0x6b4423,0,.085,0,.06,.025,.06,lg);part(CYL,0x6b4423,0,-.085,0,.06,.025,.06,lg);
+  part(SPH,new THREE.MeshLambertMaterial({color:0xfff2b0,emissive:0xffc93c,emissiveIntensity:1}),0,0,0,.075,.085,.075,lg);const ls=part(starGeo,new THREE.MeshLambertMaterial({color:0xffe27a,emissive:0xffb000,emissiveIntensity:.9}),0,0,-.09,.05,.05,.05,lg);
+  for(const s of[-1,1]){for(let i=0;i<2;i++){const tf=part(CONE,Wc,s*(.47+i*.02),-.1-i*.1,.1,.07,.17,.06,head);tf.rotation.z=-s*(1.25+i*.35);}part(SPH,B,0,-.37,.02,.1,.07,.11,arms[s<0?0:1]);}
+  return{g,body,head,arms,legs,tail,segs,eyes,ears,sw,hats,cape,lan};
 }
 const popo=makePopo();scene.add(popo.g);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,20),basic(0x10203a,{transparent:true,opacity:.2,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
@@ -1763,19 +1768,24 @@ function animate(dt){
   m.g.visible=!(P.inv>0&&Math.floor(P.inv*14)%2&&!(save.ch&&save.ch.kebal));if(shield.visible)shield.scale.setScalar(1.15+Math.sin(T0*4)*.04);
   const sq=P.land>0?P.land/.18:0,st=!P.ground?clamp(Math.abs(P.vy)/20,0,.18):0;
   m.g.scale.set(1+sq*.2-st*.5,1-sq*.25+st,1+sq*.2-st*.5);
-  m.body.position.y=run?Math.abs(c)*.07:Math.sin(T0*3)*.018;m.body.rotation.x=run?.16:0;m.body.rotation.z=run?c*.04:0;
-  m.legs[0].rotation.x=run?c*.95:(P.ground?0:-.5);m.legs[1].rotation.x=run?-c*.95:(P.ground?0:.4);
-  m.arms[0].rotation.x=run?-c*.8:(P.ground?Math.sin(T0*3)*.06:-2.4);m.arms[1].rotation.x=run?c*.8:(P.ground?-Math.sin(T0*3)*.06:-2.4);
+  // gerak halus: bobot lari naik turun pelan, badan condong sesuai laju dan miring saat berbelok
+  const rwT=P.ground?clamp(sp/RUN,0,1.15):0;P.rw=(P.rw||0)+(rwT-(P.rw||0))*Math.min(1,dt*9);const rw=P.rw,iw=1-Math.min(1,rw);
+  const tr=wrapA(P.rot-(P.pr2===undefined?P.rot:P.pr2))/Math.max(dt,.001);P.pr2=P.rot;P.bank=(P.bank||0)+(clamp(-tr*.045,-.28,.28)*Math.min(1,sp/4)-(P.bank||0))*Math.min(1,dt*7);
+  const acc=(sp-(P.sp0||0))/Math.max(dt,.001);P.sp0=sp;P.lean=(P.lean||0)+(clamp(acc*.012,-.18,.22)-(P.lean||0))*Math.min(1,dt*6);
+  m.body.position.y=Math.abs(c)*.075*rw+Math.sin(T0*3)*.018*iw;m.body.rotation.x=.17*rw+(P.ground?P.lean:0);m.body.rotation.z=c*.045*rw+P.bank;
+  m.legs[0].rotation.x=P.ground?c*.95*rw:-.5;m.legs[1].rotation.x=P.ground?-c*.95*rw:.4;
+  m.arms[0].rotation.x=P.ground?-c*.8*rw+Math.sin(T0*3)*.06*iw:-2.4;m.arms[1].rotation.x=P.ground?c*.8*rw-Math.sin(T0*3)*.06*iw:-2.4;
   m.arms[0].rotation.z=P.atk>0?-1.3:-.12;m.arms[1].rotation.z=P.atk>0?1.3:.12;
-  m.tail.rotation.x=(P.atk>0?.05:.55)+(P.ground?0:clamp(-P.vy*.03,-.5,.5))+Math.sin(T0*4)*.05;m.tail.rotation.y=run?c*.2:Math.sin(T0*2)*.12;
+  m.tail.rotation.x=(P.atk>0?.05:.55)+(P.ground?0:clamp(-P.vy*.03,-.5,.5))+Math.sin(T0*4)*.05;m.tail.rotation.y=c*.2*rw+Math.sin(T0*2)*.12*iw-P.bank*1.2;
   for(let i=1;i<m.segs.length;i++){m.segs[i].rotation.x=(P.atk>0?.02:.2)+Math.sin(T0*3.2-i*.7)*.09;m.segs[i].rotation.y=run?c*.1:Math.sin(T0*1.7-i*.5)*.06;}
-  m.head.rotation.x=!P.ground&&P.vy>0?-.15:(run?-.08:Math.sin(T0*1.3)*.04);m.head.rotation.z=run?0:Math.sin(T0*.9)*.05;
-  m.head.rotation.y=!run&&P.ground?Math.sin(T0*.6)*.28:0;
+  m.head.rotation.x=!P.ground&&P.vy>0?-.15:(-.08*rw+Math.sin(T0*1.3)*.04*iw);m.head.rotation.z=Math.sin(T0*.9)*.05*iw-P.bank*.5;
+  m.head.rotation.y=P.ground?Math.sin(T0*.6)*.28*iw+clamp(tr*.03,-.35,.35)*Math.min(1,rw*2):0;
   if(starT>0){m.arms[0].rotation.set(0,0,-2.7);m.arms[1].rotation.set(0,0,2.7);m.body.position.y+=Math.abs(Math.sin(T0*10))*.16;}
   if(run&&state==='play'){const sg=c>0?1:-1;if(sg!==stepS){stepS=sg;footStep();}}
   for(const f of flies){const on=nightK<.5&&rain<.3;f.g.visible=on;if(!on)continue;const x=f.x+Math.sin(T0*.7+f.p)*2.2,z=f.z+Math.cos(T0*.5+f.p*2)*2.2;f.g.position.set(x,terrainH(x,z)+1+Math.sin(T0*1.3+f.p)*.5,z);f.g.rotation.y=T0*.7+f.p;const a=Math.sin(T0*24+f.p)*.9;f.w[0].rotation.z=a;f.w[1].rotation.z=-a;}
   if(P.glide||P.fly){m.arms[0].rotation.set(0,0,-1.45);m.arms[1].rotation.set(0,0,1.45);m.body.rotation.x=.55;m.tail.rotation.z+=dt*24;}else m.tail.rotation.z=0;
   if(P.dash>0){m.body.rotation.x=.8;if(Math.random()<.6)burst(P.x,P.y+.5,P.z,1,0xbfe6ff,1,.12);}
+  if(m.lan){m.lan.rotation.x=-.35*rw-(P.ground?0:clamp(P.vy*.04,-.5,.5))+Math.sin(T0*5.5)*.12*rw+Math.sin(T0*1.7)*.04;m.lan.rotation.z=P.bank*1.4+Math.sin(T0*4.3)*.06*rw;}
   m.cape.rotation.x=.25+Math.sin(T0*6)*.06+(run||P.dash>0?.35:0)+(P.glide?.9:0);
   blinkT-=dt;if(blinkT<-.12)blinkT=rand(2,4.5);const bk=blinkT<0?.12:1;m.eyes[0].scale.y=m.eyes[1].scale.y=.095*bk;
   m.ears[0].rotation.x=m.ears[1].rotation.x=Math.sin(T0*2.3)*.06-(run?.15:0);
