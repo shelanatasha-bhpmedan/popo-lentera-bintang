@@ -52,13 +52,14 @@ function rainAudio(r,dt,roof,shore){
 }
 function musicPlay(i){if(song===i)return;song=i;mStep=0;if(AC)mNext=AC.currentTime+.08;}
 function musicTick(){
-  if(!AC||song<0||AC.state!=='running')return;
+  if(!AC||song<0)return;if(AC.state!=='running'){try{AC.resume();}catch(e){}return;}
   const s=SONGS[song],st=60/s.bpm/2;
   if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
   while(mNext<AC.currentTime+.25){
     const i=mStep%s.mel.length,m=s.mel[i],w=mNext-AC.currentTime;
     if(m>=0)tone(s.root*Math.pow(2,s.sc[m]/12),st*1.7,s.wave,s.wave==='square'?.03:.07,0,w,musicG);
     if(i%4===0){const b=s.bass[(i/4)%s.bass.length];tone(s.root/2*Math.pow(2,b/12),st*3.4,'sine',.12,0,w,musicG);}
+    if(song===6){if(m>=0)tone(s.root*2*Math.pow(2,s.sc[m]/12),st*1.2,'square',.035,0,w,musicG);noise(i%4===2?.09:.04,i%4===2?.09:i%2?.035:.05,'highpass',i%4===2?1800:5000,w);if(i%8===0)tone(98,.16,'sine',.2,-50,w,musicG);}
     if(song!==1){if(i%4===0)tone(118,.12,'sine',.15,-66,w,musicG);if(i%2===1&&song!==3)noise(.03,.03,'highpass',6500,w);}
     if(m>=0&&i%8===4)tone(s.root*Math.pow(2,s.sc[Math.min(m+2,s.sc.length-1)]/12),st*1.7,'sine',.035,0,w,musicG);
     mNext+=st;mStep++;

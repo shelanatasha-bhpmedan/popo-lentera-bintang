@@ -7,7 +7,7 @@ const KOP={st:0,cp:0,cps:[],dyn:[],rs:[],FIN:12,t:0,run:false,CK:{0:1,2:1,4:1,6:
   lyr:['Kopdes, kopdes, koperasi desa!','Beras, gula, kerupuk, ada semua!','Manager Popo siap siaga,','utang dicatat, senyum dijaga!','Satu, dua, tiga, baris yang rapi!','Yang nyalip antrean, push-up lagi!','Komandan Wowo teriak lagi:','Hidup Popowi! Hidup Popowi!']};
 const onKop=()=>P.x>120&&P.z<-90;
 function kopGo(){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
-  KOP.cp=0;KOP.st=0;KOP.t=0;KOP.run=false;KOP.spinT=0;KOP.woT=0;for(const r of KOP.rs)r();const c=KOP.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();kopWoAt(1);
+  KOP.cp=0;KOP.st=0;KOP.t=0;KOP.run=false;KOP.spinT=0;KOP.woT=0;KOP.lk=-1;song=-2;musicPlay(6);for(const r of KOP.rs)r();const c=KOP.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();kopWoAt(1);
   for(const q of KOP.cps)if(q.ck)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);
   toast('Selamat datang, Manager Kopdes Popo! Ikuti latihan Komandan Wowo sampai Menara Bendera.',5);hud();}
 function kopBack(msg){const c=KOP.cps[KOP.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0x8a5a3a,4,.14);toast(msg||'Byur! Popo nyebur ke lumpur. Balik ke checkpoint terakhir, coba lagi ya.',2.6);}
@@ -17,6 +17,8 @@ function kopCheer(){KOP.woT=1.7;if(save.muted)return;
   for(let k=0;k<6;k++)noise(.05,.09,'lowpass',260,k*.07);tone(98,.5,'sawtooth',.06,0,.42);tone(196,.22,'square',.05,0,.45);tone(262,.22,'square',.05,0,.67);tone(392,.5,'square',.06,0,.89);
   noise(1.3,.07,'bandpass',1100,1.5);noise(1.1,.05,'bandpass',2100,1.7);for(let k=0;k<5;k++)tone(520+k*70,.12,'triangle',.03,60,1.6+k*.16);
   try{if(typeof SpeechSynthesisUtterance!=='undefined'&&typeof speechSynthesis!=='undefined'){speechSynthesis.cancel();const say=(t,p,r,v)=>{const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.pitch=p;u.rate=r;u.volume=v;speechSynthesis.speak(u);};say('Hidup! Popowi!',.1,.8,1);say('Hidup!',1.5,1.25,.7);}}catch(e){}}
+// yel-yel: tiap baris lirik diserukan mesin suara HP mengikuti irama mars, berselang satu putaran nyanyi dan satu putaran musik saja
+function kopSing(k,loop){if(save.muted||KOP.woT>0||loop%2||state!=='play')return;try{if(typeof SpeechSynthesisUtterance==='undefined'||typeof speechSynthesis==='undefined'||speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(KOP.lyr[k].replace(/[!,:]/g,''));u.lang='id-ID';u.pitch=k%2?1.15:.9;u.rate=1.12;u.volume=.85;speechSynthesis.speak(u);}catch(e){}}
 function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   if(st>=KOP.FIN)return T('\u{1F6A9}','Latihan selesai, Manager Kopdes! Ulangi buat waktu lebih cepat');
   return T('\u{1FA96}',(st+1)+'/12 '+KOP.names[st]+': '+KOP.tips[st],KOP.cps[st+1]);}
@@ -96,7 +98,7 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
 })();
 function updKop(dt){const on=onKop(),K=KOP;if(K.suit[0].visible!==on){K.suit[0].visible=K.suit[1].visible=on;const L=$('lyr');if(L)L.style.display=on?'block':'none';}
   if(!on)return;
-  {const L=$('lyr');if(L&&song===6){const k=Math.floor((((mStep-1)%128)+128)%128/16);if(K.lk!==k){K.lk=k;L.textContent='\u{1F3B5} '+K.lyr[k];}}}
+  {const L=$('lyr');if(L&&song===6){const k=Math.floor((((mStep-1)%128)+128)%128/16);if(K.lk!==k){K.lk=k;L.textContent='\u{1F3B5} '+K.lyr[k];kopSing(k,Math.floor((mStep-1)/128));}}}
   for(const d of K.dyn)if(Math.abs(d.x+12-P.x)<48)d.u(dt);
   {const w=K.wo;if(K.woT>0){K.woT-=dt;const u=1.7-K.woT;w.position.y=K.cps[Math.min(K.st,K.FIN)].y+Math.abs(Math.sin(u*7))*.5*Math.max(0,1-u/1.7);K.woArm[0].rotation.z=-2.6;K.woArm[1].rotation.z=2.6;if(K.woT<=0){K.woArm[0].rotation.z=K.woArm[1].rotation.z=0;kopWoAt(K.st+1);}}else{K.woArm[1].rotation.z=Math.sin(T0*2)*.08;K.woHd.rotation.y=Math.sin(T0*.8)*.25;}}
   for(const c of K.cps){if(c.i>K.st&&c.i<K.FIN&&P.ground&&Math.abs(P.x-c.x)<3&&Math.abs(P.z-c.z)<3&&Math.abs(P.y-c.y)<.6){K.st=c.i;kopWoAt(c.i);kopCheer();if(c.ck){K.cp=c.i;c.fm.color.setHex(0x5cc46a);burst(c.x,c.y+2,c.z,18,0x5cc46a,5,.13);}else burst(c.x,c.y+2,c.z,10,0xffe27a,4,.12);sfx.star();
