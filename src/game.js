@@ -105,7 +105,7 @@ const basic=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
 const SPH=new THREE.SphereGeometry(1,20,14),BOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(1,1,1,14),CONE=new THREE.ConeGeometry(1,1,12),ICO=new THREE.IcosahedronGeometry(1,1),
   DOD=new THREE.DodecahedronGeometry(1,0),TRUNK=new THREE.CylinderGeometry(.55,1,1,8),PYR=new THREE.ConeGeometry(1,1,4),TOR=new THREE.TorusGeometry(1,.26,8,20),CONE8=new THREE.ConeGeometry(1,1,8);
 function part(geo,c,x,y,z,sx,sy,sz,parent){const m=new THREE.Mesh(geo,typeof c==='number'?mat(c):c);m.position.set(x,y,z);m.scale.set(sx,sy===undefined?sx:sy,sz===undefined?sx:sz);m.castShadow=!m.material.isMeshBasicMaterial&&!m.material.transparent;if(parent)parent.add(m);return m;}
-const olMat=basic(0x2b160d,{side:THREE.BackSide});
+const olMat=basic(0x2b160d,{side:THREE.BackSide});olMat.visible=false; // tampilan lebih nyata: tanpa garis tepi kartun
 function op(geo,c,x,y,z,sx,sy,sz,parent){const m=part(geo,c,x,y,z,sx,sy,sz,parent),t=.028;sy=sy===undefined?sx:sy;sz=sz===undefined?sx:sz;const o=new THREE.Mesh(geo,olMat);o.scale.set(1+t/sx,1+t/sy,1+t/sz);m.add(o);return m;}
 const _d=new THREE.Object3D(),_col=new THREE.Color();
 function canvasTex(S,draw,rep){try{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');if(!x)return null;draw(x,S);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;}return t;}catch(e){return null;}}
