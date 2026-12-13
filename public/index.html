@@ -204,7 +204,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div class="ov dim" id="shop"><div class="panel"><h2>Toko Kostum</h2><div id="shopCoins"></div><div id="shopGrid"></div><button class="btn primary" id="btnShopX">Selesai</button></div></div>
 <div class="ov dim" id="album"><div class="panel wide"><h2>Album Stiker</h2><div id="albumN"></div><div id="albumGrid"></div><button class="btn primary" id="btnAlbumX">Tutup</button></div></div>
 <div class="ov" id="mini"><canvas id="mg"></canvas><button class="btn small" id="mgBack">Keluar</button><div class="mgP" id="mgStart"><h2 id="mgTitle"></h2><p id="mgHelp"></p><button class="btn primary" id="mgOne">Lawan warga</button><button class="btn small" id="mgTwo">Main berdua di satu HP</button><button class="btn small" id="mgNet">Main dari dua HP</button></div><div class="mgP" id="mgNetP"><h2>Main dari dua HP</h2><p id="netMsg"></p><div id="netCode"></div><button class="btn primary" id="netHost">Buat ruangan</button><div id="netRow"><input id="netIn" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODE"><button class="btn small" id="netJoin">Gabung</button></div><button class="btn small" id="netX">Batal</button></div><div class="mgP" id="mgEnd"><h2 id="mgRes"></h2><button class="btn primary" id="mgAgain">Main lagi</button><button class="btn small" id="mgSwap" style="display:none">Ganti lomba</button><button class="btn small" id="mgDone">Selesai</button></div></div>
-<div class="ov dim" id="maps"><div class="panel"><h2>Mau ke pulau mana?</h2><div id="mapsGrid"><button class="mapB" data-m="0"><span>🏡</span><b>Pulau Embun</b><i>Desa, gunung, dan kebun</i></button><button class="mapB" data-m="1"><span>🍂</span><b>Pulau Senja</b><i>Mercusuar dan daun emas</i></button><button class="mapB" data-m="2"><span>🎪</span><b>Pulau Pesta</b><i>Lomba dan benda seru</i></button></div><button class="btn small" id="btnMapsX">Batal</button></div></div>
+<div id="balM" style="position:fixed;left:50%;bottom:22%;transform:translateX(-50%);width:min(60vw,300px);height:26px;border-radius:14px;background:rgba(255,255,255,.85);box-shadow:0 3px 0 rgba(42,27,74,.35);display:none;z-index:30;pointer-events:none"><div style="position:absolute;left:35%;width:30%;top:0;bottom:0;background:#bff0b5;border-radius:10px"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#2a1b4a"></div><div id="balD" style="position:absolute;top:3px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#e2382f;left:50%"></div><div id="balW" style="position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 #2a1b4a"></div></div><div class="ov dim" id="maps"><div class="panel"><h2>Mau ke pulau mana?</h2><div id="mapsGrid"><button class="mapB" data-m="0"><span>🏡</span><b>Pulau Embun</b><i>Desa, gunung, dan kebun</i></button><button class="mapB" data-m="1"><span>🍂</span><b>Pulau Senja</b><i>Mercusuar dan daun emas</i></button><button class="mapB" data-m="2"><span>🎪</span><b>Pulau Pesta</b><i>Lomba dan benda seru</i></button><button class="mapB" data-m="3"><span>☁️</span><b>Pulau Awan</b><i>Rintangan lompat dan jembatan gantung</i></button></div><button class="btn small" id="btnMapsX">Batal</button></div></div>
 <div class="ov dim" id="ending"><div class="panel"><h2>Hore, kamu menang!</h2><div class="endStars" id="endStars"></div><p id="endText"></p><button class="btn primary" id="btnEnd">Lanjut jelajah</button></div></div>
 <div class="ov dim" id="err"><div class="panel"><h2>Game belum bisa jalan</h2><p>Perangkat atau browser ini belum mendukung grafik 3D. Coba buka di browser lain ya.</p></div></div>
 <div id="fade"><div id="load">Sebentar ya, Popo lagi siap-siap…</div></div>
@@ -823,6 +823,8 @@ const STK=[
 {id:'kerupuk',e:'\u{1F358}',n:'Pemakan Kerupuk',h:'Menang makan kerupuk di Pulau Pesta',p:()=>[(save.lm||{}).kerupuk?1:0,1]},
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
 {id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
+{id:'awan',e:'\u{2601}\u{FE0F}',n:'Penakluk Awan',h:'Sampai di Puncak Awan',p:()=>[(save.sk||{}).done?1:0,1]},
+{id:'roda1',e:'\u{1F3AA}',n:'Jago Roda Satu',h:'Seberangi jembatan gantung pakai sepeda roda satu',p:()=>[(save.sk||{}).uni?1:0,1]},
 {id:'sobat',e:'\u{1F43E}',n:'Sobat Sejati',h:'Buka tiga peti dan ambil 10 bintang kembar bareng temanmu',p:()=>[(save.sb||[]).filter(Boolean).length+Math.min(10,(save.sb2||[]).length),13]},
 {id:'kompak',e:'\u{1F91D}',n:'Tim Kompak',h:'Selesaikan tiga lomba kerja sama di Pulau Pesta',p:()=>[['dayung','bakiak','pinang'].filter(k=>(save.lm||{})[k]).length,3]},
 {id:'sentuh',e:'\u{1F3AA}',n:'Si Penasaran',h:'Sentuh 12 benda seru di Pulau Pesta',p:()=>[(save.pt||[]).length,12]},
@@ -1240,6 +1242,69 @@ function updBud(dt){const a=BUD.a;if(!a)return;const here=P.x<-112,net=BUD.net&&
   const close=show_&&Math.hypot(P.x-BUD.x,P.z-BUD.z)<7;for(const o of BUD.st){if(!o.m.visible)continue;o.m.rotation.y+=dt*2;o.m.position.y=o.y+1.2+Math.sin(T0*2+o.i)*.15;o.m.scale.setScalar(close?.36:.22);if(close&&Math.hypot(P.x-o.x,P.z-o.z)<1.3&&Math.abs(P.y-o.y)<2.5)budStar(o.i);}
 }
 
+// ================= Pulau Awan: lintasan rintangan di atas awan dengan pos singgah.
+// Jatuh tidak mengurangi hati: Popo kembali ke pos terakhir.
+const S4={x:150,z:40};
+const SKYR={cp:0,cps:[],t:0,run:false,tiles:[],movers:[],fan:null,u:null,uni:null,br:null,fin:null,meter:null,L:26,bx0:S4.x+37,by:9.35,
+  names:['Batu Loncat','Jembatan Goyang','Ubin Pelangi','Kincir Angin','Puncak Awan']};
+function skyGo(){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
+  SKYR.cp=0;SKYR.t=0;SKYR.run=false;const c=SKYR.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();
+  for(const q of SKYR.cps)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);
+  toast('Selamat datang di Pulau Awan! Lompati rintangan sampai Puncak Awan. Kalau jatuh, kamu balik ke pos terakhir.',5);hud();}
+function skyBack(msg){const c=SKYR.cps[SKYR.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0xffffff,4,.14);toast(msg||'Ups! Popo balik ke pos '+SKYR.names[SKYR.cp]+'. Coba lagi ya.',2.4);}
+function skyGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t};if(kid.ride==='uni')return T('\u{1F3AA}','Jaga titik tetap di tengah. Geser ke kiri atau kanan');
+  if(SKYR.cp>=4)return T('\u{1F3C6}','Kamu sampai di Puncak Awan! Ulangi buat waktu lebih cepat');
+  if(SKYR.cp===1)return T('\u{1F3AA}','Naik sepeda roda satu, seberangi jembatan gantung',{x:SKYR.bx0-1.5,z:S4.z});
+  return T('\u{2601}\u{FE0F}',['Lompati batu awan sampai bendera','','Lari cepat di ubin pelangi sebelum hilang','Lompati kincir, lalu naik pegas ke puncak'][SKYR.cp],SKYR.cps[SKYR.cp+1]);}
+(()=>{const X=S4.x,Z=S4.z,WH=0xffffff,cloud=(x,z,w,d,top,c)=>addBox(x,z,w,d,top-.8,top,c||0xeaf4ff,WH);
+  const cpAt=(i,x,z,w,top)=>{const b=addBox(x,z,w,w,top-.8,top,0xffe9a8,0xffd84a);const p=part(CYL,0x8a5a2b,x-w/2+.6,top+1.5,z-w/2+.6,.07,3,.07);scene.add(p);const fm=new THREE.MeshLambertMaterial({color:i?0xe2382f:0x5cc46a}),f=part(BOX,fm,x-w/2+1.15,top+2.6,z-w/2+.6,1,.6,.05);scene.add(f);SKYR.cps.push({i,x,y:top,z,fm,b});};
+  // pos 0 dan batu loncat
+  cpAt(0,X,Z,9,8);
+  [[7.5,0,8,0],[11.5,1.6,8.3,1],[15.5,-1.2,8.6,0],[19.5,.8,9,0],[23.5,-1,9,1],[27.5,.5,9,0]].forEach((q,i)=>{const b=cloud(X+q[0],Z+q[1],2.8,2.8,q[2],[0xffe3ee,0xe3f1ff,0xfff3cf][i%3]);addCoin(X+q[0],Z+q[1],q[2]+1);if(q[3]){b.mv={ax:'y',base:q[2],range:0,spd:0,t:0};SKYR.movers.push({b,z0:Z+q[1],ph:i,amp:2.2});}});
+  cpAt(1,X+33,Z,6.5,9);
+  // jembatan gantung: papan sempit, tali, tiang
+  {const L=SKYR.L,x0=SKYR.bx0,g=new THREE.Group();scene.add(g);SKYR.br=g;for(let i=0;i<=26;i++){const t=i/26,x=x0+t*L,y=SKYR.by-.35-Math.sin(t*Math.PI)*.9;const pl=part(BOX,i%2?0xc98f4e:0xb9773a,x,y,Z,.8,.1,1.5,g);pl.receiveShadow=true;for(const s of[-1,1]){part(CYL,0xe9dcc0,x,y+.55,Z+s*.72,.025,1.1,.025,g);}}
+    for(const s of[-1,1]){for(let i=0;i<26;i++){const t=(i+.5)/26,x=x0+t*L,y=SKYR.by+.75-Math.sin(t*Math.PI)*.9,r=part(CYL,0xe9dcc0,x,y,Z+s*.72,.035,L/26+.05,.035,g);r.rotation.z=Math.PI/2-Math.cos(t*Math.PI)*.1;}for(const ex of[x0-.3,x0+L+.3]){const p=part(CYL,0x8a5a2b,ex,SKYR.by+.3,Z+s*.9,.12,2.6,.12);scene.add(p);}}
+    const u=new THREE.Group(),w=part(TOR,0x2a1b4a,0,.34,0,.34,.34,.5,u);w.rotation.y=Math.PI/2;const hub=part(CYL,0xffd84a,0,.34,0,.3,.06,.3,u);hub.rotation.z=Math.PI/2;part(CYL,0xe2382f,0,.62,0,.04,.56,.04,u);part(BOX,0x2a1b4a,0,.92,0,.3,.07,.36,u);u.position.set(x0-1.5,9,Z);scene.add(u);SKYR.uni=u;SKYR.wheel=w;
+    kid.acts.push({label:'Naik sepeda roda satu',r:2.3,o:{x:x0-1.5,z:Z},ok:()=>!kid.ride&&P.x>120&&P.y>8,fn:()=>skyUniOn()});}
+  cpAt(2,X+67,Z,6.5,9);
+  // ubin pelangi yang hilang setelah diinjak
+  [0xff7a9c,0xff8a3a,0xffd84a,0x5cc46a,0x4aa3ff,0xb07ae0,0xff7a9c,0xff8a3a].forEach((c,i)=>{const x=X+72.2+i*2.5,z=Z+[0,1.3,-1.1,.9,-1.4,.4,-.8,0][i],top=9+i*.14,b=addBox(x,z,2.3,2.3,top-.4,top,c,c);SKYR.tiles.push({b,t:0,st:0,y0:top-.4,y1:top});if(i%2)addCoin(x,z,top+1);});
+  cpAt(3,X+95,Z,6,10.2);
+  // kincir angin: balok berputar yang harus dilompati
+  {const cx=X+104.5,top=10.2;addBox(cx,Z,10,10,top-.8,top,0xe3f1ff,WH);const g=new THREE.Group();g.position.set(cx,top,Z);part(CYL,0x8a5a2b,0,.5,0,.35,1,.35,g);const arm=new THREE.Group();arm.position.y=.45;part(BOX,0xe2382f,0,0,0,9,.45,.45,arm);part(BOX,WH,2.2,0,0,1.2,.47,.47,arm);part(BOX,WH,-2.2,0,0,1.2,.47,.47,arm);g.add(arm);scene.add(g);circles.push({x:cx,z:Z,r:.45,top:top+1});SKYR.fan={x:cx,z:Z,y:top,arm,a:0,cd:0};
+    for(const q of[[2.8,2.8],[-2.8,-2.8],[2.8,-2.8]])addCoin(cx+q[0],Z+q[1],top+1);
+    cloud(cx+7.2,Z,3.4,3.4,top+.2,0xfff3cf);addSpring(cx+7.2,Z,20,true);}
+  // puncak awan
+  {const x=X+119,top=15;SKYR.cps.push({i:4,x,y:top,z:Z,fm:new THREE.MeshLambertMaterial({color:0xffd84a})});addBox(x,Z,9,9,top-.9,top,0xffffff,0xfff3cf);const g=new THREE.Group();g.position.set(x+2.2,top,Z);part(CYL,0x8a5a2b,0,.25,0,.5,.5,.5,g);part(CYL,shiny(0xffd84a,0x6b4200),0,.95,0,.38,.7,.38,g);part(SPH,shiny(0xffd84a,0x6b4200),0,1.5,0,.45,.3,.45,g);for(const s of[-1,1]){const h=part(TOR,shiny(0xffd84a,0x6b4200),s*.45,1.05,0,.2,.2,.3,g);}scene.add(g);SKYR.fin={x:x+2.2,z:Z,g};circles.push({x:x+2.2,z:Z,r:.55,top:top+1.6});
+    [0xe2382f,0xff8a3a,0xffd84a,0x5cc46a,0x4aa3ff,0xb07ae0].forEach((c,i)=>{const r=part(TOR,c,x,top-1,Z,5.6-i*.32,5.6-i*.32,.5);r.rotation.y=Math.PI/2;scene.add(r);});}
+  // gumpalan awan hiasan
+  for(let i=0;i<16;i++){const x=X-6+i*8.6,z=Z+(i%2?1:-1)*(9+(i*7)%6),y=3.5+(i*5)%4,g=new THREE.Group();g.position.set(x,y,z);const m=new THREE.MeshLambertMaterial({color:WH,emissive:0x8899aa,emissiveIntensity:.25});part(ICO,m,0,0,0,3.2,1.5,2.4,g);part(ICO,m,2,.4,.6,2.1,1.3,1.8,g);part(ICO,m,-2.1,.2,-.4,2.3,1.2,1.9,g);scene.add(g);}
+  SKYR.meter=$('balM');
+})();
+function skyUniOn(){const u=SKYR.uni;kid.ride='uni';kid.rb=null;popo.g.add(u);u.position.set(0,0,0);u.rotation.set(0,0,0);SKYR.u={s:0,tilt:0,tv:0,t:0,ph:Math.random()*6};P.vx=P.vy=P.vz=0;sfx.check();SKYR.meter.style.display='block';toast('Sepeda roda satu! Geser ke kiri atau kanan supaya titik merah tetap di tengah.',4.5);}
+function skyUniOff(done){const u=SKYR.uni;scene.add(u);u.position.set(SKYR.bx0-1.5,9,S4.z);u.rotation.set(0,0,0);kid.ride=null;popo.g.rotation.z=0;SKYR.u=null;SKYR.meter.style.display='none';if(!done)skyBack('Ups, oleng! Popo balik ke awal jembatan. Coba lagi ya.');}
+function skyUni(dt,ix,iy){const u=SKYR.u,L=SKYR.L;u.t+=dt;const ramp=Math.min(1,u.t/2.5),gust=(Math.sin(u.t*.8+u.ph)*.8+Math.sin(u.t*1.9+u.ph*2)*.2)*ramp;
+  u.tv+=(gust*1.0+u.tilt*.7+ix*2.6)*dt;u.tv*=1-Math.min(1,dt*2.4);u.tilt+=u.tv*dt;
+  u.s+=(2.1+Math.max(0,iy)*1.1)*(1-Math.min(1,Math.abs(u.tilt))*.5)*dt;const t=Math.min(1,u.s/L);
+  P.x=SKYR.bx0+u.s;P.z=S4.z+u.tilt*.3;P.y=SKYR.by-.3-Math.sin(t*Math.PI)*.9+Math.sin(u.t*2.2)*.04;P.vx=P.vy=P.vz=0;P.rot=Math.PI/2;P.ground=false;P.on=null;P.glide=false;jumpQ=false;atkQ=false;dashQ=false;P.atk=0;
+  cam.yaw+=wrapA(-Math.PI/2-cam.yaw)*Math.min(1,dt*3);SKYR.wheel.rotation.x+=dt*6;
+  const d=$('balD');if(d)d.style.left=(50+clamp(u.tilt,-1,1)*46)+'%';const w=$('balW');if(w)w.textContent=gust>.35?'Angin \u{1F4A8} \u{27A1}\u{FE0F}':gust<-.35?'\u{2B05}\u{FE0F} \u{1F4A8} Angin':'';
+  if(Math.abs(u.tilt)>1.12){noise(.2,.12,'lowpass',500);skyUniOff(false);return;}
+  if(u.s>=L){skyUniOff(true);const c=SKYR.cps[2];respawn(c.x-1.5,c.y,c.z,.6);if(!save.sk)save.sk={};const first=!save.sk.uni;save.sk.uni=1;if(first)save.coins+=10;persist();sfx.win();burst(P.x,P.y+1.5,P.z,26,0xffe27a,6,.15);toast(first?'Hebat! Kamu menyeberang pakai sepeda roda satu. Dapat 10 koin.':'Hebat! Jembatan gantung terlewati lagi.',3.5);stkCheck();hud();}}
+function updAwan(dt){if(P.x<120)return;const R=SKYR;
+  for(const m of R.movers){const nz=m.z0+Math.sin(T0*.9+m.ph)*m.amp,cz=(m.b.z0+m.b.z1)/2,d=nz-cz;m.b.dz=d;m.b.z0+=d;m.b.z1+=d;m.b.m.position.z+=d;}
+  for(const q of R.tiles){if(q.st===0){if(P.on===q.b){q.st=1;q.t=.75;tone(700,.08,'triangle',.06);}}else if(q.st===1){q.t-=dt;q.b.m.position.y=(q.y0+q.y1)/2+Math.sin(T0*40)*.04;if(q.t<=0){q.st=2;q.t=3;q.b.y0-=60;q.b.y1-=60;q.b.m.visible=false;noise(.08,.08,'highpass',2000);}}else{q.t-=dt;if(q.t<=0){q.st=0;q.b.y0=q.y0;q.b.y1=q.y1;q.b.m.visible=true;q.b.m.position.y=(q.y0+q.y1)/2;}}}
+  {const f=R.fan;f.a+=dt*1.15;f.arm.rotation.y=f.a;if(f.cd>0)f.cd-=dt;const dx=P.x-f.x,dz=P.z-f.z,c=Math.cos(f.a),s=Math.sin(f.a),al=dx*c-dz*s,pe=dx*s+dz*c;
+    if(f.cd<=0&&Math.abs(al)<4.6&&Math.abs(al)>.3&&Math.abs(pe)<.6&&P.y<f.y+.85&&P.y>f.y-.3){f.cd=.6;const sg=al>0?1:-1;P.vx=-s*sg*7;P.vz=-c*sg*7;P.vy=5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);}}
+  if(kid.ride!=='uni'){for(const c of R.cps){if(c.i>R.cp&&c.i<4&&P.ground&&Math.abs(P.x-c.x)<2.6&&Math.abs(P.z-c.z)<2.6&&Math.abs(P.y-c.y)<.6){R.cp=c.i;c.fm.color.setHex(0x5cc46a);sfx.star();burst(c.x,c.y+2,c.z,18,0x5cc46a,5,.13);toast('Pos '+R.names[c.i]+' tercapai! Kalau jatuh, kamu mulai dari sini.',2.6);hud();}}
+    if(!R.run&&R.cp===0&&P.x>S4.x+5){R.run=true;R.t=0;}if(R.run)R.t+=dt;
+    if(P.y<3.2){skyBack();return;}
+    const f=R.fin;if(R.cp<4&&Math.hypot(P.x-f.x,P.z-f.z)<2.2&&P.y>14.5){R.cp=4;if(!save.sk)save.sk={};const sec=Math.round(R.t),first=!save.sk.done,best=!save.sk.best||sec<save.sk.best;save.sk.done=(save.sk.done||0)+1;if(best&&R.run)save.sk.best=sec;save.coins+=first?25:5;R.run=false;persist();sfx.win();starT=Math.max(starT,2);burst(f.x,P.y+2,f.z,40,0xffe27a,7,.16);
+      toast((first?'Hore! Kamu sampai di Puncak Awan! Dapat 25 koin.':'Puncak Awan lagi! Dapat 5 koin.')+' Waktumu '+sec+' detik'+(best&&!first?', rekor baru!':'.'),5);stkCheck();hud();}
+    f.g.rotation.y+=dt*1.2;}
+}
+
 function kidAct(){if(kid.ride)return kid.offAct;let b=null,bd=1e9;for(const a of kid.acts){if(!a.ok())continue;const d=Math.hypot(a.o.x-P.x,a.o.z-P.z);if(d<a.r&&d<bd){bd=d;b=a;}}return b;}
 function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);
   if(k==='bike'){popo.g.add(b.g);b.g.position.set(0,0,0);b.g.rotation.set(0,0,0);kid.pr=P.rot;toast('Sepeda! Gerakkan arah buat mengayuh. Tombol putar ekor buat bel.',3.6);}
@@ -1247,6 +1312,7 @@ function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xfff
   else if(k==='balloon'){popo.g.add(b.g);b.g.position.set(0,-.05,0);b.g.rotation.set(0,0,0);b.c.top=-99;P.x=b.x;P.z=b.z;P.y=terrainH(b.x,b.z)+.3;kid.fvx=kid.fvy=kid.fvz=0;kid.from2=P.z>118;P.vx=P.vy=P.vz=0;toast('Balon udara! Tahan lompat buat naik, lepas buat turun pelan-pelan.',4.5);}
   else{kid.sa=.3;kid.sp=0;toast('Tekan lompat waktu ayunan lewat bawah supaya makin tinggi!',4);}}
 function kidOff(force){const k=kid.ride,b=kid.rb;if(!k)return;
+  if(k==='uni'){skyUniOff(false);return;}
   if(k==='bike'){scene.add(b.g);b.x=P.x+Math.cos(P.rot)*1;b.z=P.z-Math.sin(P.rot)*1;b.g.position.set(b.x,terrainH(b.x,b.z),b.z);b.g.rotation.set(0,P.rot,0);kid.ride=null;popo.g.rotation.z=0;sfx.tap();return;}
   if(k==='swing'){kid.ride=null;kid.sw.pv.rotation.x=0;popo.g.rotation.x=0;const x=kid.sw.x,z=kid.sw.z+2;respawn(x,terrainH(x,z),z,.3);sfx.tap();return;}
   if(k==='balloon'){const h=terrainH(P.x,P.z);if(!force&&(h<.8||P.y-h>1.3||slopeAt(P.x,P.z)>.9)){toast(h<.8?'Bawa balon ke atas daratan dulu ya.':'Lepas tombol lompat supaya balon turun dulu.',2.8);return;}
@@ -1293,7 +1359,8 @@ function kidAnim(dt){const m=popo;
   else if(kid.ride==='boat'){const b=kid.rb,r=Math.sin(T0*6)*Math.min(1,kid.bs/4);m.g.rotation.z=Math.sin(T0*1.7)*.05;m.body.position.y+=.22;b.oars[0].rotation.set(0,r*.7,-.25+Math.cos(T0*6)*.2*Math.min(1,kid.bs/4));b.oars[1].rotation.set(0,-r*.7,.25-Math.cos(T0*6)*.2*Math.min(1,kid.bs/4));m.arms[0].rotation.set(-1+r*.5,0,-.5);m.arms[1].rotation.set(-1+r*.5,0,.5);m.legs[0].rotation.x=m.legs[1].rotation.x=-1.3;}
   else if(kid.ride==='balloon'){m.g.rotation.z=Math.sin(T0*.9)*.04+clamp(-kid.fvx*.012,-.1,.1);m.g.rotation.x=clamp(kid.fvz*.012,-.1,.1);m.arms[0].rotation.set(-1.1,0,-.6);m.arms[1].rotation.set(-1.1,0,.6);m.legs[0].rotation.x=m.legs[1].rotation.x=0;}
   else if(kid.ride==='swing'){m.g.rotation.z=0;m.g.rotation.x=kid.sw.pv.rotation.x;m.arms[0].rotation.set(0,0,-2.6);m.arms[1].rotation.set(0,0,2.6);m.legs[0].rotation.x=m.legs[1].rotation.x=-1.2+kid.sw.pv.rotation.x;}
-  else{m.g.rotation.z=0;m.g.rotation.x=0;}
+  else if(kid.ride==='uni'){const u=SKYR.u;m.g.rotation.x=0;m.g.rotation.z=u?-u.tilt*.55:0;m.body.position.y+=.5;const pd=Math.sin(T0*9)*.5;m.legs[0].rotation.x=pd;m.legs[1].rotation.x=-pd;m.legs[0].position.y=m.legs[1].position.y=.36+.42;m.arms[0].rotation.set(0,0,-1.3-(u?u.tilt*.5:0));m.arms[1].rotation.set(0,0,1.3-(u?u.tilt*.5:0));}
+  else{m.g.rotation.z=0;m.g.rotation.x=0;if(m.legs[0].position.y!==.36)m.legs[0].position.y=m.legs[1].position.y=.36;}
   for(const b of kid.boats)if(kid.rb!==b||kid.ride!=='boat'){b.g.position.y=.05+Math.sin(T0*1.9+b.hx)*.05;b.g.rotation.z=Math.sin(T0*1.3+b.hx)*.04;}
   for(const s of kid.sky)if(!s.got){s.g.rotation.y=Math.sin(T0*.8+s.i)*.5;s.g.position.y=s.y+Math.sin(T0*1.2+s.i)*.3;}
   for(const n of npcs)if(n.hop>0){n.hop-=dt;n.g.position.y+=Math.abs(Math.sin(n.hop*10.5))*.45;}
@@ -1309,6 +1376,7 @@ function kidAnim(dt){const m=popo;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
 function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
+  if(P.x>120)return skyGoal();
   if(!kid.ride&&P.x<-112)return pestaGoal();
   if(kid.ride==='swing')return T('\u{1F3A0}','Tekan lompat waktu lewat bawah. Tombol hijau buat turun');
   if(kid.ride==='balloon'){const q=nearestOf(kid.sky,o=>!o.got);return q?T('\u{1F388}','Ambil bintang awan '+s.ks.length+'/8. Tahan lompat buat naik',q):T('\u{1F388}','Terbang bebas! Turun di daratan pakai tombol hijau');}
@@ -1343,6 +1411,7 @@ function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t
   if(!on2&&lombaWins()<4)return T('\u{1F3AA}','Ada lomba seru di Pulau Pesta. Naik kapal hias!',pesta.fer[0]);
   return T('\u{1F389}','Semua beres! Main bebas ya');}
 function areaOf(){const x=P.x,z=P.z;
+  if(x>120)return['Pulau Awan',SKYR.names[Math.min(4,SKYR.cp)]];
   if(x<-112)return['Pulau Pesta','Ikut lomba dan sentuh semuanya'];
   if(z>118){if(Math.hypot(x-LH.x,z-LH.z)<9)return['Mercusuar','Panjat sampai puncak'];if(Math.hypot(x-S2.x,z-S2.z)<11&&P.y>5)return['Bukit Pegas','Lompat dan meluncur lewat cincin'];if(z<S2.z-25)return['Dermaga Senja','Sapa Nek Sasa'];return['Padang Senja','Cari daun emas'];}
   if(z>98||Math.hypot(x,z)>80)return['Laut Biru','Dayung perahumu'];
@@ -1510,7 +1579,7 @@ function updPlayer(dt){
   let ix=inp.x,iy=inp.y;const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l;}
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   let wx=rx*ix+fx*iy,wz=rz*ix+fz*iy;
-  if(kid.ride==='boat'){kidBoat(dt,wx,wz,Math.min(1,l),ix);return;}if(kid.ride==='swing'){kidSwing(dt);return;}if(kid.ride==='balloon'){kidFly(dt,wx,wz,Math.min(1,l),ix);return;}
+  if(kid.ride==='uni'){skyUni(dt,ix,iy);return;}if(kid.ride==='boat'){kidBoat(dt,wx,wz,Math.min(1,l),ix);return;}if(kid.ride==='swing'){kidSwing(dt);return;}if(kid.ride==='balloon'){kidFly(dt,wx,wz,Math.min(1,l),ix);return;}
   if(keys.td&&P.dashCd<=0&&P.dash<=0&&state==='play')dashQ=true;
   if((P.dashCd>0)!==P.dcd){P.dcd=P.dashCd>0;$('bDash').classList.toggle('cd',P.dcd);}
   if(dashQ){dashQ=false;if(P.dashCd<=0&&P.kb<=0&&(P.ground||!P.airDash)){let dx=wx,dz=wz;if(l<.15){dx=Math.sin(P.rot);dz=Math.cos(P.rot);}const dl=Math.hypot(dx,dz)||1;P.dvx=dx/dl*14;P.dvz=dz/dl*14;P.dash=.28;P.dashCd=.8;P.rot=Math.atan2(dx,dz);if(!P.ground)P.airDash=true;sfx.spin();burst(P.x,P.y+.4,P.z,8,0xbfe6ff,3,.12);}}
@@ -1781,9 +1850,9 @@ $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persis
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
 // pindah pulau dari satu tombol
-function isleNow(){return P.x<-112?2:P.z>118?1:0;}
+function isleNow(){return P.x>120?3:P.x<-112?2:P.z>118?1:0;}
 function openMaps(){if(state!=='play')return;if(kid.ride==='swing')kidOff(true);state='maps';const h=isleNow();document.querySelectorAll('.mapB').forEach(b=>b.classList.toggle('here',+b.getAttribute('data-m')===h));show('maps');}
-function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
+function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===3){skyGo();return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
 $('btnMaps').onclick=()=>{sfx.tap();openMaps();};$('btnMapsX').onclick=()=>{sfx.tap();state='play';show(null);};
 document.querySelectorAll('.mapB').forEach(b=>{b.onclick=()=>{sfx.tap();goMap(+b.getAttribute('data-m'));};});
 // kode rahasia: tambah kode baru cukup di daftar ini
@@ -1805,7 +1874,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 function step(dt){
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -1883,7 +1952,7 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
-  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
+  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SKYR,S4,skyGo,updAwan,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
 
 </script>

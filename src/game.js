@@ -524,6 +524,8 @@ const STK=[
 {id:'kerupuk',e:'\u{1F358}',n:'Pemakan Kerupuk',h:'Menang makan kerupuk di Pulau Pesta',p:()=>[(save.lm||{}).kerupuk?1:0,1]},
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
 {id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
+{id:'awan',e:'\u{2601}\u{FE0F}',n:'Penakluk Awan',h:'Sampai di Puncak Awan',p:()=>[(save.sk||{}).done?1:0,1]},
+{id:'roda1',e:'\u{1F3AA}',n:'Jago Roda Satu',h:'Seberangi jembatan gantung pakai sepeda roda satu',p:()=>[(save.sk||{}).uni?1:0,1]},
 {id:'sobat',e:'\u{1F43E}',n:'Sobat Sejati',h:'Buka tiga peti dan ambil 10 bintang kembar bareng temanmu',p:()=>[(save.sb||[]).filter(Boolean).length+Math.min(10,(save.sb2||[]).length),13]},
 {id:'kompak',e:'\u{1F91D}',n:'Tim Kompak',h:'Selesaikan tiga lomba kerja sama di Pulau Pesta',p:()=>[['dayung','bakiak','pinang'].filter(k=>(save.lm||{})[k]).length,3]},
 {id:'sentuh',e:'\u{1F3AA}',n:'Si Penasaran',h:'Sentuh 12 benda seru di Pulau Pesta',p:()=>[(save.pt||[]).length,12]},
@@ -677,6 +679,7 @@ function wrapA(a){while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;return a;
   const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1.1,1,9),new THREE.MeshLambertMaterial({color:0xe9e2d2}),Math.max(1,pts.length));im.receiveShadow=true;pts.forEach((p,i)=>{_d.position.set(p[0],terrainH(p[0],p[1])+.02,p[1]);_d.rotation.set(0,p[2],0);const r=.36+(p[2]%3)*.05;_d.scale.set(r,.09,r*.85);_d.updateMatrix();im.setMatrixAt(i,_d.matrix);});im.count=pts.length;scene.add(im);
 })();
 /*PESTA*/
+/*AWAN*/
 function kidAct(){if(kid.ride)return kid.offAct;let b=null,bd=1e9;for(const a of kid.acts){if(!a.ok())continue;const d=Math.hypot(a.o.x-P.x,a.o.z-P.z);if(d<a.r&&d<bd){bd=d;b=a;}}return b;}
 function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);
   if(k==='bike'){popo.g.add(b.g);b.g.position.set(0,0,0);b.g.rotation.set(0,0,0);kid.pr=P.rot;toast('Sepeda! Gerakkan arah buat mengayuh. Tombol putar ekor buat bel.',3.6);}
@@ -684,6 +687,7 @@ function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xfff
   else if(k==='balloon'){popo.g.add(b.g);b.g.position.set(0,-.05,0);b.g.rotation.set(0,0,0);b.c.top=-99;P.x=b.x;P.z=b.z;P.y=terrainH(b.x,b.z)+.3;kid.fvx=kid.fvy=kid.fvz=0;kid.from2=P.z>118;P.vx=P.vy=P.vz=0;toast('Balon udara! Tahan lompat buat naik, lepas buat turun pelan-pelan.',4.5);}
   else{kid.sa=.3;kid.sp=0;toast('Tekan lompat waktu ayunan lewat bawah supaya makin tinggi!',4);}}
 function kidOff(force){const k=kid.ride,b=kid.rb;if(!k)return;
+  if(k==='uni'){skyUniOff(false);return;}
   if(k==='bike'){scene.add(b.g);b.x=P.x+Math.cos(P.rot)*1;b.z=P.z-Math.sin(P.rot)*1;b.g.position.set(b.x,terrainH(b.x,b.z),b.z);b.g.rotation.set(0,P.rot,0);kid.ride=null;popo.g.rotation.z=0;sfx.tap();return;}
   if(k==='swing'){kid.ride=null;kid.sw.pv.rotation.x=0;popo.g.rotation.x=0;const x=kid.sw.x,z=kid.sw.z+2;respawn(x,terrainH(x,z),z,.3);sfx.tap();return;}
   if(k==='balloon'){const h=terrainH(P.x,P.z);if(!force&&(h<.8||P.y-h>1.3||slopeAt(P.x,P.z)>.9)){toast(h<.8?'Bawa balon ke atas daratan dulu ya.':'Lepas tombol lompat supaya balon turun dulu.',2.8);return;}
@@ -730,7 +734,8 @@ function kidAnim(dt){const m=popo;
   else if(kid.ride==='boat'){const b=kid.rb,r=Math.sin(T0*6)*Math.min(1,kid.bs/4);m.g.rotation.z=Math.sin(T0*1.7)*.05;m.body.position.y+=.22;b.oars[0].rotation.set(0,r*.7,-.25+Math.cos(T0*6)*.2*Math.min(1,kid.bs/4));b.oars[1].rotation.set(0,-r*.7,.25-Math.cos(T0*6)*.2*Math.min(1,kid.bs/4));m.arms[0].rotation.set(-1+r*.5,0,-.5);m.arms[1].rotation.set(-1+r*.5,0,.5);m.legs[0].rotation.x=m.legs[1].rotation.x=-1.3;}
   else if(kid.ride==='balloon'){m.g.rotation.z=Math.sin(T0*.9)*.04+clamp(-kid.fvx*.012,-.1,.1);m.g.rotation.x=clamp(kid.fvz*.012,-.1,.1);m.arms[0].rotation.set(-1.1,0,-.6);m.arms[1].rotation.set(-1.1,0,.6);m.legs[0].rotation.x=m.legs[1].rotation.x=0;}
   else if(kid.ride==='swing'){m.g.rotation.z=0;m.g.rotation.x=kid.sw.pv.rotation.x;m.arms[0].rotation.set(0,0,-2.6);m.arms[1].rotation.set(0,0,2.6);m.legs[0].rotation.x=m.legs[1].rotation.x=-1.2+kid.sw.pv.rotation.x;}
-  else{m.g.rotation.z=0;m.g.rotation.x=0;}
+  else if(kid.ride==='uni'){const u=SKYR.u;m.g.rotation.x=0;m.g.rotation.z=u?-u.tilt*.55:0;m.body.position.y+=.5;const pd=Math.sin(T0*9)*.5;m.legs[0].rotation.x=pd;m.legs[1].rotation.x=-pd;m.legs[0].position.y=m.legs[1].position.y=.36+.42;m.arms[0].rotation.set(0,0,-1.3-(u?u.tilt*.5:0));m.arms[1].rotation.set(0,0,1.3-(u?u.tilt*.5:0));}
+  else{m.g.rotation.z=0;m.g.rotation.x=0;if(m.legs[0].position.y!==.36)m.legs[0].position.y=m.legs[1].position.y=.36;}
   for(const b of kid.boats)if(kid.rb!==b||kid.ride!=='boat'){b.g.position.y=.05+Math.sin(T0*1.9+b.hx)*.05;b.g.rotation.z=Math.sin(T0*1.3+b.hx)*.04;}
   for(const s of kid.sky)if(!s.got){s.g.rotation.y=Math.sin(T0*.8+s.i)*.5;s.g.position.y=s.y+Math.sin(T0*1.2+s.i)*.3;}
   for(const n of npcs)if(n.hop>0){n.hop-=dt;n.g.position.y+=Math.abs(Math.sin(n.hop*10.5))*.45;}
@@ -746,6 +751,7 @@ function kidAnim(dt){const m=popo;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
 function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
+  if(P.x>120)return skyGoal();
   if(!kid.ride&&P.x<-112)return pestaGoal();
   if(kid.ride==='swing')return T('\u{1F3A0}','Tekan lompat waktu lewat bawah. Tombol hijau buat turun');
   if(kid.ride==='balloon'){const q=nearestOf(kid.sky,o=>!o.got);return q?T('\u{1F388}','Ambil bintang awan '+s.ks.length+'/8. Tahan lompat buat naik',q):T('\u{1F388}','Terbang bebas! Turun di daratan pakai tombol hijau');}
@@ -780,6 +786,7 @@ function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t
   if(!on2&&lombaWins()<4)return T('\u{1F3AA}','Ada lomba seru di Pulau Pesta. Naik kapal hias!',pesta.fer[0]);
   return T('\u{1F389}','Semua beres! Main bebas ya');}
 function areaOf(){const x=P.x,z=P.z;
+  if(x>120)return['Pulau Awan',SKYR.names[Math.min(4,SKYR.cp)]];
   if(x<-112)return['Pulau Pesta','Ikut lomba dan sentuh semuanya'];
   if(z>118){if(Math.hypot(x-LH.x,z-LH.z)<9)return['Mercusuar','Panjat sampai puncak'];if(Math.hypot(x-S2.x,z-S2.z)<11&&P.y>5)return['Bukit Pegas','Lompat dan meluncur lewat cincin'];if(z<S2.z-25)return['Dermaga Senja','Sapa Nek Sasa'];return['Padang Senja','Cari daun emas'];}
   if(z>98||Math.hypot(x,z)>80)return['Laut Biru','Dayung perahumu'];
@@ -947,7 +954,7 @@ function updPlayer(dt){
   let ix=inp.x,iy=inp.y;const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l;}
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   let wx=rx*ix+fx*iy,wz=rz*ix+fz*iy;
-  if(kid.ride==='boat'){kidBoat(dt,wx,wz,Math.min(1,l),ix);return;}if(kid.ride==='swing'){kidSwing(dt);return;}if(kid.ride==='balloon'){kidFly(dt,wx,wz,Math.min(1,l),ix);return;}
+  if(kid.ride==='uni'){skyUni(dt,ix,iy);return;}if(kid.ride==='boat'){kidBoat(dt,wx,wz,Math.min(1,l),ix);return;}if(kid.ride==='swing'){kidSwing(dt);return;}if(kid.ride==='balloon'){kidFly(dt,wx,wz,Math.min(1,l),ix);return;}
   if(keys.td&&P.dashCd<=0&&P.dash<=0&&state==='play')dashQ=true;
   if((P.dashCd>0)!==P.dcd){P.dcd=P.dashCd>0;$('bDash').classList.toggle('cd',P.dcd);}
   if(dashQ){dashQ=false;if(P.dashCd<=0&&P.kb<=0&&(P.ground||!P.airDash)){let dx=wx,dz=wz;if(l<.15){dx=Math.sin(P.rot);dz=Math.cos(P.rot);}const dl=Math.hypot(dx,dz)||1;P.dvx=dx/dl*14;P.dvz=dz/dl*14;P.dash=.28;P.dashCd=.8;P.rot=Math.atan2(dx,dz);if(!P.ground)P.airDash=true;sfx.spin();burst(P.x,P.y+.4,P.z,8,0xbfe6ff,3,.12);}}
@@ -1218,9 +1225,9 @@ $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persis
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
 // pindah pulau dari satu tombol
-function isleNow(){return P.x<-112?2:P.z>118?1:0;}
+function isleNow(){return P.x>120?3:P.x<-112?2:P.z>118?1:0;}
 function openMaps(){if(state!=='play')return;if(kid.ride==='swing')kidOff(true);state='maps';const h=isleNow();document.querySelectorAll('.mapB').forEach(b=>b.classList.toggle('here',+b.getAttribute('data-m')===h));show('maps');}
-function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
+function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===3){skyGo();return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
 $('btnMaps').onclick=()=>{sfx.tap();openMaps();};$('btnMapsX').onclick=()=>{sfx.tap();state='play';show(null);};
 document.querySelectorAll('.mapB').forEach(b=>{b.onclick=()=>{sfx.tap();goMap(+b.getAttribute('data-m'));};});
 // kode rahasia: tambah kode baru cukup di daftar ini
@@ -1242,7 +1249,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 function step(dt){
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updSlimes(dt);updBoss(dt);}else if(state==='mini')miniFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -1320,5 +1327,5 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
-  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
+  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SKYR,S4,skyGo,updAwan,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
