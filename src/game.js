@@ -523,6 +523,7 @@ const STK=[
 {id:'karung',e:'\u{1F3C3}',n:'Pelompat Karung',h:'Menang balap karung di Pulau Pesta',p:()=>[(save.lm||{}).karung?1:0,1]},
 {id:'kerupuk',e:'\u{1F358}',n:'Pemakan Kerupuk',h:'Menang makan kerupuk di Pulau Pesta',p:()=>[(save.lm||{}).kerupuk?1:0,1]},
 {id:'sepeda',e:'\u{1F6B2}',n:'Pembalap Sepeda',h:'Menang balap sepeda di Pulau Pesta',p:()=>[(save.lm||{}).sepeda?1:0,1]},
+{id:'dayung',e:'\u{1F6F6}',n:'Pendayung Kompak',h:'Selesaikan Dayung Kompak di Pulau Pesta',p:()=>[(save.lm||{}).dayung?1:0,1]},
 {id:'sentuh',e:'\u{1F3AA}',n:'Si Penasaran',h:'Sentuh 12 benda seru di Pulau Pesta',p:()=>[(save.pt||[]).length,12]},
 {id:'gumpal',e:'☁️',n:'Sahabat Gumpal',h:'Bikin Gumpal ceria lagi di puncak gunung',p:()=>[save.stars.boss?1:0,1]}];
 (()=>{
