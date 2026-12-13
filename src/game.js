@@ -1208,6 +1208,12 @@ $('btnPlay').onclick=()=>{goLandscape();sfx.tap();startGame();};
 $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persist();try{window.location.reload();}catch(e){}};
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
+// pindah pulau dari satu tombol
+function isleNow(){return P.x<-112?2:P.z>118?1:0;}
+function openMaps(){if(state!=='play')return;if(kid.ride==='swing')kidOff(true);state='maps';const h=isleNow();document.querySelectorAll('.mapB').forEach(b=>b.classList.toggle('here',+b.getAttribute('data-m')===h));show('maps');}
+function goMap(m){state='play';show(null);if(m===isleNow()){toast('Kamu sudah di pulau ini.',2);return;}if(m===2)sail3(true);else if(isleNow()===2&&m===0)sail3(false);else sail(m===1);}
+$('btnMaps').onclick=()=>{sfx.tap();openMaps();};$('btnMapsX').onclick=()=>{sfx.tap();state='play';show(null);};
+document.querySelectorAll('.mapB').forEach(b=>{b.onclick=()=>{sfx.tap();goMap(+b.getAttribute('data-m'));};});
 // kode rahasia: tambah kode baru cukup di daftar ini
 const CODES={POPOKEBAL:{k:'kebal',on:'Popo kebal dari Gumpal dan Gumpil!',off:'Kebal dimatikan.'},POPOTERBANG:{k:'terbang',on:'Popo bisa terbang! Tahan tombol lompat di udara.',off:'Terbang dimatikan.'}};
 const shield=part(SPH,new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.22,depthWrite:false}),0,.8,0,1.15,1.25,1.15,popo.g);shield.castShadow=false;
@@ -1299,5 +1305,5 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
 window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
-  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},sail3,pesta,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
+  get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,sail3,pesta,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
