@@ -958,7 +958,9 @@ function updPlayer(dt){
   }
   if(!inp.jump&&P.vy>0&&!P.boost&&P.jt>.1)P.vy-=20*dt;
   P.vy=Math.max(P.vy-GRAV*(P.vy<-1.2?1.3:Math.abs(P.vy)<1.2&&inp.jump&&!P.ground?.7:1)*dt,-30);
-  P.glide=!P.ground&&inp.jump&&P.jumps>=2&&P.vy<-2.6&&P.kb<=0&&P.dash<=0;if(P.glide)P.vy=-2.6;
+  P.fly=!!(save.ch&&save.ch.terbang)&&!P.ground&&inp.jump&&P.jt>.22&&P.kb<=0;
+  if(P.fly){const top=Math.max(terrainH(P.x,P.z),0)+26;P.vy=Math.min(P.vy+60*dt,P.y<top?6.5:0);P.jumps=2;P.boost=false;P.ft2=(P.ft2||0)-dt;if(P.ft2<=0){P.ft2=.09;burst(P.x,P.y+.2,P.z,1,0xfff3a0,1.5,.09);}}
+  P.glide=!P.fly&&!P.ground&&inp.jump&&P.jumps>=2&&P.vy<-2.6&&P.kb<=0&&P.dash<=0;if(P.glide)P.vy=-2.6;
   if(atkQ){atkQ=false;if(kid.ride==='bike')kidBell();else if(P.atkCd<=0){P.atk=.36;P.atkCd=.55;sfx.spin();}}
   if(P.atk>0)P.atk-=dt;if(P.atkCd>0)P.atkCd-=dt;
   if(P.on&&P.on.mv){P.x+=P.on.dx;P.y+=P.on.dy;P.z+=P.on.dz;}
@@ -1113,7 +1115,7 @@ function animate(dt){
   if(starT>0){m.arms[0].rotation.set(0,0,-2.7);m.arms[1].rotation.set(0,0,2.7);m.body.position.y+=Math.abs(Math.sin(T0*10))*.16;}
   if(run&&state==='play'){const sg=c>0?1:-1;if(sg!==stepS){stepS=sg;footStep();}}
   for(const f of flies){const on=nightK<.5&&rain<.3;f.g.visible=on;if(!on)continue;const x=f.x+Math.sin(T0*.7+f.p)*2.2,z=f.z+Math.cos(T0*.5+f.p*2)*2.2;f.g.position.set(x,terrainH(x,z)+1+Math.sin(T0*1.3+f.p)*.5,z);f.g.rotation.y=T0*.7+f.p;const a=Math.sin(T0*24+f.p)*.9;f.w[0].rotation.z=a;f.w[1].rotation.z=-a;}
-  if(P.glide){m.arms[0].rotation.set(0,0,-1.45);m.arms[1].rotation.set(0,0,1.45);m.body.rotation.x=.55;m.tail.rotation.z+=dt*24;}else m.tail.rotation.z=0;
+  if(P.glide||P.fly){m.arms[0].rotation.set(0,0,-1.45);m.arms[1].rotation.set(0,0,1.45);m.body.rotation.x=.55;m.tail.rotation.z+=dt*24;}else m.tail.rotation.z=0;
   if(P.dash>0){m.body.rotation.x=.8;if(Math.random()<.6)burst(P.x,P.y+.5,P.z,1,0xbfe6ff,1,.12);}
   m.cape.rotation.x=.25+Math.sin(T0*6)*.06+(run||P.dash>0?.35:0)+(P.glide?.9:0);
   blinkT-=dt;if(blinkT<-.12)blinkT=rand(2,4.5);const bk=blinkT<0?.12:1;m.eyes[0].scale.y=m.eyes[1].scale.y=.095*bk;
@@ -1207,9 +1209,9 @@ $('btnNew').onclick=()=>{const m=save.muted;save=freshSave();save.muted=m;persis
 $('btnPause').onclick=()=>{sfx.tap();pause();};
 $('btnResume').onclick=()=>{sfx.tap();resume();};
 // kode rahasia: tambah kode baru cukup di daftar ini
-const CODES={POPOKEBAL:{k:'kebal',on:'Popo kebal dari Gumpal dan Gumpil!',off:'Kebal dimatikan.'}};
+const CODES={POPOKEBAL:{k:'kebal',on:'Popo kebal dari Gumpal dan Gumpil!',off:'Kebal dimatikan.'},POPOTERBANG:{k:'terbang',on:'Popo bisa terbang! Tahan tombol lompat di udara.',off:'Terbang dimatikan.'}};
 const shield=part(SPH,new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.22,depthWrite:false}),0,.8,0,1.15,1.25,1.15,popo.g);shield.castShadow=false;
-function cheatUI(){if(!save.ch)save.ch={};shield.visible=!!save.ch.kebal;const a=$('codeOn');if(a)a.textContent=save.ch.kebal?'Kebal menyala. Ketik kodenya lagi buat mematikan.':'';}
+function cheatUI(){if(!save.ch)save.ch={};shield.visible=!!save.ch.kebal;const a=$('codeOn');if(a)a.textContent=[save.ch.kebal?'Kebal menyala.':'',save.ch.terbang?'Terbang menyala.':''].filter(Boolean).join(' ')+(save.ch.kebal||save.ch.terbang?' Ketik kodenya lagi buat mematikan.':'');}
 function cheatTry(){const el=$('codeIn'),v=(el.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=CODES[v];if(!save.ch)save.ch={};
   if(!c){$('codeMsg').textContent=v?'Kode belum cocok. Coba lagi ya.':'';sfx.tap();return;}
   save.ch[c.k]=!save.ch[c.k];persist();el.value='';$('codeMsg').textContent=save.ch[c.k]?c.on:c.off;sfx.win();cheatUI();}
