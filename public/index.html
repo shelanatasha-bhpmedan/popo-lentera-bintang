@@ -1118,7 +1118,7 @@ function miniStart(two){if(NET.on&&!NET.host)return;MG.two=two||NET.on;MG.run=tr
   else MG.p={bite:[0,0],cd:[0,0],ph:[0,1.9],ai:1,chomp:[0,0]};miniSize();if(NET.on)netSend({t:'start',id:MG.id});}
 function mgFx(dt){if(MG.sh>0)MG.sh-=dt;if(!MG.fx)MG.fx=[];for(const f of MG.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.g*dt;}MG.fx=MG.fx.filter(f=>f.t>0);}
 function mgPuff(x,y,n,c,sp,g){if(!MG.fx)MG.fx=[];if(MG.fx.length>160)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*sp;MG.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,g:g===undefined?600:g,t:.5+Math.random()*.6,c:Array.isArray(c)?c[i%c.length]:c,s:3+Math.random()*5});}}
-function miniEnd(w){if(MG.over)return;MG.over=1;MG.win=w;MG.run=false;MG.cf=3;mgPuff(MG.W*(w?.72:.28),MG.H*.4,60,['#e2382f','#fff','#ffd84a','#4aa3ff','#5cc46a'],MG.H*.9,500);noise(1.2,.12,'bandpass',1400);noise(.9,.08,'highpass',3000,.15);const me=w===0;if(!save.lm)save.lm={};
+function miniEnd(w){if(MG.over)return;MG.over=1;try{MG.endAt=performance.now();}catch(e){}MG.win=w;MG.run=false;MG.cf=3;mgPuff(MG.W*(w?.72:.28),MG.H*.4,60,['#e2382f','#fff','#ffd84a','#4aa3ff','#5cc46a'],MG.H*.9,500);noise(1.2,.12,'bandpass',1400);noise(.9,.08,'highpass',3000,.15);const me=w===0;if(!save.lm)save.lm={};
   if(COOP[MG.id]?me:(me||MG.two)){save.lm[MG.id]=(save.lm[MG.id]||0)+1;save.coins+=5;persist();sfx.win();stkCheck();}else sfx.over();
   if(NET.on&&NET.host)netSend({t:'end',w,p:MG.p});
   $('mgRes').textContent=COOP[MG.id]?(me?(MG.id==='pinang'?'Kalian kompak sekali! Hadiahnya dapat!':'Kalian kompak sekali! Sampai garis akhir!'):'Waktunya habis. Coba lagi bareng-bareng ya!'):NET.on?((w===0)===NET.host?'Hore, kamu menang!':'Temanmu menang. Seru!'):MG.two?(w===0?'Pemain kiri menang!':'Pemain kanan menang!'):(me?'Hore, Popo menang! Dapat 5 koin.':MG.rival+' menang. Coba lagi yuk!');$('mgEnd').style.display='flex';hud();}
@@ -2267,7 +2267,7 @@ window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')re
 });
 window.addEventListener('keyup',e=>{const k=e.key;if(KM[k])keys[KM[k]]=false;if(k===' ')keys.jump=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.id=null;drag.id=null;joyUI();});
-function primary(){const b=document.querySelector('.ov.show .primary');if(b)b.click();}
+function primary(){if(state==='mini'&&(MG.run||(MG.endAt&&performance.now()-MG.endAt<1500)))return;for(const b of document.querySelectorAll('.ov.show .primary'))if(b.offsetParent!==null||b.offsetParent===undefined){b.click();return;}}
 function joyUI(){const j=$('joy'),k=$('joyK');if(joy.id!==null){j.style.left=(joy.bx-64)+'px';j.style.top=(joy.by-64)+'px';j.style.bottom='auto';k.style.transform='translate('+(joy.x*46)+'px,'+(-joy.y*46)+'px)';}else{j.style.left='';j.style.top='';j.style.bottom='';k.style.transform='';}}
 cvs.addEventListener('pointerdown',e=>{
   audioInit();if(e.pointerType==='touch'&&!touchUI)setTouch(true);

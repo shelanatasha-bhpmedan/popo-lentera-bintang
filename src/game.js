@@ -1203,7 +1203,7 @@ window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')re
 });
 window.addEventListener('keyup',e=>{const k=e.key;if(KM[k])keys[KM[k]]=false;if(k===' ')keys.jump=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.id=null;drag.id=null;joyUI();});
-function primary(){const b=document.querySelector('.ov.show .primary');if(b)b.click();}
+function primary(){if(state==='mini'&&(MG.run||(MG.endAt&&performance.now()-MG.endAt<1500)))return;for(const b of document.querySelectorAll('.ov.show .primary'))if(b.offsetParent!==null||b.offsetParent===undefined){b.click();return;}}
 function joyUI(){const j=$('joy'),k=$('joyK');if(joy.id!==null){j.style.left=(joy.bx-64)+'px';j.style.top=(joy.by-64)+'px';j.style.bottom='auto';k.style.transform='translate('+(joy.x*46)+'px,'+(-joy.y*46)+'px)';}else{j.style.left='';j.style.top='';j.style.bottom='';k.style.transform='';}}
 cvs.addEventListener('pointerdown',e=>{
   audioInit();if(e.pointerType==='touch'&&!touchUI)setTouch(true);
