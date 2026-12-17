@@ -1291,7 +1291,8 @@ function step(dt){
 }
 let last=0,acc=0,fAcc=0,fN=0,mapN=0;
 function lowerQ(){
-  if(Q.level>=3)return;Q.level++;
+  if(Q.level>=5)return;Q.level++;
+  if(Q.level===4){Q.pr=.8;resize();return;}if(Q.level===5){Q.pr=.66;resize();return;}
   if(Q.level===1)Q.pr=Math.min(Q.pr,1.5);
   else if(Q.level===2){Q.pr=1;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   else{sun.castShadow=false;shadow.material.opacity=.3;}
@@ -1356,6 +1357,6 @@ requestAnimationFrame(frame);
 try{if(window.top===window&&location.protocol==='https:'){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);const i=document.createElement('link');i.rel='apple-touch-icon';i.href='icons/apple-touch-icon.png';document.head.appendChild(i);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={Q,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
