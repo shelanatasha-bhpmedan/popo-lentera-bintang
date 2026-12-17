@@ -564,6 +564,8 @@ const STK=[
 })();
 function stkCheck(){for(const s of STK){if(save.st[s.id])continue;const p=s.p();if(p[0]>=p[1]){save.st[s.id]=1;save.coins+=10;persist();sfx.win();starT=Math.max(starT,1.5);burst(P.x,P.y+1.6,P.z,26,0xffe27a,6,.16);toast('Stiker baru: '+s.e+' '+s.n+'! Hadiah 10 koin.',4.5);const b=$('btnAlbum');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');hud();return;}}}
 function renderAlbum(){const n=Object.keys(save.st).length;$('albumN').textContent=n+' dari '+STK.length+' stiker';let h='';for(const s of STK){const on=!!save.st[s.id],p=s.p();h+='<div class="stk'+(on?' on':'')+'"><i>'+s.e+'</i><b>'+s.n+'</b><span>'+(on?'Sudah dapat! Hebat!':s.h+' ('+Math.min(p[0],p[1])+'/'+p[1]+')')+'</span></div>';}$('albumGrid').innerHTML=h;}
+function openKeys(){if(state!=='play')return;for(const q in keys)keys[q]=false;state='keys';show('keys');}
+function closeKeys(){if(state!=='keys')return;try{localStorage.setItem('popo_pc_keys','1');}catch(e){}state='play';show(null);hud();}
 function openAlbum(){if(state!=='play'&&state!=='pause')return;state='album';renderAlbum();show('album');}
 function hopTo(o,x,z,dt,sp){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d>.05){const m=Math.min(d,sp*dt);o.x+=dx/d*m;o.z+=dz/d*m;o.g.rotation.y=Math.atan2(dx,dz);}o.g.position.set(o.x,terrainH(o.x,o.z)+(d>.3?Math.abs(Math.sin(T0*12+o.x))*.18:Math.abs(Math.sin(T0*3+o.x))*.03),o.z);}
 function updKid(dt){
@@ -1196,7 +1198,8 @@ window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')re
   if(k==='Shift'||k==='l'||k==='L'){if(!e.repeat&&state==='play')dashQ=true;return;}
   if((k==='b'||k==='B')&&state==='play')openAlbum();
   if((k==='h'||k==='H')&&state==='play')hint();
-  if(k==='p'||k==='P'||k==='Escape'){if(state==='play')pause();else if(state==='pause')resume();}
+  if((k==='?'||k==='/'||k==='F1')&&state==='play'){e.preventDefault();openKeys();return;}
+  if(k==='p'||k==='P'||k==='Escape'){if(state==='keys'){closeKeys();return;}if(state==='play')pause();else if(state==='pause')resume();}
 });
 window.addEventListener('keyup',e=>{const k=e.key;if(KM[k])keys[KM[k]]=false;if(k===' ')keys.jump=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.id=null;drag.id=null;joyUI();});
@@ -1223,7 +1226,7 @@ hold($('bJump'),()=>{if(state==='talk'){nextLine();return;}keys.tj=true;jumpQ=tr
 hold($('bAtk'),()=>{if(state==='talk'){nextLine();return;}if(state!=='play')return;if(P.near)talkQ=true;else atkQ=true;});
 hold($('bDash'),()=>{keys.td=true;if(state==='play'){dashQ=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}},()=>{keys.td=false;});
 $('shopGrid').addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('.it'):null;if(b)shopClick(b.dataset.id);});
-$('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
+$('btnKeys').onclick=$('pcKeys').onclick=()=>{sfx.tap();openKeys();};$('btnKeysX').onclick=()=>{sfx.tap();closeKeys();};$('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('btnShopX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();nextLine();});
 document.addEventListener('contextmenu',e=>e.preventDefault());

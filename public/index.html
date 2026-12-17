@@ -43,6 +43,15 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 #prompt{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.8);z-index:5;background:linear-gradient(#ffe07a,#ffc93c);color:var(--ink);border-radius:999px;padding:7px 18px 7px 8px;font-weight:700;font-size:17px;box-shadow:0 5px 0 #d6960a,0 10px 22px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none}
 #prompt.on{opacity:1;transform:translateX(-50%) scale(1)}
 #prompt kbd{background:var(--ink);color:#fff;border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;padding:0 9px}
+/* ---------- petunjuk tombol PC */
+kbd.k{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:14px;box-shadow:0 3px 0 #cfc6e2;margin:0 2px}
+#pcKeys{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:none;align-items:center;gap:10px;border-radius:999px;padding:6px 8px 7px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.playing:not(.touch) #pcKeys{display:flex}#pcKeys i{font-style:normal;background:linear-gradient(#ffe07a,#ffc93c);color:var(--ink);border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 #d6960a}
+@media (max-width:900px){#pcKeys span.x{display:none}}
+body:has(#dlg.on) #pcKeys{opacity:0;pointer-events:none}
+#btnKeys{display:none}body:not(.touch) #btnKeys{display:flex}
+.touch .help.pc,body:not(.touch) .help.hp{display:none}.help.pc{gap:8px 12px;align-items:center}
+#keysGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}@media (max-width:620px){#keysGrid{grid-template-columns:1fr}}
 /* ---------- kontrol sentuh */
 #joy{position:fixed;width:128px;height:128px;border-radius:50%;z-index:3;display:none;pointer-events:none;left:26px;bottom:calc(34px + env(safe-area-inset-bottom));background:radial-gradient(circle,rgba(255,255,255,.1) 40%,rgba(255,255,255,.3) 100%);border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 18px rgba(0,0,0,.18)}
 #joyK{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d4ee);box-shadow:0 4px 10px rgba(0,0,0,.3)}
@@ -183,7 +192,7 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
     <div class="ib glass" id="btnSound" role="button" aria-label="Suara"><svg viewBox="0 0 24 24" id="icoSound"><path d="M4 9v6h4l5 4V5L8 9H4zm12 3a4 4 0 0 0-2-3.5v7A4 4 0 0 0 16 12z"/></svg></div>
     <div class="ib glass" id="btnHint" role="button" aria-label="Petunjuk"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6h3a3 3 0 1 1 4.5 2.6c-1.6.9-3 2-3 4.4h3c0-1.2.6-1.6 1.8-2.3A6 6 0 0 0 12 3zm-1.6 15h3.2v3h-3.2z"/></svg></div>
     <div class="ib glass" id="btnSkins" role="button" aria-label="Skin Popo"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v11h10V9l2 1 2-4-5-3c-.6 1.400-2 2.300-4 2.300S8.600 4.400 8 3z"/></svg></div><div class="ib glass" id="btnMaps" role="button" aria-label="Pindah pulau"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.500v-15L15 6 9 3zm0 2.200 6 3v10.600l-6-3V5.200z"/></svg></div>
-    <div class="ib glass" id="btnAlbum" role="button" aria-label="Album stiker"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3zm3 4v2h8V7H8zm0 4v2h8v-2H8z"/></svg></div>
+    <div class="ib glass" id="btnKeys" role="button" aria-label="Tombol di PC" style="font-size:22px">⌨</div><div class="ib glass" id="btnAlbum" role="button" aria-label="Album stiker"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3zm3 4v2h8V7H8zm0 4v2h8v-2H8z"/></svg></div>
     <div class="ib glass" id="btnPause" role="button" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></div>
   </div>
   <div id="mapWrap" class="glass"><canvas id="map" width="200" height="200"></canvas></div>
@@ -192,6 +201,7 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
 <div id="area"><b id="areaN"></b><span id="areaG"></span></div>
 <div id="combo"></div>
 <div id="prompt"><kbd id="promptK">E</kbd><span id="promptT">Ngobrol</span></div>
+<div id="pcKeys" class="glass" role="button" aria-label="Tombol di PC"><span><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd> jalan</span><span><kbd class="k">Spasi</kbd> lompat</span><span class="x"><kbd class="k">Shift</kbd> lari</span><span class="x"><kbd class="k">J</kbd> putar ekor</span><span class="x"><kbd class="k">E</kbd> ngobrol</span><i>⌨ Semua tombol</i></div>
 <div id="joy"><div id="joyK"></div></div>
 <div id="btns">
   <div class="ab" id="bDash"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
@@ -211,8 +221,10 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
   <button class="btn ghost" id="btnNew" style="display:none">Mulai dari awal</button>
 </div>
 <div class="ov dim" id="pause"><div class="panel"><h2>Jeda dulu</h2><div class="stat" id="stat"></div>
-  <div class="help"><b>Jalan</b><span>Joystick kiri, WASD, atau panah</span><b>Kamera</b><span>Geser layar atau tahan klik lalu geser</span><b>Lompat</b><span>Tombol kuning atau spasi. Dua kali buat lompat ganda, tahan di udara buat meluncur</span><b>Lari kencang</b><span>Tombol biru atau Shift</span><b>Putar ekor</b><span>Tombol oranye atau J</span><b>Ngobrol</b><span>Dekati warga, lalu tombol hijau atau E</span></div>
+  <div class="help pc"><b>Jalan</b><span><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd> atau <kbd class="k">←</kbd><kbd class="k">↑</kbd><kbd class="k">↓</kbd><kbd class="k">→</kbd></span><b>Lompat</b><span><kbd class="k">Spasi</kbd> Tekan dua kali buat lompat ganda, tahan di udara buat meluncur</span><b>Lari kencang</b><span><kbd class="k">Shift</kbd></span><b>Putar ekor</b><span><kbd class="k">J</kbd></span><b>Ngobrol</b><span>Dekati warga, lalu <kbd class="k">E</kbd> atau <kbd class="k">Enter</kbd></span><b>Kamera</b><span>Tahan klik lalu geser mouse, atau <kbd class="k">Q</kbd><kbd class="k">R</kbd></span></div>
+  <div class="help hp"><b>Jalan</b><span>Joystick kiri, WASD, atau panah</span><b>Kamera</b><span>Geser layar atau tahan klik lalu geser</span><b>Lompat</b><span>Tombol kuning atau spasi. Dua kali buat lompat ganda, tahan di udara buat meluncur</span><b>Lari kencang</b><span>Tombol biru atau Shift</span><b>Putar ekor</b><span>Tombol oranye atau J</span><b>Ngobrol</b><span>Dekati warga, lalu tombol hijau atau E</span></div>
   <button class="btn primary" id="btnResume">Lanjut</button><button class="btn small" id="btnHome">Balik ke desa</button><button class="btn small" id="btnCode">Kode rahasia</button><div id="codeBox"><input id="codeIn" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik kode"><button class="btn small" id="btnCodeOk">Oke</button></div><div id="codeMsg"></div><div id="codeOn"></div></div></div>
+<div class="ov dim" id="keys"><div class="panel wide"><h2>Tombol di PC</h2><div id="keysGrid"><div class="help" style="align-items:center;gap:8px 12px"><b>Jalan</b><span><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd> atau <kbd class="k">←</kbd><kbd class="k">↑</kbd><kbd class="k">↓</kbd><kbd class="k">→</kbd></span><b>Lompat</b><span><kbd class="k">Spasi</kbd> Tekan dua kali buat lompat ganda, tahan di udara buat meluncur</span><b>Lari kencang</b><span><kbd class="k">Shift</kbd></span><b>Putar ekor</b><span><kbd class="k">J</kbd></span><b>Ngobrol</b><span>Dekati warga, lalu <kbd class="k">E</kbd> atau <kbd class="k">Enter</kbd></span><b>Kamera</b><span>Tahan klik lalu geser mouse, atau <kbd class="k">Q</kbd><kbd class="k">R</kbd></span></div><div class="help" style="align-items:center;gap:8px 12px;align-content:start"><b>Petunjuk arah</b><span><kbd class="k">H</kbd></span><b>Album stiker</b><span><kbd class="k">B</kbd></span><b>Jeda</b><span><kbd class="k">P</kbd> atau <kbd class="k">Esc</kbd></span><b>Lomba</b><span>Pemain 1 <kbd class="k">Spasi</kbd> Pemain 2 <kbd class="k">Enter</kbd></span><b>Suit</b><span>Pemain 1 <kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd> Pemain 2 <kbd class="k">J</kbd><kbd class="k">K</kbd><kbd class="k">L</kbd></span></div></div><button class="btn primary" id="btnKeysX">Oke, main!</button></div></div>
 <div class="ov dim" id="shop"><div class="panel"><h2>Toko Kostum</h2><div id="shopCoins"></div><div id="shopGrid"></div><button class="btn primary" id="btnShopX">Selesai</button></div></div>
 <div class="ov dim" id="album"><div class="panel wide"><h2>Album Stiker</h2><div id="albumN"></div><div id="albumGrid"></div><button class="btn primary" id="btnAlbumX">Tutup</button></div></div>
 <div class="ov" id="mini"><canvas id="mg"></canvas><button class="btn small" id="mgBack">Keluar</button><div class="mgP" id="mgStart"><h2 id="mgTitle"></h2><p id="mgHelp"></p><button class="btn primary" id="mgOne">Lawan warga</button><button class="btn small" id="mgTwo">Main berdua di satu HP</button><button class="btn small" id="mgNet">Main dari dua HP</button></div><div class="mgP" id="mgNetP"><h2>Main dari dua HP</h2><p id="netMsg"></p><div id="netCode"></div><button class="btn primary" id="netHost">Buat ruangan</button><div id="netRow"><input id="netIn" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODE"><button class="btn small" id="netJoin">Gabung</button></div><button class="btn small" id="netX">Batal</button></div><div class="mgP" id="mgEnd"><h2 id="mgRes"></h2><button class="btn primary" id="mgAgain">Main lagi</button><button class="btn small" id="mgSwap" style="display:none">Ganti lomba</button><button class="btn small" id="mgDone">Selesai</button></div></div>
@@ -880,6 +892,8 @@ const STK=[
 })();
 function stkCheck(){for(const s of STK){if(save.st[s.id])continue;const p=s.p();if(p[0]>=p[1]){save.st[s.id]=1;save.coins+=10;persist();sfx.win();starT=Math.max(starT,1.5);burst(P.x,P.y+1.6,P.z,26,0xffe27a,6,.16);toast('Stiker baru: '+s.e+' '+s.n+'! Hadiah 10 koin.',4.5);const b=$('btnAlbum');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');hud();return;}}}
 function renderAlbum(){const n=Object.keys(save.st).length;$('albumN').textContent=n+' dari '+STK.length+' stiker';let h='';for(const s of STK){const on=!!save.st[s.id],p=s.p();h+='<div class="stk'+(on?' on':'')+'"><i>'+s.e+'</i><b>'+s.n+'</b><span>'+(on?'Sudah dapat! Hebat!':s.h+' ('+Math.min(p[0],p[1])+'/'+p[1]+')')+'</span></div>';}$('albumGrid').innerHTML=h;}
+function openKeys(){if(state!=='play')return;for(const q in keys)keys[q]=false;state='keys';show('keys');}
+function closeKeys(){if(state!=='keys')return;try{localStorage.setItem('popo_pc_keys','1');}catch(e){}state='play';show(null);hud();}
 function openAlbum(){if(state!=='play'&&state!=='pause')return;state='album';renderAlbum();show('album');}
 function hopTo(o,x,z,dt,sp){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d>.05){const m=Math.min(d,sp*dt);o.x+=dx/d*m;o.z+=dz/d*m;o.g.rotation.y=Math.atan2(dx,dz);}o.g.position.set(o.x,terrainH(o.x,o.z)+(d>.3?Math.abs(Math.sin(T0*12+o.x))*.18:Math.abs(Math.sin(T0*3+o.x))*.03),o.z);}
 function updKid(dt){
@@ -1090,7 +1104,7 @@ const MGHELP={suit:'Pilih batu, kertas, atau gunting. Batu kalah dari kertas, ke
   bakiak:'Ini lomba kerja sama. Kalian berdiri di satu bakiak panjang. Ketuk tepat saat lingkaran putih menyentuh lingkaran kuning, bareng temanmu, supaya melangkah. Kalau main sendiri, teman bot ikut melangkah.',
   pinang:'Ini lomba kerja sama. Satu anak menahan di bawah, satu anak memanjat. Pemanjat mengetuk hanya saat temannya sedang menahan kuat. Kalau main sendiri, teman bot yang menahan. Ambil hadiah di puncak sebelum waktu habis!',
   sepeda:'Sepedamu melaju sendiri. Ketuk buat melompati batang kayu dan batu. Jangan melompat waktu ada awan Gumpil di atas! Lompat di puncak gundukan bikin tambah ngebut.'};
-function miniOpen(k,rival){MG.id=k;MG.rival=rival||'Warga';MG.run=false;MG.p=null;MG.btn=null;state='mini';for(const q in keys)keys[q]=false;$('mgTitle').textContent='Lomba '+LOMBA[k][0];$('mgHelp').textContent=MGHELP[k];$('mgStart').style.display='flex';$('mgEnd').style.display='none';$('mgOne').textContent=COOP[k]?'Main dengan teman bot':'Lawan warga';show('mini');miniSize();miniDraw();}
+function miniOpen(k,rival){MG.id=k;MG.rival=rival||'Warga';MG.run=false;MG.p=null;MG.btn=null;state='mini';for(const q in keys)keys[q]=false;$('mgTitle').textContent='Lomba '+LOMBA[k][0];$('mgHelp').textContent=MGHELP[k]+(touchUI?'':k==='suit'?' Di PC: pemain 1 tekan A, S, atau D. Pemain 2 tekan J, K, atau L.':' Di PC: pemain 1 tekan Spasi, pemain 2 tekan Enter.');$('mgStart').style.display='flex';$('mgEnd').style.display='none';$('mgOne').textContent=COOP[k]?'Main dengan teman bot':'Lawan warga';show('mini');miniSize();miniDraw();}
 function miniSize(){const c=$('mg');if(!c||!c.getContext)return;const r=c.getBoundingClientRect?c.getBoundingClientRect():{width:800,height:400},d=Math.min(window.devicePixelRatio||1,2);MG.W=Math.max(320,r.width||800);MG.H=Math.max(200,r.height||400);c.width=MG.W*d;c.height=MG.H*d;MG.ctx=c.getContext('2d');if(MG.ctx&&MG.ctx.setTransform)MG.ctx.setTransform(d,0,0,d,0,0);}
 function miniStart(two){if(NET.on&&!NET.host)return;MG.two=two||NET.on;MG.run=true;MG.t=-2.4;MG.fx=[];MG.sh=0;MG.cnt=4;MG.over=0;MG.win=-1;$('mgStart').style.display='none';$('mgEnd').style.display='none';sfx.check();
   const k=MG.id;if(k==='suit')MG.p={sc:[0,0],pick:[-1,-1],ph:0,pt:0,ai:0};
@@ -2247,7 +2261,8 @@ window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')re
   if(k==='Shift'||k==='l'||k==='L'){if(!e.repeat&&state==='play')dashQ=true;return;}
   if((k==='b'||k==='B')&&state==='play')openAlbum();
   if((k==='h'||k==='H')&&state==='play')hint();
-  if(k==='p'||k==='P'||k==='Escape'){if(state==='play')pause();else if(state==='pause')resume();}
+  if((k==='?'||k==='/'||k==='F1')&&state==='play'){e.preventDefault();openKeys();return;}
+  if(k==='p'||k==='P'||k==='Escape'){if(state==='keys'){closeKeys();return;}if(state==='play')pause();else if(state==='pause')resume();}
 });
 window.addEventListener('keyup',e=>{const k=e.key;if(KM[k])keys[KM[k]]=false;if(k===' ')keys.jump=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.id=null;drag.id=null;joyUI();});
@@ -2274,7 +2289,7 @@ hold($('bJump'),()=>{if(state==='talk'){nextLine();return;}keys.tj=true;jumpQ=tr
 hold($('bAtk'),()=>{if(state==='talk'){nextLine();return;}if(state!=='play')return;if(P.near)talkQ=true;else atkQ=true;});
 hold($('bDash'),()=>{keys.td=true;if(state==='play'){dashQ=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}},()=>{keys.td=false;});
 $('shopGrid').addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('.it'):null;if(b)shopClick(b.dataset.id);});
-$('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
+$('btnKeys').onclick=$('pcKeys').onclick=()=>{sfx.tap();openKeys();};$('btnKeysX').onclick=()=>{sfx.tap();closeKeys();};$('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('btnShopX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();nextLine();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
