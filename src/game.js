@@ -254,7 +254,7 @@ function addStar(id,x,y,z){const g=makeStar();g.position.set(x,y,z);scene.add(g)
 const heartMat=shiny(0xff4f6d,0x7a1024);
 function addHeart(x,z,y){const g=new THREE.Group();part(SPH,heartMat,-.17,.1,0,.24,.24,.16,g);part(SPH,heartMat,.17,.1,0,.24,.24,.16,g);const c=part(CONE,heartMat,0,-.2,0,.36,.5,.16,g);c.rotation.z=Math.PI;glow(0xff8fa3,1.6,g,0,.5);g.position.set(x,y===undefined?terrainH(x,z)+1:y,z);scene.add(g);hearts.push({g,x,z,y:g.position.y,got:false});}
 function groundAt(x,z,ref){
-  let y=terrainH(x,z),on=null;const m=.26;
+  let y=terrainH(x,z),on=null;const m=.36;
   for(const b of boxes){if(x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m&&b.y1<=ref+.6&&b.y1>y){y=b.y1;on=b;}}
   return{y,on};
 }
@@ -1075,14 +1075,14 @@ function updPlayer(dt){
   else if(P.kb>0){P.kb-=dt;}
   else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
     if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*.9*dt;}}
-  P.coy=P.ground?.15:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
-  if(jumpQ){P.buf=.18;jumpQ=false;}
+  P.coy=P.ground?.2:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
+  if(jumpQ){P.buf=.22;jumpQ=false;}
   if(P.buf>0){
     if(P.coy>0){P.vy=JUMP*skJ;P.coy=0;P.buf=0;P.jumps=1;P.jt=0;P.ground=false;P.on=null;sfx.jump();burst(P.x,P.y+.1,P.z,5,0xffffff,2.5,.1);}
     else if(P.wall>0&&!P.wj){P.vy=JUMP;P.vx=P.wnx*7.5;P.vz=P.wnz*7.5;P.kb=.2;P.wj=true;P.jumps=1;P.buf=0;P.wall=0;P.rot=Math.atan2(P.wnx,P.wnz);sfx.jump2();burst(P.x,P.y+.6,P.z,6,0xffffff,3,.1);}
     else if(P.jumps<skN){P.vy=Math.max(P.vy,JUMP2);P.jumps=Math.max(2,P.jumps+1);P.jt=0;P.buf=0;dailyAdd('dj',1);sfx.jump2();burst(P.x,P.y+.1,P.z,7,0xfff3a0,3,.1);}
   }
-  if(!inp.jump&&P.vy>0&&!P.boost&&P.jt>.1)P.vy-=20*dt;
+  if(!inp.jump&&P.vy>0&&!P.boost&&P.jt>.1)P.vy-=(touchUI?7:20)*dt;
   P.vy=Math.max(P.vy-GRAV*(P.z<-700?.34:1)*(P.vy<-1.2?1.3:Math.abs(P.vy)<1.2&&inp.jump&&!P.ground?.7:1)*dt,-30);
   P.fly=!!(save.ch&&save.ch.terbang)&&!P.ground&&inp.jump&&P.jt>.22&&P.kb<=0;
   if(P.fly){const top=Math.max(terrainH(P.x,P.z),0)+26;P.vy=Math.min(P.vy+60*dt,P.y<top?6.5:0);P.jumps=2;P.boost=false;P.ft2=(P.ft2||0)-dt;if(P.ft2<=0){P.ft2=.09;burst(P.x,P.y+.2,P.z,1,0xfff3a0,1.5,.09);}}
@@ -1364,6 +1364,8 @@ if(typeof MutationObserver!=='undefined'&&typeof window!=='undefined'&&window.ad
   try{const mo=new MutationObserver(later);for(const o of document.querySelectorAll('.ov'))mo.observe(o,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});}catch(e){}
   window.addEventListener('resize',later);window.addEventListener('orientationchange',later);
   const tz=()=>{const r=textZoom();for(const id of['hud','quest','toast','area','prompt','dlg','rkTop','rkMsg','rkOpt','daily','lyr']){const e=$(id);if(e)e.style.zoom=r>1?(1/r).toFixed(3):'';}};setTimeout(tz,300);setTimeout(tz,2500);later();}
+function fitBig(e){try{if(!e||!e.textContent)return;e.style.fontSize='';e.style.whiteSpace='';e.style.width='';e.style.maxWidth='';e.style.webkitTextStroke='';e.style.textAlign='';const W=window.innerWidth*.88,w=e.scrollWidth||e.offsetWidth;if(!w||w<=W)return;let fs=parseFloat(getComputedStyle(e).fontSize)||40;fs=fs*W/w*.97;if(fs<24){fs=24;e.style.whiteSpace='normal';e.style.width='max-content';e.style.maxWidth=Math.round(W)+'px';e.style.textAlign='center';}e.style.fontSize=fs.toFixed(1)+'px';if(e.id==='rkBig')e.style.webkitTextStroke=Math.max(3,fs*.08).toFixed(1)+'px var(--ink)';}catch(x){}}
+try{const big=['rkBig','stCnt','stFx','combo','rkTop','rkMsg','mgTitle','stTitle','stSub'].map(id=>$(id)).filter(Boolean),fa=()=>big.forEach(fitBig);const mo2=new MutationObserver(l=>{const seen=[];for(const r of l){let t=r.target;while(t&&big.indexOf(t)<0)t=t.parentNode;if(t&&seen.indexOf(t)<0){seen.push(t);fitBig(t);}}});for(const e of big)mo2.observe(e,{childList:true,characterData:true,subtree:true});const ab=$('area');if(ab)new MutationObserver(()=>{const b=ab.querySelector('b');if(b)fitBig(b);}).observe(ab,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',()=>setTimeout(fa,120));window.addEventListener('orientationchange',()=>setTimeout(fa,300));}catch(e){}
 function startGame(){
   audioInit();state='play';show(null);document.body.classList.add('playing');musicPlay(0);hud();dailyPop();
   if(save.intro&&save.tip2&&!save.tip3){save.tip3=true;persist();toast('Ada banyak misi baru! Lihat Album Stiker di kanan atas.',5);}
@@ -1446,7 +1448,7 @@ function step(dt){
   if(state==='play'&&isleNow()!==dressIl){dressIl=isleNow();dressGo(dressIl);}
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updSeru(dt);updTaman(dt);updDetektif(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updJumpAid(dt);updCer(dt);updSeru(dt);updTaman(dt);updDetektif(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
