@@ -1357,6 +1357,13 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ================= alur
 function show(id){const all=document.querySelectorAll('.ov');for(const o of all)o.classList.toggle('show',o.id===id);}
+// tulisan dan panel selalu muat di layar HP: panel yang lebih tinggi atau lebar dari layar dikecilkan, dan huruf yang dibesarkan pengaturan HP dikembalikan
+function fitUI(){try{const H=window.innerHeight,W=window.innerWidth;for(const o of document.querySelectorAll('.ov.show')){for(const p of o.querySelectorAll('.panel,.mgP')){p.style.zoom='';const h=p.offsetHeight,w=p.offsetWidth;if(!h||!w)continue;const k=Math.min(1,(H-14)/h,(W-14)/w);if(k<.995)p.style.zoom=Math.max(.55,k).toFixed(3);}}}catch(e){}}
+function textZoom(){try{const s=document.createElement('span');s.textContent='M';s.style.cssText='position:absolute;left:-999px;top:0;font:100px/1 sans-serif;visibility:hidden';document.body.appendChild(s);const r=s.offsetHeight/100;s.remove();return r>1.08&&r<3?r:1;}catch(e){return 1;}}
+if(typeof MutationObserver!=='undefined'&&typeof window!=='undefined'&&window.addEventListener){let fT=0;const later=()=>{clearTimeout(fT);fitUI();fT=setTimeout(fitUI,160);setTimeout(fitUI,520);};
+  try{const mo=new MutationObserver(later);for(const o of document.querySelectorAll('.ov'))mo.observe(o,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});}catch(e){}
+  window.addEventListener('resize',later);window.addEventListener('orientationchange',later);
+  const tz=()=>{const r=textZoom();for(const id of['hud','quest','toast','area','prompt','dlg','rkTop','rkMsg','rkOpt','daily','lyr']){const e=$(id);if(e)e.style.zoom=r>1?(1/r).toFixed(3):'';}};setTimeout(tz,300);setTimeout(tz,2500);later();}
 function startGame(){
   audioInit();state='play';show(null);document.body.classList.add('playing');musicPlay(0);hud();dailyPop();
   if(save.intro&&save.tip2&&!save.tip3){save.tip3=true;persist();toast('Ada banyak misi baru! Lihat Album Stiker di kanan atas.',5);}

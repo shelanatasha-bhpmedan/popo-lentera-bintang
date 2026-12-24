@@ -219,6 +219,30 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
 #stGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;width:100%}.stR{font:inherit;border:none;cursor:pointer;border-radius:18px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);position:relative}.stR span{font-size:30px;line-height:1.1}.stR b{font-size:15px}.stR i{font-style:normal;font-size:11px;font-weight:600;opacity:.92;line-height:1.15}.stR em{position:absolute;top:4px;right:7px;font-style:normal;font-size:13px}.stR:active{transform:translateY(3px)}
 #stList{width:100%;display:flex;flex-direction:column;gap:4px;max-height:42vh;overflow:auto}.stRow{display:flex;align-items:center;gap:8px;background:#f3ead8;border-radius:12px;padding:4px 10px;font-weight:700;text-align:left}.stRow i{font-style:normal;width:28px;text-align:center}.stRow b{flex:1}.stRow.me{background:linear-gradient(#ffe07a,#ffc93c);box-shadow:0 3px 0 #d6960a}.stRow u{width:16px;height:16px;border-radius:50%;border:2px solid #2a1b4a}
 #stCoin{font-weight:800;font-size:18px}@media (max-height:480px){.stR span{font-size:22px}.stR i{display:none}#stList{max-height:38vh}}
+/* ---------- tulisan dan panel muat di layar HP */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:960px),(max-height:480px){
+#rkOpt{gap:6px}
+.rkO{width:48px;height:48px;font-size:19px;border-radius:14px}
+.rkO i{font-size:9.5px;margin-top:2px}
+#rkTop{left:calc(246px + env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));transform:none;font-size:14px;gap:8px;padding:5px 12px}
+#rkDest{flex:none}
+#rkBar{width:auto;flex:1 1 60px;min-width:30px}
+#rkMsg{top:calc(66px + env(safe-area-inset-top));font-size:13.5px;padding:6px 14px;max-width:min(520px,70vw)}
+#rkBig{font-size:min(24vh,110px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+#toast{top:calc(58px + env(safe-area-inset-top));font-size:14px;max-width:min(360px,42vw)}
+#area{top:calc(96px + env(safe-area-inset-top))}
+}
+@media (max-height:430px){
+#maps .panel{padding:8px 12px;gap:6px}#maps h2{font-size:22px}
+#mapsGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%}
+#mapsGrid .mapB{width:auto;padding:4px 4px 5px;border-radius:16px;min-width:0}
+#mapsGrid .mapB span{font-size:22px}#mapsGrid .mapB b{font-size:12.5px;line-height:1.15}#mapsGrid .mapB i{font-size:10px;line-height:1.15}
+}
+@media (orientation:portrait) and (max-width:600px){#rkTop{left:10px;top:calc(66px + env(safe-area-inset-top))}#rkMsg{top:calc(106px + env(safe-area-inset-top));max-width:92vw}}
+@media (orientation:landscape) and (max-height:430px){.ov{padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom));gap:8px}}
 </style>
 </head>
 <body>
