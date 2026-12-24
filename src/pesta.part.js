@@ -51,7 +51,7 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
   {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
   {const im=new THREE.InstancedMesh(CONE,new THREE.MeshLambertMaterial({color:0xffffff}),flags.length);flags.forEach((f,i)=>{im.setMatrixAt(i,f[0]);_col.setHex(f[1]);im.setColorAt(i,_col);});im.frustumCulled=false;scene.add(im);}
   // pohon kelapa sederhana
-  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;const t=part(TRUNK,0x9a7448,x,y+2.2,z,.28,4.4,.28);t.rotation.z=.08;scene.add(t);for(let i=0;i<6;i++){const a=i/6*6.283,l=part(BOX,0x3fa24f,x+Math.cos(a)*1.1,y+4.3,z+Math.sin(a)*1.1,2.2,.06,.5);l.rotation.y=-a;l.rotation.z=-.35;scene.add(l);}circles.push({x,z,r:.35,top:y+4.4});});
+  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;palmAt(x,y,z,1.25);circles.push({x,z,r:.35,top:y+4.4});});
 })();
 function updPesta(dt){
   updBud(dt);if(P.x>-112)return;const stand=P.ground;

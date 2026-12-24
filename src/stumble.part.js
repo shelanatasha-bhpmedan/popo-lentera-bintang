@@ -43,9 +43,9 @@ function stPrank(b,kind){const nm=b.name;STB.imm=3.6;STB.gcd=2.6;if(kind==='slid
   const shift=(b,dx,dz)=>{b.dx=dx;b.dz=dz;b.x0+=dx;b.x1+=dx;b.z0+=dz;b.z1+=dz;b.m.position.x+=dx;b.m.position.z+=dz;};
   const grp=(x,yy,z)=>{const g=new THREE.Group();g.userData.nolod=1;g.position.set(x,yy,z);scene.add(g);return g;};
   const label=(txt,w,h,bg,fg)=>{const t=canvasTex(256,(x,S)=>{x.fillStyle=bg;x.fillRect(0,0,S,S);x.fillStyle=fg;x.font='800 '+(txt.length>9?30:txt.length>6?40:54)+'px "Baloo 2",Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,S/2,S/2);});const m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial(t?{map:t}:{color:parseInt(bg.slice(1),16)}));m.scale.set(.1,h,w);return m;};
-  const arch=(x,z,txt,bg,w)=>{const g=grp(x,y,z);for(const s of[-1,1])part(CYL,0xffd84a,0,1.7,s*(w/2),.14,3.4,.14,g);const l=label(txt,w+.3,.9,bg,'#ffffff');l.position.set(0,3.6,0);g.add(l);return g;};
+  const arch=(x,z,txt,bg,w)=>{const g=grp(x,y,z);for(const s of[-1,1]){part(CYL,0xffd84a,0,1.7,s*(w/2),.16,3.4,.16,g);part(CYL,0xe2574c,0,.18,s*(w/2),.3,.36,.3,g);part(SPH,0xe2574c,0,4.25,s*(w/2),.24,.24,.24,g);for(const k of[1.0,2.2])part(CYL,0xffffff,0,k,s*(w/2),.17,.2,.17,g).castShadow=false;}const l=label(txt,w+.3,.9,bg,'#ffffff');l.position.set(0,3.6,0);g.add(l);return g;};
   // lumpur ungu di bawah semua lintasan
-  {const m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x4a3a8a}));m.position.set(X+95,6.3,Z);m.scale.set(260,.3,300);m.userData.nolod=1;m.receiveShadow=true;scene.add(m);}
+  {const m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x6a54c4,map:tclone(HT.goo,22,26)}));m.position.set(X+95,6.3,Z);m.scale.set(260,.3,300);m.userData.nolod=1;m.receiveShadow=true;scene.add(m);}
   // gerbang babak di halaman tengah
   fl(X,Z,18,40,0x9a6a3a,GR);
   const mk=(name,tip,len,build)=>{const i=STB.rounds.length,z=Z+(i-2.5)*36,x0=X+40,R={i,name,tip,z,x0,sx:x0+4,len,fx:x0+8+len,dyn:[],zones:[],cps:[x0+4],h:null,gaps:[]};build(R,x0+8,z);if(!R.sy)fl(x0+4,z,8,9.4,0x9a6a3a,GR);if(!R.surv){fl(R.fx+4,z,8,9.4,0x9a6a3a,0xffd84a);arch(R.fx+.4,z,'FINISH','#e2382f',8.6);}{const a=arch(x0+7.6,z,'START','#2c7a3a',8.6);if(R.sy)a.position.y=R.sy;}

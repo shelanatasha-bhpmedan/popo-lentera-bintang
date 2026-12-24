@@ -164,7 +164,10 @@ const HT=(()=>{const R=Math.random,mk=(S,f,rx,ry)=>{const t=canvasTex(S,f,1);if(
     [[4,116],[27,116],[-6,106],[17,106],[6,96],[98,116],[110,106],[87,106],[104,96],[60,116]].forEach(q=>br(q[0],q[1]));x.fillStyle='rgba(0,0,0,.10)';x.fillRect(0,S-5,S,5);},1,1);
   const st=mk(128,(x,S)=>{x.fillStyle='#6f6f6f';x.fillRect(0,0,S,S);for(let r=0;r<3;r++)for(let c=-1;c<4;c++){const w=S/3,h=S/3,ox=(r%2)*w/2+c*w+2,oy=r*h+2,v=170+((R()*70)|0);x.fillStyle='rgb('+v+','+v+','+v+')';x.beginPath();const q=7;x.moveTo(ox+q,oy);x.lineTo(ox+w-4-q,oy);x.quadraticCurveTo(ox+w-4,oy,ox+w-4,oy+q);x.lineTo(ox+w-4,oy+h-4-q);x.quadraticCurveTo(ox+w-4,oy+h-4,ox+w-4-q,oy+h-4);x.lineTo(ox+q,oy+h-4);x.quadraticCurveTo(ox,oy+h-4,ox,oy+h-4-q);x.lineTo(ox,oy+q);x.quadraticCurveTo(ox,oy,ox+q,oy);x.fill();x.fillStyle='rgba(255,255,255,.25)';x.fillRect(ox+5,oy+3,w-16,3);}},5,1);
   const pk=mk(64,(x,S)=>{for(let i=0;i<4;i++){const v=205+((R()*40)|0);x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(i*S/4,0,S/4,S);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(i*S/4,0,1.5,S);}x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,S*.3,S,2);x.fillRect(0,S*.72,S,2);},1,1);
-  let bk=null;if(st){bk=st.clone();bk.repeat.set(1.5,4);bk.needsUpdate=true;}return{sh,pl,st,pk,bk};})();
+  const dr=mk(128,(x,S)=>{x.fillStyle='#d9d9d9';x.fillRect(0,0,S,S);for(let i=0;i<260;i++){const v=150+((R()*100)|0);x.fillStyle='rgba('+v+','+v+','+v+',.5)';x.beginPath();x.ellipse(R()*S,R()*S,1+R()*5,1+R()*3,R()*3,0,6.3);x.fill();}for(let i=0;i<14;i++){x.fillStyle='rgba(90,90,90,.55)';x.beginPath();x.ellipse(R()*S,R()*S,2+R()*3,1.5+R()*2,R()*3,0,6.3);x.fill();}x.strokeStyle='rgba(0,0,0,.07)';x.lineWidth=5;for(const yy of[40,52]){x.beginPath();x.moveTo(0,yy);x.bezierCurveTo(40,yy+8,90,yy-8,S,yy);x.stroke();}},1,1);
+  const goo=mk(128,(x,S)=>{x.fillStyle='#c4c4c4';x.fillRect(0,0,S,S);for(let i=0;i<26;i++){const cx=R()*S,cy=R()*S,r=5+R()*13;const g=x.createRadialGradient(cx-r*.3,cy-r*.3,1,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.6,'rgba(215,215,215,.6)');g.addColorStop(1,'rgba(120,120,120,.0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,6.3);x.fill();}},1,1);
+  let bk=null;if(st){bk=st.clone();bk.repeat.set(1.5,4);bk.needsUpdate=true;}return{sh,pl,st,pk,bk,dr,goo};})();
+const tclone=(t,rx,ry)=>{if(!t)return null;const c=t.clone();c.repeat.set(rx,ry);c.needsUpdate=true;return c;};
 const tmat=(c,t)=>{const k='t'+c+'_'+(t?t.uuid:0);return mats[k]||(mats[k]=detail(lite?new THREE.MeshLambertMaterial({color:c,map:t||null}):new THREE.MeshPhongMaterial({color:c,map:t||null,specular:0x161616,shininess:10})));};
 const PRISM=(()=>{const g=new THREE.BufferGeometry(),a=[-.5,0,-.5],b=[-.5,0,.5],c=[-.5,1,0],d=[.5,0,-.5],e=[.5,0,.5],f=[.5,1,0],v=[].concat(a,b,c,e,d,f,b,e,f,b,f,c,d,a,c,d,c,f);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(36).fill(0),2));g.computeVertexNormals();return g;})();
 const FRU=(()=>{const g=new THREE.CylinderGeometry(.7071,.3,1,4,1).toNonIndexed();g.rotateY(Math.PI/4);g.computeVertexNormals();return g;})();
@@ -384,12 +387,13 @@ const OCT=new THREE.OctahedronGeometry(1,0),crysMat=shiny(0x66e0ff,0x1a7a9a);
 })();
 // --- pantai rahasia di utara
 function shoreR(a,h0){let r=58;while(r<76&&terrainH(Math.cos(a)*r,Math.sin(a)*r)>h0)r+=.25;return r;}
-function palm(x,z){const y=terrainH(x,z),g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283;g.position.set(x,y,z);g.rotation.y=yaw;let px=0,py=-.1;
+function palm(x,z){const y=terrainH(x,z);palmAt(x,y,z,1);circles.push({x,z,r:.25,top:y+4});}
+function palmAt(x,y,z,sc){const g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283;g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(sc||1);let px=0,py=-.1;
   for(let i=0;i<5;i++){const ln=.04+i*.05,r=.21-i*.018,sg=part(TRUNK,i%2?0x9a6836:0xb07c44,px+Math.sin(ln)*.36,py+Math.cos(ln)*.36,0,r,.76,r,g);sg.rotation.z=-ln;px+=Math.sin(ln)*.72;py+=Math.cos(ln)*.72;}
   for(let i=0;i<8;i++){const q=new THREE.Group();q.position.set(px,py+.05,0);q.rotation.y=i*.785+.3;g.add(q);const c=i%2?0x3fae5a:0x56c46c,up=i%2?.32:.12;
     const a1=part(SPH,c,.62,up*.6,0,.72,.06,.26,q);a1.rotation.z=up;a1.castShadow=false;const a2=part(SPH,c,1.55,up*.6-.32,0,.62,.05,.21,q);a2.rotation.z=-.62;}
   for(let i=0;i<3;i++)part(SPH,0x7a4a2a,px+Math.cos(i*2.1)*.16,py-.12,Math.sin(i*2.1)*.16,.15,.17,.15,g).castShadow=false;
-  scene.add(g);circles.push({x,z,r:.25,top:y+4});}
+  scene.add(g);return g;}
 const shellMat=shiny(0xffd9e6,0x6a2a44);
 (()=>{for(let i=0;i<6;i++){const a=-1.5708+(i-2.5)*.17,r=shoreR(a,.8),x=Math.cos(a)*r,z=Math.sin(a)*r,g=new THREE.Group();
     part(SPH,shellMat,0,.12,0,.27,.13,.23,g);for(let k=-1;k<=1;k++)part(SPH,0xff9fc0,k*.1,.15,0,.035,.12,.2,g);glow(0xffc2d8,1.7,g,.2,.55);
