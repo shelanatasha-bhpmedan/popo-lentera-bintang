@@ -99,7 +99,14 @@ function resize(){
 window.addEventListener('resize',resize);
 {const later=()=>{resize();setTimeout(resize,250);setTimeout(resize,800);};window.addEventListener('orientationchange',later);document.addEventListener('fullscreenchange',later);try{if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);}catch(e){}}
 const windU={value:0};const mats={};
-const mat=c=>mats[c]||(mats[c]=touchUI?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshPhongMaterial({color:c,specular:0x161616,shininess:14}));
+// butiran halus di semua permukaan polos, supaya balok dan lantai tidak tampak seperti plastik rata
+let detTex=null;
+function detail(m){if(!detTex)return m;
+  m.onBeforeCompile=sh=>{sh.uniforms.tDet={value:detTex};
+    sh.vertexShader='varying vec3 vDP;varying float vLY;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;\n#ifdef USE_INSTANCING\nvDP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvDP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
+    sh.fragmentShader='uniform sampler2D tDet;varying vec3 vDP;varying float vLY;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat dN=texture2D(tDet,vDP.xz*.19+vDP.y*.13).r*.6+texture2D(tDet,vDP.xy*.047+vDP.z*.031).r*.4;diffuseColor.rgb*=(.85+dN*.3)*(.9+.1*smoothstep(-.5,.5,vLY));');};
+  return m;}
+const mat=c=>mats[c]||(mats[c]=detail(touchUI?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshPhongMaterial({color:c,specular:0x161616,shininess:14})));
 const shiny=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:e||0,specular:0xffffff,shininess:70});
 const basic=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
 const SPH=new THREE.SphereGeometry(1,20,14),BOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(1,1,1,14),CONE=new THREE.ConeGeometry(1,1,12),ICO=new THREE.IcosahedronGeometry(1,1),
@@ -115,8 +122,14 @@ const grassTex=canvasTex(256,(x,S)=>{x.fillStyle='#e6e6e6';x.fillRect(0,0,S,S);
   for(let i=0;i<3200;i++){const v=195+Math.floor(r2()*60);x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(r2()*S,r2()*S,1+r2()*1.5,2+r2()*5);}},64);
 /*TEX*/
 function dataTex(uri,rep){if(!softTex||typeof Image==='undefined')return null;try{const t=canvasTex(4,(x,S)=>{x.fillStyle='#808080';x.fillRect(0,0,S,S);},rep||1);if(!t)return null;const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;};im.src=uri;return t;}catch(e){return null;}}
+detTex=canvasTex(128,(x,S)=>{x.fillStyle='#808080';x.fillRect(0,0,S,S);
+  for(let i=0;i<110;i++){const px=Math.random()*S,py=Math.random()*S,r=5+Math.random()*20;x.fillStyle=Math.random()<.5?'rgba(0,0,0,.07)':'rgba(255,255,255,.07)';for(const ox of[-S,0,S])for(const oy of[-S,0,S]){x.beginPath();x.arc(px+ox,py+oy,r,0,6.283);x.fill();}}
+  for(let i=0;i<2600;i++){const v=Math.random()<.5?70:190;x.fillStyle='rgba('+v+','+v+','+v+',.16)';x.fillRect(Math.random()*S,Math.random()*S,1+Math.random()*1.6,1+Math.random()*1.6);}},1);
+if(detTex){detTex.wrapS=detTex.wrapT=THREE.RepeatWrapping;}
 const TX=typeof TEXD==='undefined'?{}:{grass:dataTex(TEXD.grass,64),rock:dataTex(TEXD.rock,1),sand:dataTex(TEXD.sand,1),bark:dataTex(TEXD.bark,1),leaf:dataTex(TEXD.leaf,1),nrm:dataTex(TEXD.nrm,48)};
 if(TX.bark)TX.bark.repeat.set(2,1);if(TX.leaf)TX.leaf.repeat.set(2,2);
+// tekstur tetap tajam saat dilihat miring dari jauh
+try{const an=Math.min(4,renderer.capabilities.getMaxAnisotropy());if(an>1)for(const t of[TX.grass,TX.rock,TX.sand,TX.bark,TX.leaf,TX.nrm,grassTex,detTex])if(t){t.anisotropy=an;t.needsUpdate=true;}}catch(e){}
 // tanah: cahaya per piksel, detail rumput, batu di lereng, pasir di pantai
 function groundMat(){
   if(!TX.grass||!TX.rock||!TX.sand)return new THREE.MeshLambertMaterial({vertexColors:true,map:grassTex});
