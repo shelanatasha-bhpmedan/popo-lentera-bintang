@@ -10,7 +10,7 @@ function kopGo(){if(KOP.deco)mdlLoad('kopdes',KOP.deco);kidOff(true);$('fade').s
   KOP.cp=0;KOP.st=0;KOP.t=0;KOP.run=false;KOP.spinT=0;KOP.woT=0;KOP.lk=-1;song=-2;musicPlay(6);for(const r of KOP.rs)r();const c=KOP.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();kopWoAt(1);
   for(const q of KOP.cps)if(q.ck)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);
   toast('Selamat datang, Manager Kopdes Popo! Ikuti latihan Komandan Wowo sampai Menara Bendera.',5);hud();}
-function kopBack(msg){const c=KOP.cps[KOP.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0x8a5a3a,4,.14);toast(msg||'Byur! Popo nyebur ke lumpur. Balik ke checkpoint terakhir, coba lagi ya.',2.6);}
+function kopBack(msg){CER.fell=1;const c=KOP.cps[srDf()===0?Math.max(KOP.cp,Math.min(KOP.st,KOP.FIN-1)):KOP.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0x8a5a3a,4,.14);toast(msg||'Byur! Popo nyebur ke lumpur. Balik ke checkpoint terakhir, coba lagi ya.',2.6);}
 function kopWoAt(i){const c=KOP.cps[Math.min(i,KOP.FIN)],w=KOP.wo;if(!w||!c)return;w.position.set(c.x+(i>=KOP.FIN?-1.5:1.9),c.y,c.z-(i>=KOP.FIN?2.6:2.3));}
 function kopCheer(){KOP.woT=1.7;if(save.muted)return;
   // genderang, seruan lantang bersuara berat (suara rekaan dari mesin suara HP), lalu sorak ramai

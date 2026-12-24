@@ -6,9 +6,10 @@ const CERD=[
   {n:'Lentera yang Hilang',e:'\u{1F3EE}',st:[{k:'kumpul',t:'Kumpulkan pecahan lentera',n:6,c:0xb57bff},{k:'umpet',t:'Cari anak ayam yang bersembunyi',n:4},{k:'vr',t:'Buka tombol peta, pilih Kapal Selam, lalu tamatkan 1 babak',v:'selam'}],fin:'Lentera desa menyala lagi! Warga Pulau Embun bersorak buat Popo.'},
   {n:'Rahasia Mercusuar',e:'\u{1F5FC}',st:[{k:'kumpul',t:'Kumpulkan daun perak',n:6,c:0xcfe8ff},{k:'irama',t:'Injak lentera sesuai urutan nyalanya',n:3},{k:'vr',t:'Buka tombol peta, pilih Teropong Bintang, lalu tamatkan 1 babak',v:'teropong'}],fin:'Mercusuar memancarkan cahaya pelangi! Nek Sasa bangga sekali.'},
   {n:'Karnaval Lentera',e:'\u{1F386}',st:[{k:'kumpul',t:'Tangkap balon yang lepas',n:6,c:0xff7fb0},{k:'gembala',t:'Giring anak ayam ke kandang',n:4},{k:'datang',t:'Pergi ke suar di tengah pulau buat menyalakan kembang api'}],fin:'Kembang api karnaval menyala! Seluruh Pulau Pesta bertepuk tangan.'},
-  {n:'Permata Awan',e:'\u{1F48E}',st:[{k:'kumpul',t:'Lompat ambil permata di atas Checkpoint',n:8,c:0x7ad0ff},{k:'kumpul',t:'Lompat ambil permata emas di separuh akhir',n:8,c:0xffd23c},{k:'vr',t:'Buka tombol peta, pilih Terjun Payung, lalu tamatkan 1 babak',v:'payung'}],fin:'Semua permata awan terkumpul! Langit Pulau Awan berkilau.'},
-  {n:'Lencana Rahasia Wowo',e:'\u{1F396}',st:[{k:'kumpul',t:'Lompat ambil lencana di pos 1 sampai 6',n:6,c:0x9be36a},{k:'kumpul',t:'Lompat ambil lencana di pos 7 sampai 12',n:6,c:0xffc24a},{k:'datang',t:'Lapor ke suar di garis akhir'}],fin:'Komandan Wowo memberi hormat: "Hidup Popowi!!" Semua lencana rahasia lengkap.'},
+  {n:'Permata Awan',e:'\u{1F48E}',st:[{k:'kumpul',t:'Lompat ambil permata di atas Checkpoint',n:8,c:0x7ad0ff},{k:'mulus',t:'Lewati tantangan berturut-turut tanpa jatuh'},{k:'vr',t:'Buka tombol peta, pilih Terjun Payung, lalu tamatkan 1 babak',v:'payung'}],fin:'Semua permata awan terkumpul! Langit Pulau Awan berkilau.'},
+  {n:'Lencana Rahasia Wowo',e:'\u{1F396}',st:[{k:'kumpul',t:'Lompat ambil lencana di pos 1 sampai 6',n:6,c:0x9be36a},{k:'mulus',t:'Lewati pos latihan berturut-turut tanpa nyebur'},{k:'datang',t:'Lapor ke suar di garis akhir'}],fin:'Komandan Wowo memberi hormat: "Hidup Popowi!!" Semua lencana rahasia lengkap.'},
   {n:'Ayam Nakal Stumble',e:'\u{1F414}',st:[{k:'kejar',t:'Tangkap Si Kilau di lapangan gerbang',n:3},{k:'kumpul',t:'Kumpulkan telur emas di lapangan',n:6,c:0xffd23c},{k:'kejar',t:'Si Kilau makin lincah, tangkap lagi',n:5}],fin:'Piala Kilau jadi milik Popo! Teman-teman bot ikut joget.'}];
+function D0(il){return CERD[il].e;}
 function cerSave(il){if(!save.cer)save.cer={};if(!save.cer[il])save.cer[il]={s:0,g:[],h:0,v0:-1};return save.cer[il];}
 function cerOnLand(x,z,il){const g=groundAt(x,z,99).y;if(il===5)return Math.abs(g-8)<.3;if(Math.abs(g-terrainH(x,z))>.25||g<1.5||g>7.5||slopeAt(x,z)>.45)return false;for(const c of circles)if(Math.hypot(c.x-x,c.z-z)<c.r+1.1)return false;return true;}
 function cerSpots(il,n,ph){const C=[{x:0,z:14,a:9,b:44},{x:S2.x,z:S2.z,a:7,b:30},{x:S3.x,z:S3.z,a:7,b:27},null,null,{x:S6.x-3,z:S6.z,a:2.5,b:9}][il],out=[];
@@ -39,6 +40,7 @@ function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return 
   if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,s:D.e+' '+sv.g.length+'/'+d.n,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
   if(d.k==='kejar'){const k=CER.kil;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
   if(d.k==='datang'){const b=CER.bea;return{e:D.e,s:D.e+' babak 3',t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
+  if(d.k==='mulus'){const nd=[3,5,8][srDf()];return{e:D.e,s:D.e+' '+Math.min(sv.h,nd)+'/'+nd+' tanpa jatuh',t:h+d.t+' '+Math.min(sv.h,nd)+'/'+nd};}
   if(SRK[d.k]){const m=SR.m&&SR.m.own==='cer'?SR.m:null;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n+(m&&m.hint?' '+m.hint:''),t:h+d.t+' '+sv.h+'/'+d.n+(m&&m.hint?' \u00b7 '+m.hint:''),x:m?m.x:undefined,z:m?m.z:undefined};}
   return{e:D.e,s:D.e+' babak 3',t:h+d.t};}
 function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.built)cerClear();return;}const sv=cerSave(il),key=il+'_'+sv.s;if(CER.built!==key)cerBuild(il);
@@ -50,10 +52,13 @@ function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.bui
         if(!CER.objs.some(q=>!q.got)){cerNext(il);return;}toast(CERD[il].e+' '+sv.g.length+' dari '+d.n+'!',1.8);hud();}}}
   else if(d.k==='kejar'&&CER.kil){const k=CER.kil,g=k.g;k.w1.rotation.z=Math.sin(T0*22)*.7;k.w2.rotation.z=-Math.sin(T0*22)*.7;
     if(k.mv>0){k.mv-=dt;const u=1-Math.max(0,k.mv)/.9,e=u*u*(3-2*u);g.position.set(lerp(k.fx,k.x,e),lerp(k.fy,k.y+1.3,e)+Math.sin(u*3.14)*2.2,lerp(k.fz,k.z,e));}
-    else{g.position.set(k.x+Math.sin(T0*1.7)*.5,k.y+1.3+Math.sin(T0*3)*.25,k.z+Math.cos(T0*1.3)*.5);g.rotation.y=Math.atan2(P.x-k.x,P.z-k.z);
+    else{if(srDf()>0&&(k.wt=(k.wt||0)+dt)>(srDf()===2?5:8)){k.wt=0;let best=k.i,bd=-1;k.pts.forEach((p,i)=>{if(i===k.i)return;const dd=Math.hypot(p.x-P.x,p.z-P.z);if(dd>bd){bd=dd;best=i;}});k.fx=g.position.x;k.fy=g.position.y;k.fz=g.position.z;k.i=best;k.x=k.pts[best].x;k.y=k.pts[best].y;k.z=k.pts[best].z;k.mv=.9;toast('Si Kilau bosan menunggu lalu pindah tempat. Kejar lebih cepat!',2.2);return;}
+      g.position.set(k.x+Math.sin(T0*1.7)*.5,k.y+1.3+Math.sin(T0*3)*.25,k.z+Math.cos(T0*1.3)*.5);g.rotation.y=Math.atan2(P.x-k.x,P.z-k.z);
       if(Math.hypot(P.x-k.x,P.z-k.z)<1.9&&Math.abs(P.y-k.y)<3){sv.h++;persist();sfx.heart();burst(k.x,k.y+1.3,k.z,16,0xffe27a,5,.14);
         if(sv.h>=d.n){cerNext(il);return;}let best=k.i,bd=-1;k.pts.forEach((p,i)=>{if(i===k.i)return;const dd=Math.hypot(p.x-P.x,p.z-P.z)+((i*7+sv.h*3)%5);if(dd>bd){bd=dd;best=i;}});
         k.fx=g.position.x;k.fy=g.position.y;k.fz=g.position.z;k.i=best;k.x=k.pts[best].x;k.y=k.pts[best].y;k.z=k.pts[best].z;k.mv=.9;toast('Hihi, kena! Si Kilau kabur lagi. '+sv.h+' dari '+d.n+'.',2.2);hud();}}}
+  else if(d.k==='mulus'){const st=il===3?SKYR.st:KOP.st,nd=[3,5,8][srDf()];if(CER.mil!==il){CER.mil=il;CER.mst=st;CER.fell=0;}if(CER.fell){CER.fell=0;if(sv.h>0){sv.h=0;toast(D0(il)+' Jatuh! Hitungan tanpa jatuh mulai lagi dari 0. Ayo, kamu bisa!',2.8);hud();}}
+    if(st>CER.mst){sv.h+=st-CER.mst;persist();if(sv.h>=nd){CER.mst=st;cerNext(il);return;}toast(D0(il)+' '+sv.h+' dari '+nd+' tanpa jatuh!',1.8);hud();}CER.mst=st;}
   else if(SRK[d.k]){if(SR.run)return;const m=SR.m;if(!m||m.own!=='cer'||m.k!==d.k){cerBuild(il);return;}if(m.h>sv.h){sv.h=m.h;persist();}if(m.done){cerNext(il);return;}}
   else if(d.k==='datang'&&CER.bea){const b=CER.bea;b.g.rotation.y+=dt;if(Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-b.y)<3.5){cerNext(il);return;}}
   else if(d.k==='vr'){if(sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}if((vrSave()['n'+d.v]||0)>sv.v0){cerNext(il);return;}}}

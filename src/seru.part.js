@@ -9,7 +9,7 @@ function srSave(){if(!save.kj)save.kj={lv:1,n:0};return save.kj;}
 const DFN=['Santai','Biasa','Jagoan'];
 function srDf(){return save.df===0||save.df===2?save.df:1;}
 function srDfSet(v){save.df=v;persist();const b=$('btnDf');if(b)b.textContent='Tantangan: '+DFN[srDf()];}
-function srFail(m,msg){m.h=m.h0;m.miss=0;m.fails=(m.fails||0)+1;try{tone(220,.3,'triangle',.1,-80);}catch(e){}toast(msg,3.2);hud();}
+function srFail(m,msg){m.h=m.h0;m.miss=0;m.fails=(m.fails||0)+1;try{tone(220,.3,'triangle',.1,-80);}catch(e){}toast(msg+(m.fails>=3?' Kalau terlalu sulit, tingkat Santai ada di menu jeda.':''),m.fails>=3?5:3.2);hud();}
 function srY(x,z){return groundAt(x,z,99).y;}
 function srLand(x,z,il){if(il===5&&(x>S6.x+.5||Math.abs(z-S6.z)>8.5))return false;return cerOnLand(x,z,il);}
 function srCentre(il,ph){const c=cerSpots(il,12,ph);let best=null,bR=0;

@@ -9,7 +9,7 @@ function skyGo(){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade'
   SKYR.cp=0;SKYR.st=0;SKYR.t=0;SKYR.run=false;SKYR.spinT=0;for(const r of SKYR.rs)r();const c=SKYR.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();
   for(const q of SKYR.cps)if(q.ck)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);
   toast('Selamat datang di Pulau Awan! Lompati rintangan sampai Puncak Awan. Kalau jatuh, kamu balik ke checkpoint terakhir.',5);hud();}
-function skyBack(msg){const c=SKYR.cps[SKYR.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0xffffff,4,.14);toast(msg||'Ups! Popo balik ke checkpoint terakhir. Coba lagi ya.',2.4);}
+function skyBack(msg){CER.fell=1;const c=SKYR.cps[srDf()===0?Math.max(SKYR.cp,Math.min(SKYR.st,SKYR.FIN-1)):SKYR.cp];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;sfx.splash();burst(c.x,c.y+.5,c.z,12,0xffffff,4,.14);toast(msg||'Ups! Popo balik ke checkpoint terakhir. Coba lagi ya.',2.4);}
 function skyKnock(vx,vz){if(skB)return false;P.vx=vx;P.vz=vz;P.vy=4.5;P.kb=.3;P.ground=false;noise(.12,.15,'lowpass',600);tone(220,.15,'square',.05,-60);burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);return true;}
 function skyGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t};if(kid.ride==='uni')return T('\u{1F3AA}','Jaga titik tetap di tengah. Geser ke kiri atau kanan');const st=SKYR.st;
   if(st>=SKYR.FIN)return T('\u{1F3C6}','Kamu sampai di Puncak Awan! Ulangi buat waktu lebih cepat');

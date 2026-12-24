@@ -88,7 +88,8 @@ function rkStep(dt){const R=RK,C=R.cam,o=bulSave().o;R.t+=dt;if(R.cd>0)R.cd-=dt;
     pl.position.set(26,14,-900);if(R.t>3.5){R.ph=1;$('rkBig').style.display='none';}}
   else if(R.ph===1){const k=Math.min(1,R.pop/R.need);pl.position.z=lerp(pl.position.z,-900+k*640,Math.min(1,dt*1.2));
     R.spT-=dt;const alive=R.al.filter(a=>a.st<2).length;if(R.spT<=0&&alive<3&&R.pop+alive<R.need+2){R.spT=rand(1,1.8);const g=mkAlien([0x7be36a,0xff8ad0,0x7ad0ff,0xffc24a,0xb69aff][(R.pop+alive)%5],true),ax=rand(-.5,.5),ay=rand(-.24,.26),D=150;g.position.set(Math.sin(ax)*Math.cos(ay)*D,Math.sin(ay)*D,-Math.cos(ax)*Math.cos(ay)*D);g.scale.setScalar(2.2);R.scene.add(g);R.al.push({g,st:0,t:0,d:D,ax,ay,ph:rand(0,6)});}
-    if(R.pop>=R.need||R.t>48){R.ph=2;R.pt=0;for(const a of R.al)if(a.st<2){a.st=2;R.scene.remove(a.g);}if(R.pop<R.need)rkMsg('Alien usilnya menyerah. Bersiap mendarat di '+PLN[R.dest].n+'!',3);try{noise(3.6,.09,'lowpass',150);}catch(e){}buzz([80,80,80,80,80,80,200]);}}
+    if(R.pop<R.need&&R.t>[48,44,36][srDf()]&&srDf()>0&&(R.fl||0)<2){R.fl=(R.fl||0)+1;R.t=0;R.pop=0;rkMsg('Alien usilnya masih banyak! Usir '+R.need+' alien sebelum waktunya habis. Hitungan diulang.',3.5);try{tone(220,.3,'triangle',.1,-80);}catch(e){}}
+    else if(R.pop>=R.need||R.t>48){R.fl=0;R.ph=2;R.pt=0;for(const a of R.al)if(a.st<2){a.st=2;R.scene.remove(a.g);}if(R.pop<R.need)rkMsg('Alien usilnya menyerah. Bersiap mendarat di '+PLN[R.dest].n+'!',3);try{noise(3.6,.09,'lowpass',150);}catch(e){}buzz([80,80,80,80,80,80,200]);}}
   else if(R.ph===2){R.pt+=dt;const k=Math.min(1,R.pt/3.6),e=k*k*(3-2*k);pl.position.set(lerp(26,0,e),lerp(14,-2,e),lerp(-260,-46,e));if(R.pt>3.9){rkArrive();return;}}
   // alien
   for(const a of R.al){if(a.st>1)continue;a.t+=dt;const g=a.g;

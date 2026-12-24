@@ -99,7 +99,7 @@ function vrPayung(s){const V=VR,S=V.scene;S.background=new THREE.Color(0x8fd0ff)
   V.need=[6,8,6][s];V.px=V.py=0;V.spT=1.6;V.n=0;V.land=0;V.lastX=0;V.lastY=0;
   vrMsg(s===0?(touchUI?'Kamu melayang! Geser layar atau miringkan HP buat mengarah, lalu lewati cincin awan.':'Kamu melayang! Gerakkan mouse buat mengarah, lalu lewati cincin awan.'):s===1?'Sekarang kumpulkan balon warna-warni yang terbang.':'Lewati 5 cincin, lalu mendarat di sasaran bundar.',6);}
 function vrStage(){const V=VR,m=VRM[V.k];V.scene=new THREE.Scene();if(!V.cam)V.cam=new THREE.PerspectiveCamera(70,1,.1,600);V.objs.length=0;V.sway.length=0;V.fxs.length=0;V.deco=null;V.mats={};V.bub=null;V.clouds=null;V.ground=null;V.line=null;V.star=null;
-  V.got=0;V.t=0;V.ph=0;V.pt=0;V.cd=0;V.aim=null;V.aimT=0;V.lx=V.tx=0;V.ly=V.ty=m.lim[3];V.sh=0;V.done=false;V.hot=false;GY.o=null;
+  V.miss=0;V.film=-1;V.got=0;V.t=0;V.ph=0;V.pt=0;V.cd=0;V.aim=null;V.aimT=0;V.lx=V.tx=0;V.ly=V.ty=m.lim[3];V.sh=0;V.done=false;V.hot=false;GY.o=null;
   if(V.k==='selam')vrSelam(V.s);else if(V.k==='teropong')vrTeropong(V.s);else vrPayung(V.s);
   $('rkAim').classList.remove('hot');{const f=$('rkFire'),ky=V.k==='selam'&&V.s===2;f.innerHTML=(ky?'\u{1F511}':m.be)+'<i>'+(ky?'AMBIL':m.btn)+'</i>';}
   vrBig('Babak '+(V.s+1)+': '+m.st[V.s],2.2);vrUi();}
@@ -126,7 +126,7 @@ function vrMark(o){const V=VR;if(o.got||o.lock)return false;o.got=true;
 function vrAimed(){const V=VR,dir=new THREE.Vector3(0,0,-1).applyEuler(V.cam.rotation);let best=null,bd=9;for(const o of V.objs){if(o.got||!o.g.visible)continue;const v=o.g.position,dist=v.length()||1,an=Math.acos(clamp((v.x*dir.x+v.y*dir.y+v.z*dir.z)/dist,-1,1)),lim=.07+o.r/dist;if(an<lim&&an/lim<bd){bd=an/lim;best=o;}}return best;}
 function vrFire(){const V=VR;if(state!=='vr'||V.ph!==1||V.cd>0||V.k==='payung')return;V.cd=.35;const o=vrAimed();
   if(o&&o.lock){vrMsg('Petinya masih terkunci. Cari 3 kunci emas dulu ya.',2.2);return;}
-  if(o)vrMark(o);else{try{tone(300,.06,'sine',.03);}catch(e){}if(V.k==='selam')vrMsg(V.s===2?'Arahkan lingkaran ke kunci emas dulu ya.':V.s===1?'Arahkan lingkaran ke ubur-ubur dulu ya.':'Arahkan lingkaran ke ikan dulu ya.',1.6);}}
+  if(o)vrMark(o);else{try{tone(300,.06,'sine',.03);}catch(e){}const df=srDf();if(V.k==='selam'&&df>0){if(V.film<0)V.film=df===2?4:8;V.film--;if(V.film<=0){vrStage();vrMsg((V.rf=(V.rf||0)+1)>=3?'Babak diulang. Tunggu lingkaran menyala baru tekan. Tingkat Santai ada di menu jeda.':'Jepretan kosongnya habis, babak ini diulang dari awal. Bidik dulu baru tekan!',4);return;}vrMsg('Jepretan kosong! Sisa '+V.film+' kali meleset.',1.8);return;}if(V.k==='selam')vrMsg(V.s===2?'Arahkan lingkaran ke kunci emas dulu ya.':V.s===1?'Arahkan lingkaran ke ubur-ubur dulu ya.':'Arahkan lingkaran ke ikan dulu ya.',1.6);}}
 function vrStep(dt){const V=VR,C=V.cam,m=VRM[V.k],o=bulSave().o,L=m.lim;if(!V.scene)return;V.t+=dt;if(V.cd>0)V.cd-=dt;
   const kx=(keys.right?1:0)-(keys.left?1:0),ky=(keys.up?1:0)-(keys.down?1:0);if(kx||ky){V.tx=clamp(V.tx+kx*1.3*dt,-L[0],L[0]);V.ty=clamp(V.ty+ky*1.1*dt,L[1],L[2]);}
   const gx=o.m?V.gx:0,gy=o.m?V.gy:0;V.lx=lerp(V.lx,clamp(V.tx+gx,-L[0],L[0]),Math.min(1,dt*9));V.ly=lerp(V.ly,clamp(V.ty+gy,L[1],L[2]),Math.min(1,dt*9));
@@ -146,7 +146,7 @@ function vrStep(dt){const V=VR,C=V.cam,m=VRM[V.k],o=bulSave().o,L=m.lim;if(!V.sc
     if(V.bub){const a=V.bub.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]+=dt*1.6;if(a[i]>12)a[i]=-9;}V.bub.geometry.attributes.position.needsUpdate=true;}}
   else if(V.k==='teropong'){for(const q of V.objs)q.upd(V.t);if(V.star){V.starT+=dt;const k=V.starT/1.6;V.star.position.copy(vrDir(-.9+k*1.8+V.shape.o,1-k*.5,55));V.star.lookAt(vrDir(-.9+(k+.05)*1.8+V.shape.o,1-(k+.05)*.5,55));if(k>1){V.star.visible=false;V.star=null;}}
     if(V.done&&V.ph===1&&!V.star)vrWin();}
-  else{const sp=24+V.s*3;V.px=clamp(V.px+V.lx*12*dt,-8,8);V.py=clamp(V.py+V.ly*9*dt,-5,5);
+  else{const df=srDf(),sp=(24+V.s*3)*[1,1.15,1.32][df];V.px=clamp(V.px+V.lx*12*dt,-8,8);V.py=clamp(V.py+V.ly*9*dt,-5,5);
     for(const c of V.clouds){c.position.z+=sp*dt*.8;if(c.position.z>14){c.position.z=-300;c.position.x=rand(-60,60);c.position.y=rand(-28,22);if(Math.abs(c.position.x)<12&&Math.abs(c.position.y)<9)c.position.x+=24;}}
     if(V.ground)V.ground.position.set(-V.px*1.5,-V.py*1.5+(V.land?V.land*62:0),0);
     if(V.ph===1){V.spT-=dt;const ringsDone=V.s===2&&V.got>=5;
@@ -157,12 +157,12 @@ function vrStep(dt){const V=VR,C=V.cam,m=VRM[V.k],o=bulSave().o,L=m.lim;if(!V.sc
         V.scene.add(g);V.objs.push({g,got:false,kind,r,x,y:kind==='darat'?-4:y,z:kind==='darat'?-150:-135,ph:rand(0,6)});V.n++;}
       for(let i=V.objs.length-1;i>=0;i--){const q=V.objs[i];q.z+=sp*dt*(q.kind==='darat'?.75:1);const bx=q.x+(q.kind==='balon'?Math.sin(V.t*1.3+q.ph)*1.2:0);q.g.position.set(bx-V.px,q.y-V.py,q.z);if(q.kind==='cincin')q.g.rotation.z+=dt*.8;
         if(q.kind==='darat'){V.land=clamp((q.z+150)/146,0,1);if(q.z>-4){const d=Math.hypot(bx-V.px,0);V.got=V.need;V.sh=1;buzz([120,60,260]);try{noise(.5,.12,'lowpass',300);}catch(e){}vrMsg(d<1.6?'Tepat di tengah! Pendaratan juara.':d<4.5?'Mendarat mulus di sasaran!':'Mendarat dengan selamat. Popo tertawa geli!',3);V.scene.remove(q.g);V.objs.splice(i,1);vrUi();vrWin();break;}}
-        else if(q.z>-1){const hit=Math.hypot(bx-V.px,q.y-V.py)<q.r;if(hit){V.got++;buzz(45);try{tone(700+V.got*60,.16,'triangle',.08);}catch(e){}vrFx(new THREE.Vector3(0,0,-3),q.kind==='balon'?0xff8ad0:0xffe27a);vrMsg(q.kind==='balon'?'Pop! Balon ke-'+V.got+'.':'Masuk! Cincin ke-'+V.got+'.',1.4);}else vrMsg('Hampir! Yang berikutnya pasti kena.',1.4);
+        else if(q.z>-1){const hit=Math.hypot(bx-V.px,q.y-V.py)<q.r*[1,.86,.74][df];if(!hit&&df>0){V.miss++;if(V.miss>=3){vrStage();vrMsg((V.rf=(V.rf||0)+1)>=3?'Babak diulang. Kalau terlalu sulit, tingkat Santai ada di menu jeda.':'Tiga kali luput, babak ini diulang dari awal. Ayo coba lagi!',4);return;}}if(hit){V.got++;buzz(45);try{tone(700+V.got*60,.16,'triangle',.08);}catch(e){}vrFx(new THREE.Vector3(0,0,-3),q.kind==='balon'?0xff8ad0:0xffe27a);vrMsg(q.kind==='balon'?'Pop! Balon ke-'+V.got+'.':'Masuk! Cincin ke-'+V.got+'.',1.4);}else vrMsg(df>0?'Luput! Kesempatan '+(3-V.miss)+' lagi.':'Hampir! Yang berikutnya pasti kena.',1.4);
           V.scene.remove(q.g);V.objs.splice(i,1);vrUi();if(V.got>=V.need&&V.s!==2){vrWin();break;}}}
       }}
   // bidikan
   if(V.k!=='payung'&&V.ph===1){const a=vrAimed(),hot=!!a&&!a.lock;if(hot!==V.hot){V.hot=hot;$('rkAim').classList.toggle('hot',hot);}
-    if(V.k==='teropong'){if(a&&a===V.aim){V.aimT+=dt;if(V.aimT>.7){vrMark(a);V.aimT=0;}}else{V.aim=a;V.aimT=0;}}
+    if(V.k==='teropong'){if(a&&a===V.aim){V.aimT+=dt;if(V.aimT>[.7,1.1,1.5][srDf()]){vrMark(a);V.aimT=0;}}else{V.aim=a;V.aimT=0;}}
     if(V.k==='selam'&&V.got>=V.need&&V.ph===1)vrWin();}
   if(((V.uiN=(V.uiN||0)+1)%12)===0)vrUi();}
 (()=>{const r=$('rk');if(!r||!r.addEventListener)return;

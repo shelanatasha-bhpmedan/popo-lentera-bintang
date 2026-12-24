@@ -22,7 +22,7 @@ function stStart(i,remote){const R=STB.rounds[i];if(!R||STB.ph===1||STB.ph===2)r
   if(state==='stres'||state==='stpick'){state='play';show(null);}
   STB.r=i;STB.ph=1;STB.t=0;STB.order=[];STB.msg='';STB.nfin=0;STB.rank=0;STB.imm=5;STB.gcd=5;STB.stun=0;STB.budFin=false;STB.far=R.sx;STB.cnt=4;if(R.reset)R.reset();
   respawn(R.sx,R.sy||8,R.z+(NET.on&&!NET.host?1.2:0),1);safeA=safeB={x:R.sx,y:R.sy||8,z:R.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);
-  STB.bots.forEach((b,k)=>{b.out=false;b.fin=false;b.st=0;b.sl=0;b.zi=0;b.cd=3+Math.random()*5;b.sp=(5.1+Math.random()*1.2)*(R.bsp||1);b.g.visible=true;if(R.surv){const q=R.spawn(k);b.ti=q.i;b.tj=q.j;b.x=q.x;b.z=q.z;b.mt=1+Math.random();b.mv=0;}else{b.x=R.sx-1.2-(k%2)*1.2;b.z=R.z-3.6+k*1.2;b.tz=b.z;}b.y=R.sy||8;});
+  STB.bots.forEach((b,k)=>{b.out=false;b.fin=false;b.st=0;b.sl=0;b.zi=0;b.cd=3+Math.random()*5;b.sp=(5.1+Math.random()*1.2)*(R.bsp||1)*[.86,1.06,1.2][srDf()];b.g.visible=true;if(R.surv){const q=R.spawn(k);b.ti=q.i;b.tj=q.j;b.x=q.x;b.z=q.z;b.mt=1+Math.random();b.mv=0;}else{b.x=R.sx-1.2-(k%2)*1.2;b.z=R.z-3.6+k*1.2;b.tz=b.z;}b.y=R.sy||8;});
   toast(R.tip+'. Siap-siap!',2.4);hud();}
 function stEnd(rank,msg){const S=STB,R=S.rounds[S.r];S.ph=3;S.t=0;S.rank=rank;S.msg=msg||'';if(!save.stb)save.stb={p:{},w:0};save.stb.p[S.r]=1;if(rank===1)save.stb.w=(save.stb.w||0)+1;const c=S.pay[Math.min(rank,9)-1];S.coin=c;save.coins+=c;persist();
   const col=b=>'#'+b.bd.material.color.getHexString(),me={n:'Kamu',c:'#ff8a3a',me:true};
@@ -121,7 +121,7 @@ function updStb(dt){if(!onStb())return;const S=STB,R=S.r>=0?S.rounds[S.r]:null;i
   for(const b of S.bots){if(b.fin){b.g.position.set(b.x,b.y+Math.abs(Math.sin(T0*6+b.ph))*.2,b.z);continue;}
     if(b.sl>0){b.sl-=dt;b.x+=b.svx*dt;b.z+=b.svz*dt;b.g.rotation.x=-1.25;if(S.imm<=0&&P.ground&&Math.hypot(P.x-b.x,P.z-b.z)<.95&&Math.abs(P.y-b.y)<.8)stPrank(b,'slide');if(b.sl<=0){b.g.rotation.x=0;b.st=.5;}}
     else if(b.st>0){b.st-=dt;b.g.rotation.y+=dt*12;b.g.rotation.z=Math.sin(b.st*9)*.25;if(b.st<=0){b.g.rotation.y=Math.PI/2;b.g.rotation.z=0;}}
-    else{const d=b.x-P.x,rb=d>14?.82:d<-14?1.12:1;b.x+=b.sp*rb*dt;const zn=R.zones[b.zi];if(zn&&b.x>=zn[0]){b.zi++;if(Math.random()<zn[2])b.st=.6+Math.random()*.7;}
+    else{const d=b.x-P.x,rb=d>14?(srDf()===2?.95:.82):d<-14?1.12:1;b.x+=b.sp*rb*dt;const zn=R.zones[b.zi];if(zn&&b.x>=zn[0]){b.zi++;if(Math.random()<zn[2])b.st=.6+Math.random()*.7;}
       if(Math.random()<dt*.5)b.tz=R.z+(Math.random()-.5)*6.4;b.z+=(b.tz-b.z)*Math.min(1,dt*2);b.g.rotation.set(0,Math.PI/2-clamp((b.tz-b.z)*.12,-.5,.5),0);
       // jahil: sleding dari dekat, atau kentut kalau ada di depan pemain
       b.cd-=dt;if(b.cd<=0&&S.gcd<=0&&S.imm<=0&&S.t>3&&S.stun<=0){const dz=P.z-b.z,dd=Math.hypot(d,dz);if(dd<3.2&&dd>.6){b.cd=5+Math.random()*5;S.gcd=2.4;b.sl=.42;b.svx=-d/dd*8.5+3;b.svz=dz/dd*8.5;tone(500,.3,'sawtooth',.04,-300);toast(b.name+' mau nyeleding! Lompat!',1.2);}
