@@ -1387,7 +1387,43 @@ $('btnSound').onclick=$('sndMenu').onclick=()=>{audioInit();setMuted(!save.muted
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')pause();if(AC){try{AC.suspend();}catch(e){}}}else if(AC){try{AC.resume();}catch(e){}}});
 
 // ================= putaran
+// --- hiasan pulau dari model 3D siap pakai (CC0, lihat MODELS.md): tempatnya dicari sendiri di tanah lapang yang jauh dari benda misi, lalu diberi tabrakan
+// butir: [paket, model, skala, jari tabrakan, jumlah, jarak min, jarak maks, hadap pusat]
+const DRESS={
+  1:{c:()=>[S2.x,S2.z],packs:['senja','ramai'],items:[
+    ['ramai','building_home_A_yellow',5.6,3.3,1,13,27,1],['ramai','building_home_B_red',4.9,3.3,1,13,27,1],['ramai','building_watermill_blue',4.4,3.4,1,15,28,1],
+    ['senja','tree_pine_orange_large',1,.9,5,9,33],['senja','tree_pine_yellow_large',1,.9,4,9,33],['senja','tree_pine_orange_medium',1,.7,6,7,33],['senja','tree_pine_yellow_medium',1,.7,6,7,33],['senja','tree_pine_orange_small',1,.5,5,6,33],['senja','tree_pine_yellow_small',1,.5,5,6,33],
+    ['senja','bench',1,1.05,4,6,26,1],['senja','post_lantern',1,.35,6,5,30,1],['senja','lantern_standing',1,.4,6,5,30],
+    ['senja','pumpkin_orange',1,.6,7,5,31],['senja','pumpkin_yellow',1,.6,5,5,31],['senja','pumpkin_orange_small',1,.36,8,5,31],['senja','pumpkin_yellow_small',1,.36,6,5,31],
+    ['ramai','resource_lumber',5,1.5,3,8,30],['ramai','barrel',4,.5,5,6,30],['ramai','crate_A_big',4.4,.6,4,6,30]]},
+  2:{c:()=>[S3.x,S3.z],packs:['pesta','ramai'],items:[
+    ['ramai','building_stage_C',5,3.3,1,12,30,1],['ramai','building_market_red',2.7,2.7,1,10,30,1],['ramai','building_market_yellow',2.7,2.7,1,10,30,1],['ramai','building_market_blue',2.7,2.7,1,10,30,1],['ramai','tent',6.5,2,2,12,31,1],
+    ['pesta','kitchentable_A_large_decorated',.8,1.5,2,8,30,1],['pesta','table_round_A_decorated',.8,1.35,3,7,30],['pesta','table_round_A_small_decorated',.85,.75,4,6,30],['pesta','chair_stool',.9,.42,8,6,30],
+    ['pesta','crate_tomatoes',.6,.75,2,6,30],['pesta','crate_carrots',.6,.75,2,6,30],['pesta','crate_cheese',.6,.75,2,6,30],['pesta','crate_buns',.6,.75,2,6,30],['pesta','crate_lettuce',.6,.75,1,6,30],['pesta','crate_potatoes',.6,.75,1,6,30],
+    ['ramai','flag_red',10,.25,4,6,32],['ramai','flag_yellow',10,.25,4,6,32],['ramai','flag_blue',10,.25,4,6,32],['ramai','flag_green',10,.25,3,6,32],['ramai','barrel',4,.5,5,6,31]]}};
+const dressed={};let dressIl=-1;
+function dress(il,PK){if(dressed[il])return 0;dressed[il]=1;const D=DRESS[il];if(!D)return 0;const [cx,cz]=D.c(),keep=[],put=[];
+  const add=(a,d)=>{for(const o of a||[]){if(!o)continue;if(typeof o.x==='number'&&typeof o.z==='number')keep.push([o.x,o.z,d]);else if(o.g&&o.g.position)keep.push([o.g.position.x,o.g.position.z,d]);else if(o.m&&o.m.position)keep.push([o.m.position.x,o.m.position.z,d]);}};
+  const T=f=>{try{return f()||[];}catch(e){return[];}};
+  add(npcs,3.2);add(coins,1.7);add(pickStars,2.6);add(springs,3.2);add(slimes,4);add([P],4);add(T(()=>mush),2.6);add(T(()=>rings),3.4);add(T(()=>rings2),3);add(T(()=>leaves),2.6);add(T(()=>kid.acts.map(a=>a.o)),3.8);
+  for(const k of['ducks','hide','xs','plots','orbs','zones','bikes','boats','sky'])add(T(()=>kid[k]),3);add(T(()=>[kid.box,kid.mail,kid.bal]),3);
+  for(const k of['th','npc','fer','hop','lamp'])add(T(()=>pesta[k]),3.6);add(T(()=>BUD.st),3);add(T(()=>[LH]),9);
+  for(let si=0;si<3;si++)add(T(()=>cerPoints(il,si)),2.6);
+  let sd=97+il*31;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  const ok=(x,z,r)=>{const h=terrainH(x,z);if(h<1.35)return false;const q=Math.max(r,.6);for(const o of[[q,0],[-q,0],[0,q],[0,-q]]){const h2=terrainH(x+o[0],z+o[1]);if(h2<1.2||Math.abs(h2-h)>.22+q*.16)return false;}
+    try{if(il===0&&pathW(x,z)>.2)return false;}catch(e){}
+    for(const c of circles)if(Math.hypot(c.x-x,c.z-z)<c.r+r+1.5)return false;
+    for(const b of boxes)if(x>b.x0-r-1.5&&x<b.x1+r+1.5&&z>b.z0-r-1.5&&z<b.z1+r+1.5&&b.y1>h-.5&&b.y0<h+6)return false;
+    for(const k of keep)if(Math.hypot(k[0]-x,k[1]-z)<k[2]+r)return false;
+    for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<p[2]+r+1.2)return false;return true;};
+  const inst={};let n=0;
+  for(const it of D.items){for(let c=0;c<it[4];c++){for(let t=0;t<260;t++){const a=rnd()*6.283,d=it[5]+rnd()*(it[6]-it[5]),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!ok(x,z,it[3]))continue;
+        const h=terrainH(x,z);put.push([x,z,it[3]]);circles.push({x,z,r:it[3],top:h+7});(inst[it[0]+'|'+it[1]]||(inst[it[0]+'|'+it[1]]=[])).push([x,h-.06,z,it[2],it[7]?Math.atan2(cx-x,cz-z):rnd()*6.283]);n++;break;}}}
+  if(PK)for(const k in inst){const q=k.split('|');if(PK[q[0]])mdlInst(PK[q[0]],q[1],inst[k]);}
+  return n;}
+function dressGo(il){const D=DRESS[il];if(!D||dressed[il])return;const PK={};let n=0;for(const p of D.packs)mdlLoad(p,P=>{PK[p]=P;if(++n===D.packs.length&&state!=='menu')dress(il,PK);else if(n===D.packs.length)dressed[il]=0;});}
 function step(dt){
+  if(state==='play'&&isleNow()!==dressIl){dressIl=isleNow();dressGo(dressIl);}
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
   if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
@@ -1478,6 +1514,6 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   {let v0=null,hid=0;const ver=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{const m=t&&/popo-v\d+/.exec(t);return m?m[0]:null;}).catch(()=>null);ver().then(v=>{v0=v;});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return;}if(!hid||Date.now()-hid<3e5||!v0)return;ver().then(v=>{if(v&&v!==v0&&(state==='menu'||state==='play'||state==='pause')&&!racing&&!(typeof NET!=='undefined'&&NET.on)){persist();location.reload();}});});}
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
