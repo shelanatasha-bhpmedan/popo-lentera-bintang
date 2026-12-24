@@ -58,7 +58,7 @@ function dtGoal(){const cs=DT.cs;if(!cs||!DT.built)return null;const d=dtSave(),
   let b=null,bd=1e9;for(const s of DT.spots){if(d.f[s.k])continue;const q=Math.hypot(P.x-s.x,P.z-s.z);if(q<bd){bd=q;b=s;}}return{e:'\u{1F50D}',s:'\u{1F50D} '+nf+'/3',t:'Detektif \u00b7 jejak '+nf+'/3 \u00b7 cari lingkaran kuning',x:b?b.x:DT.pad.x,z:b?b.z:DT.pad.z};}
 function updDetektif(dt){if(state!=='play')return;if(isleNow()!==0){return;}if(!DT.built){if(T0<1.2||!TM.built)return;dtBuild();}
   if(DT.go&&!kid.ride){DT.go=0;P.x=DT.pad.x+1.6;P.z=DT.pad.z+1.8;P.y=srY(P.x,P.z)+.1;P.vx=P.vy=P.vz=0;toast('\u{1F50D} Injak lingkaran kuning di depan papan detektif.',3.5);}
-  if(!DT.told&&!save.new69){DT.told=1;save.new69=1;persist();toast('Baru! \u{1F50D} Detektif Popo dan \u26A1 Arena Tangkas ada di tombol Map.',6);}
+  if(!DT.told&&!save.new69&&T0>9&&!(toastT>0)){DT.told=1;save.new69=1;persist();toast('Baru! \u{1F50D} Detektif Popo dan \u26A1 Arena Tangkas ada di tombol Map.',6);}
   const d=dtSave();if(DT.cs)for(const s of DT.spots){if(d.f[s.k])continue;if(s.g.userData.q)s.g.userData.q.position.y=1.1+Math.sin(T0*3+s.k)*.15;
     if(Math.hypot(P.x-s.x,P.z-s.z)<1.3&&Math.abs(P.y-s.y)<2){d.f[s.k]=1;persist();s.g.visible=false;sfx.star();burst(s.x,s.y+1,s.z,16,0xffd23c,4,.13);const cl=DT.cs.clues[s.k];toast('\u{1F50D} Jejak '+dtFound()+'/3: '+cl.txt+(dtFound()>=3?' Balik ke papan detektif!':''),5);hud();}}
   const p=DT.pad,near=Math.hypot(P.x-p.x,P.z-p.z)<.9&&Math.abs(P.y-p.y)<1.3;if(DT.cd>0)DT.cd-=dt;
