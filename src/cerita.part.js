@@ -35,10 +35,10 @@ function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0
   else toast(D.e+' '+D.n+': babak '+sv.s+' selesai, +8 koin. Babak '+(sv.s+1)+': '+D.st[sv.s].t+'.',5);
   cerBuild(il);hud();}
 function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return null;const D=CERD[il],d=D.st[sv.s],h=D.e+' '+D.n+' '+(sv.s+1)+'/3: ';
-  if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
-  if(d.k==='kejar'){const k=CER.kil;return{e:D.e,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
-  if(d.k==='datang'){const b=CER.bea;return{e:D.e,t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
-  return{e:D.e,t:h+d.t};}
+  if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,s:D.e+' '+sv.g.length+'/'+d.n,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
+  if(d.k==='kejar'){const k=CER.kil;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
+  if(d.k==='datang'){const b=CER.bea;return{e:D.e,s:D.e+' babak 3',t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
+  return{e:D.e,s:D.e+' babak 3',t:h+d.t};}
 function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.built)cerClear();return;}const sv=cerSave(il),key=il+'_'+sv.s;if(CER.built!==key)cerBuild(il);
   if(!CER.tip[il]&&sv.s<3&&T0>6){CER.tip[il]=1;if(sv.s===0&&!sv.g.length&&!sv.h)toast(CERD[il].e+' Cerita baru di pulau ini: '+CERD[il].n+'. Cari benda yang berkilau!',4.5);}
   if(CER.fw>0){CER.fwT-=dt;if(CER.fwT<=0){CER.fwT=.45;CER.fw--;const a=rand(0,6.28),r=rand(3,9);burst(P.x+Math.cos(a)*r,P.y+rand(5,9),P.z+Math.sin(a)*r,26,[0xff5f6d,0xffd23c,0x7ad0ff,0xb57bff,0x7be36a][CER.fw%5],7,.2);try{sfx.pop&&sfx.pop();}catch(e){}}}

@@ -14,8 +14,8 @@ const HIAS={pts:null,col:null,il:-1,bf:[],n:0};
   flowers(0,{x:0,z:30,a:3,b:42},64,[0xff7fb0,0xffffff,0xffd84a,0xb57bff,0xff5f5f,0x7ad0ff],.4);
   flowers(2,{x:S3.x,z:S3.z,a:6,b:30},40,[0xff5f8f,0xffd23c,0xffffff,0xff8a3c,0x9b6bff],1.3);
   // Pulau Senja: labu dan tumpukan daun gugur
-  {const ps=sample({x:S2.x,z:S2.z,a:5,b:31},46,.9,2.6,1),lb=inst(SPH,ps.length,0xf08a2c),tg=inst(CYL,ps.length,0x5a7a2c);ps.forEach((p,i)=>{const k=.32+((i*7)%5)*.07;put(lb,i,p.x,p.y+k*.7,p.z,k,k*.75,k,i);put(tg,i,p.x,p.y+k*1.5,p.z,.05,.18,.05);});lb.instanceMatrix.needsUpdate=tg.instanceMatrix.needsUpdate=true;
-    const ls=sample({x:S2.x,z:S2.z,a:4,b:32},150,2.2,1.1,1),lv=inst(SPH,ls.length,0xffffff);ls.forEach((p,i)=>{put(lv,i,p.x,p.y+.04,p.z,.5+((i*3)%5)*.14,.05,.4+((i*7)%4)*.13,i*1.3);lv.setColorAt(i,_k.setHex([0xe8a13a,0xd9622b,0xc23b22,0xf2c14e][i%4]));});lv.instanceMatrix.needsUpdate=true;if(lv.instanceColor)lv.instanceColor.needsUpdate=true;}
+  {const ps=sample({x:S2.x,z:S2.z,a:5,b:31},46,.9,2.6,1),lb=inst(SPH,ps.length,0xf08a2c),tg=inst(CYL,ps.length,0x5a7a2c);ps.forEach((p,i)=>{const k=.24+((i*7)%5)*.05;put(lb,i,p.x,p.y+k*.7,p.z,k,k*.75,k,i);put(tg,i,p.x,p.y+k*1.5,p.z,.05,.18,.05);});lb.instanceMatrix.needsUpdate=tg.instanceMatrix.needsUpdate=true;
+    const ls=sample({x:S2.x,z:S2.z,a:4,b:32},150,2.2,1.1,1),lv=inst(SPH,ls.length,0xffffff);ls.forEach((p,i)=>{put(lv,i,p.x,p.y+.04,p.z,.26+((i*3)%5)*.07,.04,.2+((i*7)%4)*.07,i*1.3);lv.setColorAt(i,_k.setHex([0xe8a13a,0xd9622b,0xc23b22,0xf2c14e][i%4]));});lv.instanceMatrix.needsUpdate=true;if(lv.instanceColor)lv.instanceColor.needsUpdate=true;}
   // Pulau Pesta: gerombol balon terikat
   {const ps=sample({x:S3.x,z:S3.z,a:8,b:28},16,2.6,7,2),N=ps.length*3,bl=inst(SPH,N,0xffffff),tl=inst(CYL,N,0xf4f0ff);let i=0;for(const p of ps)for(let j=0;j<3;j++){const x=p.x+(j-1)*.42,h=2.6+j*.35+((i*5)%3)*.2;put(bl,i,x,p.y+h,p.z+(j%2)*.2,.34,.42,.34);bl.setColorAt(i,_k.setHex([0xff5f6d,0xffd23c,0x4cc9f0,0x9b6bff,0x5ee08a,0xff8ad0][i%6]));put(tl,i,x*.3+p.x*.7,p.y+h/2,p.z,.012,h,.012);i++;}
     bl.instanceMatrix.needsUpdate=tl.instanceMatrix.needsUpdate=true;if(bl.instanceColor)bl.instanceColor.needsUpdate=true;}

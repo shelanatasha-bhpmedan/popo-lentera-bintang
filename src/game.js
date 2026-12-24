@@ -792,7 +792,7 @@ function kidAnim(dt){const m=popo;
   ar.visible=on;if(kid.pulse>0)kid.pulse-=dt;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
-function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:g;}
+function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:Object.assign({},g,{t:g.t+' \u00b7 '+c.s});}
 function goalBase(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
   if(P.z<-700)return bulGoal();
   if(P.x>120)return P.z<-230?stGoal():P.z<-90?kopGoal():skyGoal();

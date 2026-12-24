@@ -2171,10 +2171,10 @@ function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0
   else toast(D.e+' '+D.n+': babak '+sv.s+' selesai, +8 koin. Babak '+(sv.s+1)+': '+D.st[sv.s].t+'.',5);
   cerBuild(il);hud();}
 function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return null;const D=CERD[il],d=D.st[sv.s],h=D.e+' '+D.n+' '+(sv.s+1)+'/3: ';
-  if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
-  if(d.k==='kejar'){const k=CER.kil;return{e:D.e,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
-  if(d.k==='datang'){const b=CER.bea;return{e:D.e,t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
-  return{e:D.e,t:h+d.t};}
+  if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,s:D.e+' '+sv.g.length+'/'+d.n,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
+  if(d.k==='kejar'){const k=CER.kil;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
+  if(d.k==='datang'){const b=CER.bea;return{e:D.e,s:D.e+' babak 3',t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
+  return{e:D.e,s:D.e+' babak 3',t:h+d.t};}
 function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.built)cerClear();return;}const sv=cerSave(il),key=il+'_'+sv.s;if(CER.built!==key)cerBuild(il);
   if(!CER.tip[il]&&sv.s<3&&T0>6){CER.tip[il]=1;if(sv.s===0&&!sv.g.length&&!sv.h)toast(CERD[il].e+' Cerita baru di pulau ini: '+CERD[il].n+'. Cari benda yang berkilau!',4.5);}
   if(CER.fw>0){CER.fwT-=dt;if(CER.fwT<=0){CER.fwT=.45;CER.fw--;const a=rand(0,6.28),r=rand(3,9);burst(P.x+Math.cos(a)*r,P.y+rand(5,9),P.z+Math.sin(a)*r,26,[0xff5f6d,0xffd23c,0x7ad0ff,0xb57bff,0x7be36a][CER.fw%5],7,.2);try{sfx.pop&&sfx.pop();}catch(e){}}}
@@ -2208,8 +2208,8 @@ const HIAS={pts:null,col:null,il:-1,bf:[],n:0};
   flowers(0,{x:0,z:30,a:3,b:42},64,[0xff7fb0,0xffffff,0xffd84a,0xb57bff,0xff5f5f,0x7ad0ff],.4);
   flowers(2,{x:S3.x,z:S3.z,a:6,b:30},40,[0xff5f8f,0xffd23c,0xffffff,0xff8a3c,0x9b6bff],1.3);
   // Pulau Senja: labu dan tumpukan daun gugur
-  {const ps=sample({x:S2.x,z:S2.z,a:5,b:31},46,.9,2.6,1),lb=inst(SPH,ps.length,0xf08a2c),tg=inst(CYL,ps.length,0x5a7a2c);ps.forEach((p,i)=>{const k=.32+((i*7)%5)*.07;put(lb,i,p.x,p.y+k*.7,p.z,k,k*.75,k,i);put(tg,i,p.x,p.y+k*1.5,p.z,.05,.18,.05);});lb.instanceMatrix.needsUpdate=tg.instanceMatrix.needsUpdate=true;
-    const ls=sample({x:S2.x,z:S2.z,a:4,b:32},150,2.2,1.1,1),lv=inst(SPH,ls.length,0xffffff);ls.forEach((p,i)=>{put(lv,i,p.x,p.y+.04,p.z,.5+((i*3)%5)*.14,.05,.4+((i*7)%4)*.13,i*1.3);lv.setColorAt(i,_k.setHex([0xe8a13a,0xd9622b,0xc23b22,0xf2c14e][i%4]));});lv.instanceMatrix.needsUpdate=true;if(lv.instanceColor)lv.instanceColor.needsUpdate=true;}
+  {const ps=sample({x:S2.x,z:S2.z,a:5,b:31},46,.9,2.6,1),lb=inst(SPH,ps.length,0xf08a2c),tg=inst(CYL,ps.length,0x5a7a2c);ps.forEach((p,i)=>{const k=.24+((i*7)%5)*.05;put(lb,i,p.x,p.y+k*.7,p.z,k,k*.75,k,i);put(tg,i,p.x,p.y+k*1.5,p.z,.05,.18,.05);});lb.instanceMatrix.needsUpdate=tg.instanceMatrix.needsUpdate=true;
+    const ls=sample({x:S2.x,z:S2.z,a:4,b:32},150,2.2,1.1,1),lv=inst(SPH,ls.length,0xffffff);ls.forEach((p,i)=>{put(lv,i,p.x,p.y+.04,p.z,.26+((i*3)%5)*.07,.04,.2+((i*7)%4)*.07,i*1.3);lv.setColorAt(i,_k.setHex([0xe8a13a,0xd9622b,0xc23b22,0xf2c14e][i%4]));});lv.instanceMatrix.needsUpdate=true;if(lv.instanceColor)lv.instanceColor.needsUpdate=true;}
   // Pulau Pesta: gerombol balon terikat
   {const ps=sample({x:S3.x,z:S3.z,a:8,b:28},16,2.6,7,2),N=ps.length*3,bl=inst(SPH,N,0xffffff),tl=inst(CYL,N,0xf4f0ff);let i=0;for(const p of ps)for(let j=0;j<3;j++){const x=p.x+(j-1)*.42,h=2.6+j*.35+((i*5)%3)*.2;put(bl,i,x,p.y+h,p.z+(j%2)*.2,.34,.42,.34);bl.setColorAt(i,_k.setHex([0xff5f6d,0xffd23c,0x4cc9f0,0x9b6bff,0x5ee08a,0xff8ad0][i%6]));put(tl,i,x*.3+p.x*.7,p.y+h/2,p.z,.012,h,.012);i++;}
     bl.instanceMatrix.needsUpdate=tl.instanceMatrix.needsUpdate=true;if(bl.instanceColor)bl.instanceColor.needsUpdate=true;}
@@ -2302,7 +2302,7 @@ function kidAnim(dt){const m=popo;
   ar.visible=on;if(kid.pulse>0)kid.pulse-=dt;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
-function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:g;}
+function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:Object.assign({},g,{t:g.t+' \u00b7 '+c.s});}
 function goalBase(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
   if(P.z<-700)return bulGoal();
   if(P.x>120)return P.z<-230?stGoal():P.z<-90?kopGoal():skyGoal();
