@@ -1587,7 +1587,7 @@ function skyMap(x){x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100
   const t=clamp((P.x-a)/(b-a),0,1)*SKYR.FIN,py=My(t);x.beginPath();x.arc(Mx(clamp(P.x,a,b)),py-12,7,0,6.283);x.fillStyle='#ff8a3a';x.fill();x.lineWidth=3;x.strokeStyle='#2a1b4a';x.stroke();x.restore();}
 
 // pelangi besar di belakang lintasan
-(()=>{const g=new THREE.Group();[0xff6b6b,0xffa94d,0xffe066,0x8ce99a,0x74c0fc,0xb197fc].forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(150-i*5,2.6,5,48,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,fog:false,depthWrite:false}));g.add(m);});g.position.set(S4.x+150,-14,S4.z-190);g.rotation.y=-.25;g.userData.nolod=true;scene.add(g);})();
+(()=>{const g=new THREE.Group();[0xff6b6b,0xffa94d,0xffe066,0x8ce99a,0x74c0fc,0xb197fc].forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(150-i*5,2.6,5,48,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,fog:false,depthWrite:false}));g.add(m);});g.position.set(S4.x+150,-14,S4.z-190);g.rotation.y=-.25;g.userData.nolod=true;scene.add(g);window.__pelangi=g;})();
 
 // ================= Pulau Kopdes: Popo jadi manager koperasi desa dan ikut latihan halang rintang yang lucu.
 // Semua tokoh rekaan. Tanpa senjata. Jatuh ke lumpur tidak mengurangi hati: Popo kembali ke checkpoint terakhir.
@@ -2079,7 +2079,7 @@ function bulWave(){const B=BUL,b=bulSave();if(B.wave>0)return;B.wave=Math.min(3,
 function bulSky(){// dipanggil di akhir updSky saat Popo di Bulan
   scene.fog.color.setHex(0x05060d);scene.background.setHex(0x05060d);scene.fog.far=420;hemi.intensity=.34;hemi.color.setHex(0xcfd6ff);sun.intensity=.95;sun.color.setHex(0xffffff);skyStars.material.opacity=0;popoL.intensity=.25;rainM.visible=false;if(popoG)popoG.material.opacity=0;}
 function updBul(dt){const B=BUL,on=onBul();
-  if(on!==B.sk){B.sk=on;if(on&&B.deco)mdlLoad('bulan',B.deco);{const e=$('pcJ');if(e)e.textContent=on?'tembak gelembung':'putar ekor';}sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
+  if(on!==B.sk){B.sk=on;if(on&&B.deco)mdlLoad('bulan',B.deco);if(typeof window!=='undefined'&&window.__pelangi)window.__pelangi.visible=!on;{const e=$('pcJ');if(e)e.textContent=on?'tembak gelembung':'putar ekor';}sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
     if(on){const b=bulSave();for(const q of B.rocks){q.got=b.rk.indexOf(q.i)>=0;q.m.visible=!q.got;}for(const q of B.eggs){q.got=b.eg.indexOf(q.i)>=0;q.g.visible=!q.got;B.pets[q.i].on=q.got;B.pets[q.i].g.visible=q.got;}B.flag.visible=B.flag2.visible=!!b.fl;
       const t=plTex('bumi-foto');if(t&&!B.earth.material.map){B.earth.material.map=t;B.earth.material.color.setHex(0xffffff);B.earth.material.needsUpdate=true;}}
     else{B.wave=0;for(const a of B.al){a.on=false;a.g.visible=false;}for(const p of B.pets)p.g.visible=false;}}
