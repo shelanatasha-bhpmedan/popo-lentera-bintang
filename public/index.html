@@ -3017,9 +3017,13 @@ const DRESS={
     ['ramai','building_stage_C',5,3.3,1,12,30,1],['ramai','building_market_red',2.7,2.7,1,10,30,1],['ramai','building_market_yellow',2.7,2.7,1,10,30,1],['ramai','building_market_blue',2.7,2.7,1,10,30,1],['ramai','tent',6.5,2,2,12,31,1],
     ['pesta','kitchentable_A_large_decorated',.8,1.5,2,8,30,1],['pesta','table_round_A_decorated',.8,1.35,3,7,30],['pesta','table_round_A_small_decorated',.85,.75,4,6,30],['pesta','chair_stool',.9,.42,8,6,30],
     ['pesta','crate_tomatoes',.6,.75,2,6,30],['pesta','crate_carrots',.6,.75,2,6,30],['pesta','crate_cheese',.6,.75,2,6,30],['pesta','crate_buns',.6,.75,2,6,30],['pesta','crate_lettuce',.6,.75,1,6,30],['pesta','crate_potatoes',.6,.75,1,6,30],
-    ['ramai','flag_red',10,.25,4,6,32],['ramai','flag_yellow',10,.25,4,6,32],['ramai','flag_blue',10,.25,4,6,32],['ramai','flag_green',10,.25,3,6,32],['ramai','barrel',4,.5,5,6,31]]}};
+    ['ramai','flag_red',6,.25,4,6,32],['ramai','flag_yellow',6,.25,4,6,32],['ramai','flag_blue',6,.25,4,6,32],['ramai','flag_green',6,.25,3,6,32],['ramai','barrel',4,.5,5,6,31]]}};
+// Pulau Awan: gumpalan awan model di kiri kanan lintasan, di bawah garis pandang supaya tidak menutupi pijakan
+DRESS[3]={packs:['ramai'],fn:PK=>{const L={cloud_big:[],cloud_small:[]};let sd=71;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(const c of SKYR.cps)for(const s of[-1,1]){if(r()<.25)continue;const k=r()<.55?'cloud_big':'cloud_small';L[k].push([c.x+(r()-.5)*10,c.y-2.5-r()*7,c.z+s*(11+r()*13),2.4+r()*2.6,r()*6.283]);}
+  for(const k in L){const im=mdlInst(PK.ramai,k,L[k],false);if(im)im.receiveShadow=false;}}};
 const dressed={};let dressIl=-1;
-function dress(il,PK){if(dressed[il])return 0;dressed[il]=1;const D=DRESS[il];if(!D)return 0;const [cx,cz]=D.c(),keep=[],put=[];
+function dress(il,PK){if(dressed[il])return 0;dressed[il]=1;const D=DRESS[il];if(!D)return 0;if(D.fn){if(PK)D.fn(PK);return 0;}const [cx,cz]=D.c(),keep=[],put=[];
   const add=(a,d)=>{for(const o of a||[]){if(!o)continue;if(typeof o.x==='number'&&typeof o.z==='number')keep.push([o.x,o.z,d]);else if(o.g&&o.g.position)keep.push([o.g.position.x,o.g.position.z,d]);else if(o.m&&o.m.position)keep.push([o.m.position.x,o.m.position.z,d]);}};
   const T=f=>{try{return f()||[];}catch(e){return[];}};
   add(npcs,3.2);add(coins,1.7);add(pickStars,2.6);add(springs,3.2);add(slimes,4);add([P],4);add(T(()=>mush),2.6);add(T(()=>rings),3.4);add(T(()=>rings2),3);add(T(()=>leaves),2.6);add(T(()=>kid.acts.map(a=>a.o)),3.8);
