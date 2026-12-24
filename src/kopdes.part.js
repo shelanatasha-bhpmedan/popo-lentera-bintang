@@ -120,6 +120,10 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
     const hd=new THREE.Group();hd.position.set(0,1.42,.02);g.add(hd);part(SPH,BR,0,0,0,.46,.42,.42,hd);for(const s of[-1,1]){part(SPH,BR,s*.33,.33,0,.15,.15,.09,hd);part(SPH,0x21110a,s*.16,.08,.37,.06,.07,.04,hd);}part(SPH,LT,0,-.1,.32,.22,.17,.17,hd);part(SPH,0x21110a,0,-.04,.48,.07,.05,.04,hd);
     const be=part(SPH,beretM,.06,.36,0,.44,.12,.42,hd);be.rotation.z=-.22;part(SPH,beretM,.3,.44,.05,.09,.07,.09,hd);
     const ar=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.5,.95,0);part(SPH,camoM,0,-.22,0,.15,.3,.15,a);part(SPH,BR,0,-.5,0,.13,.13,.13,a);g.add(a);ar.push(a);part(SPH,0x3f2015,s*.22,.1,.03,.17,.12,.24,g);}
+    // wajah dan seragam Wowo: alis tebal, kilau mata, pipi, kerah, gesper, peluit, dan sepatu bot
+    for(const s of[-1,1]){const hi=part(SPH,eyeHi,s*.16+.02,.105,.405,.02,.022,.012,hd);hi.castShadow=false;const br=part(BOX,0x3f2015,s*.16,.2,.37,.15,.04,.04,hd);br.rotation.z=-s*.28;br.castShadow=false;part(SPH,0xff9f8a,s*.3,-.06,.28,.06,.04,.03,hd).castShadow=false;part(SPH,LT,s*.33,.33,.05,.09,.09,.04,hd);
+      part(SPH,0x2a2420,s*.22,.11,.05,.19,.13,.27,g);part(CYL,0x2a2420,s*.22,.2,-.02,.15,.16,.15,g);part(SPH,camoM,s*.46,.98,0,.19,.16,.19,g);}
+    {const co=part(TOR,0x3f5a2a,0,1.08,.01,.33,.33,.42,g);co.rotation.x=Math.PI/2;part(BOX,shiny(0xffd84a,0x6b4200),0,.36,.52,.16,.11,.04,g);const cd=part(TOR,0xd9d9e2,0,.95,.3,.16,.16,.08,g);cd.rotation.x=.9;cd.castShadow=false;part(CYL,shiny(0xdadce6,0x555566),0,.74,.5,.045,.1,.045,g).rotation.z=Math.PI/2;part(SPH,BR,0,.5,-.46,.12,.12,.1,g);}
     g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;scene.add(g);KOP.wo=g;KOP.woArm=ar;KOP.woHd=hd;}
   // seragam Popo: jaket loreng dan baret, hanya tampil di pulau ini
   {const s=new THREE.Group();part(SPH,camoM,0,.6,0,.395,.36,.355,s);part(BOX,0x3f2015,0,.4,0,.78,.06,.7,s);popo.body.add(s);const b=new THREE.Group();const be=part(SPH,beretM,.05,.37,0,.43,.11,.4,b);be.rotation.z=-.22;part(SPH,beretM,.3,.44,.04,.08,.06,.08,b);popo.head.add(b);s.visible=b.visible=false;KOP.suit=[s,b];}

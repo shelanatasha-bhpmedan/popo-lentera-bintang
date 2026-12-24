@@ -515,12 +515,18 @@ function makePopo(){
   const lan=new THREE.Group();lan.position.set(.24,.74,-.36);body.add(lan);part(CYL,0x6b4423,0,-.1,0,.012,.2,.012,lan);const lg=new THREE.Group();lg.position.y=-.27;lan.add(lg);part(CYL,0x6b4423,0,.085,0,.06,.025,.06,lg);part(CYL,0x6b4423,0,-.085,0,.06,.025,.06,lg);
   part(SPH,new THREE.MeshLambertMaterial({color:0xfff2b0,emissive:0xffc93c,emissiveIntensity:1}),0,0,0,.075,.085,.075,lg);const ls=part(starGeo,new THREE.MeshLambertMaterial({color:0xffe27a,emissive:0xffb000,emissiveIntensity:.9}),0,0,-.09,.05,.05,.05,lg);
   for(const s of[-1,1]){for(let i=0;i<2;i++){const tf=part(CONE,Wc,s*(.47+i*.02),-.1-i*.1,.1,.07,.17,.06,head);tf.rotation.z=-s*(1.25+i*.35);}part(SPH,B,0,-.37,.02,.1,.07,.11,arms[s<0?0:1]);}
+  // sambungan bahu dan pinggul, jari tangan dengan bantalan, jari kaki, senyum, dan kumis halus
+  for(const s of[-1,1]){part(SPH,D,s*.33,.83,.02,.125,.13,.125,body);part(SPH,D,s*.17,.4,0,.15,.13,.15,body);
+    const a=arms[s<0?0:1];for(let k=-1;k<=1;k++)part(SPH,B,k*.05,-.44,.04+(k?0:.02),.04,.045,.045,a);part(SPH,0xff9f8a,0,-.4,.085,.045,.04,.02,a).castShadow=false;
+    const l=legs[s<0?0:1];for(let k=-1;k<=1;k++)part(SPH,D,k*.075,-.325,.26-(k?.02:0),.05,.055,.06,l);
+    const sm=part(BOX,B,s*.04,-.168,.462,.075,.014,.02,head);sm.rotation.z=s*.5;sm.castShadow=false;
+    for(let i=0;i<2;i++){const w=part(BOX,Wc,s*.36,-.06-i*.05,.3,.2,.008,.008,head);w.rotation.z=s*(.08-i*.2);w.rotation.y=-s*.35;w.castShadow=false;}}
   return{g,body,head,arms,legs,tail,segs,eyes,ears,sw,hats,cape,lan};
 }
 const popo=makePopo();scene.add(popo.g);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,20),basic(0x10203a,{transparent:true,opacity:.2,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 const markMat=basic(0xffc93c);
-function eyePair(g,x,y,z,r){for(const s of[-1,1]){const e=part(SPH,0x21110a,s*x,y,z,r,r*1.2,r*.6,g);part(SPH,eyeHi,.25*s+.1,.3,.6,.32,.32,.32,e);}}
+function eyePair(g,x,y,z,r){for(const s of[-1,1]){const e=part(SPH,0x21110a,s*x,y,z,r,r*1.2,r*.6,g);part(SPH,eyeHi,.25*s+.1,.3,.6,.32,.32,.32,e);e.userData.sy=r*1.2;(g.userData.eyes||(g.userData.eyes=[])).push(e);}}
 function makeNPC(kind){
   const g=new THREE.Group();
   if(kind==='turtle'){const S=0xcfe6a0;
@@ -1128,7 +1134,7 @@ function updThings(dt){
   for(const n of npcs){const d=Math.hypot(n.x-P.x,n.z-P.z);
     if(n.wan){if(d<5||racing){n.walk=0;}else{n.wt-=dt;if(n.wt<=0){n.wt=rand(3,7);const a=rand(0,6.28),q=rand(.5,2.2);n.tx=n.hx+Math.cos(a)*q;n.tz=n.hz+Math.sin(a)*q;}
       const wx=n.tx-n.x,wz=n.tz-n.z,wl=Math.hypot(wx,wz);if(wl>.15){n.x+=wx/wl*.9*dt;n.z+=wz/wl*.9*dt;n.y=terrainH(n.x,n.z);n.c.x=n.x;n.c.z=n.z;n.g.position.x=n.x;n.g.position.z=n.z;let a=Math.atan2(wx,wz)-n.g.rotation.y;while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;n.g.rotation.y+=a*Math.min(1,dt*5);n.walk=1;}else n.walk=0;}}
-    n.g.position.y=n.y+Math.abs(Math.sin(T0*(n.walk?9:3)+n.hx))*(n.walk?.1:.06);n.g.rotation.z=n.walk?Math.sin(T0*9+n.hx)*.07:0;n.g.scale.y=dlg&&dlg.name===n.name?1+Math.sin(T0*14)*.035:1+Math.sin(T0*2+n.hx)*.015;n.mark.position.y=2.25+Math.sin(T0*4)*.1;n.mark.rotation.y=T0*2;
+    n.g.position.y=n.y+Math.abs(Math.sin(T0*(n.walk?9:3)+n.hx))*(n.walk?.1:.06);n.g.rotation.z=n.walk?Math.sin(T0*9+n.hx)*.07:0;n.g.scale.y=dlg&&dlg.name===n.name?1+Math.sin(T0*14)*.035:1+Math.sin(T0*2+n.hx)*.015;n.mark.position.y=2.25+Math.sin(T0*4)*.1;n.mark.rotation.y=T0*2;if(n.g.userData.eyes){const bk=((T0*.31+n.hx*.37)%1+1)%1<.035?.12:1;for(const e of n.g.userData.eyes)e.scale.y=e.userData.sy*bk;}
     if(d<6){let a=Math.atan2(P.x-n.x,P.z-n.z)-n.g.rotation.y;while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;n.g.rotation.y+=a*Math.min(1,dt*6);}
     if(d<2.4&&Math.abs(n.y-P.y)<2&&!racing)near=n;}
   if(!near&&!racing)near=kidAct();
@@ -1269,6 +1275,7 @@ function animate(dt){
   if(P.dash>0){m.body.rotation.x=.8;if(Math.random()<.6)burst(P.x,P.y+.5,P.z,1,0xbfe6ff,1,.12);}
   if(m.lan){m.lan.rotation.x=-.35*rw-(P.ground?0:clamp(P.vy*.04,-.5,.5))+Math.sin(T0*5.5)*.12*rw+Math.sin(T0*1.7)*.04;m.lan.rotation.z=P.bank*1.4+Math.sin(T0*4.3)*.06*rw;}
   m.cape.rotation.x=.25+Math.sin(T0*6)*.06+(run||P.dash>0?.35:0)+(P.glide?.9:0);
+  if(P.ground&&P.wasG===false)P.sq=1;P.wasG=!!P.ground;P.sq=Math.max(0,(P.sq||0)-dt*4.5);{const q=Math.sin((P.sq||0)*3.1416)*.13,st=P.ground?0:clamp(Math.abs(P.vy)*.008,0,.09);m.body.scale.set(1+q-st*.5,1-q+st,1+q-st*.5);}
   blinkT-=dt;if(blinkT<-.12)blinkT=rand(2,4.5);const bk=blinkT<0?.12:1;m.eyes[0].scale.y=m.eyes[1].scale.y=.095*bk;
   m.ears[0].rotation.x=m.ears[1].rotation.x=Math.sin(T0*2.3)*.06-(run?.15:0);
   m.sw.material.opacity=P.atk>0?P.atk/.36*.7:0;m.sw.visible=P.atk>0;if(P.atk>0)m.sw.scale.setScalar(.7+(1-P.atk/.36)*.7);
@@ -1425,7 +1432,7 @@ function dress(il,PK){if(dressed[il])return 0;dressed[il]=1;const D=DRESS[il];if
   const inst={};let n=0;
   for(const it of D.items){for(let c=0;c<it[4];c++){for(let t=0;t<260;t++){const a=rnd()*6.283,d=it[5]+rnd()*(it[6]-it[5]),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!ok(x,z,it[3]))continue;
         const h=terrainH(x,z);put.push([x,z,it[3]]);circles.push({x,z,r:it[3],top:h+7});(inst[it[0]+'|'+it[1]]||(inst[it[0]+'|'+it[1]]=[])).push([x,h-.06,z,it[2],it[7]?Math.atan2(cx-x,cz-z):rnd()*6.283]);n++;break;}}}
-  if(PK)for(const k in inst){const q=k.split('|');if(PK[q[0]])mdlInst(PK[q[0]],q[1],inst[k]);}
+  if(PK)for(const k in inst){const q=k.split('|');if(PK[q[0]])mdlInst(PK[q[0]],q[1],inst[k],!/pumpkin|lantern|chair|crate_|flag|barrel|bench/.test(q[1]));}
   return n;}
 function dressGo(il){const D=DRESS[il];if(!D||dressed[il])return;const PK={};let n=0;for(const p of D.packs)mdlLoad(p,P=>{PK[p]=P;if(++n===D.packs.length&&state!=='menu')dress(il,PK);else if(n===D.packs.length)dressed[il]=0;});}
 function step(dt){
