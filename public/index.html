@@ -2071,7 +2071,7 @@ function vrLeave(){const c=document.body.classList;c.remove('roket','vrm','vr-se
   const f=$('rkFire');f.innerHTML='\u{1FAE7}<i>TEMBAK</i>';f.setAttribute('aria-label','Tembak gelembung');$('rkBig').style.display='none';$('rkMsg').classList.remove('on');$('rkAim').classList.remove('hot');
   try{if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(0);}catch(e){}VR.scene=null;hud();}
 function vrExit(){if(state!=='vr')return;const m=VRM[VR.k],p=vrSave()[VR.k]||0;vrLeave();toast(p>0&&p<3?m.n+': babak '+p+' sudah tersimpan. Lanjutkan kapan saja lewat tombol peta.':'Kamu keluar dari '+m.n+'. Coba lagi kapan saja lewat tombol peta ya!',3.5);}
-function vrWin(){const V=VR,sv=vrSave(),first=(sv[V.k]||0)<=V.s,c=first?6:2;if(first)sv[V.k]=V.s+1;save.coins+=c;persist();V.ph=2;V.pt=0;try{sfx.win();}catch(e){}buzz([60,50,60,50,160]);
+function vrWin(){const V=VR,sv=vrSave(),first=(sv[V.k]||0)<=V.s,c=first?6:2;if(first)sv[V.k]=V.s+1;sv['n'+V.k]=(sv['n'+V.k]||0)+1;save.coins+=c;persist();V.ph=2;V.pt=0;try{sfx.win();}catch(e){}buzz([60,50,60,50,160]);
   vrBig(V.s>=2?'Misi tamat! +'+c+' koin':'Babak selesai! +'+c+' koin',2.6);vrUi();}
 function vrMark(o){const V=VR;if(o.got||o.lock)return false;o.got=true;
   if(V.k==='selam'){if(o.kind==='kunci'){o.g.visible=false;vrFx(o.g.position);V.got++;buzz(50);try{sfx.star();}catch(e){}vrMsg(V.got>=3?'Tiga kunci lengkap! Sekarang buka petinya.':'Kunci '+V.got+' dari 3 ketemu!',2.5);if(V.got>=3)V.objs[3].lock=false;}
@@ -2133,6 +2133,104 @@ function vrStep(dt){const V=VR,C=V.cam,m=VRM[V.k],o=bulSave().o,L=m.lim;if(!V.sc
   const y=$('vrAskY'),n=$('vrAskN');if(y)y.onclick=()=>{sfx.tap();vrAskDone(true);};if(n)n.onclick=()=>{sfx.tap();vrAskDone(false);};
   try{STK.push({id:'vrselam',e:'\u{1F93F}',n:'Penyelam Cilik',h:'Tamatkan 3 babak Kapal Selam',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).selam)||0),3]},{id:'vrteropong',e:'\u{1F52D}',n:'Pengamat Bintang',h:'Tamatkan 3 babak Teropong Bintang',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).teropong)||0),3]},{id:'vrpayung',e:'\u{1FA82}',n:'Penerjun Berani',h:'Tamatkan 3 babak Terjun Payung',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).payung)||0),3]});}catch(e){}
 })();
+
+// ================= Cerita Lentera: misi lanjutan 3 babak di tiap pulau lama
+// Jenis babak: kumpul (ambil benda berkilau), kejar (sentuh Si Kilau yang kabur), datang (pergi ke suar), vr (tamatkan 1 babak misi VR).
+// Kemajuan tersimpan per benda dan per babak. Tidak ada waktu, tidak ada gagal.
+const CER={il:-1,objs:[],kil:null,bea:null,built:'',fw:0,fwT:0,tip:{}};
+const CERD=[
+  {n:'Lentera yang Hilang',e:'\u{1F3EE}',st:[{k:'kumpul',t:'Kumpulkan pecahan lentera',n:6,c:0xb57bff},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:4},{k:'vr',t:'Buka tombol peta, pilih Kapal Selam, lalu tamatkan 1 babak',v:'selam'}],fin:'Lentera desa menyala lagi! Warga Pulau Embun bersorak buat Popo.'},
+  {n:'Rahasia Mercusuar',e:'\u{1F5FC}',st:[{k:'kumpul',t:'Kumpulkan daun perak',n:6,c:0xcfe8ff},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:4},{k:'vr',t:'Buka tombol peta, pilih Teropong Bintang, lalu tamatkan 1 babak',v:'teropong'}],fin:'Mercusuar memancarkan cahaya pelangi! Nek Sasa bangga sekali.'},
+  {n:'Karnaval Lentera',e:'\u{1F386}',st:[{k:'kumpul',t:'Tangkap balon yang lepas',n:6,c:0xff7fb0},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:5},{k:'datang',t:'Pergi ke suar di tengah pulau buat menyalakan kembang api'}],fin:'Kembang api karnaval menyala! Seluruh Pulau Pesta bertepuk tangan.'},
+  {n:'Permata Awan',e:'\u{1F48E}',st:[{k:'kumpul',t:'Lompat ambil permata di atas Checkpoint',n:8,c:0x7ad0ff},{k:'kumpul',t:'Lompat ambil permata emas di separuh akhir',n:8,c:0xffd23c},{k:'vr',t:'Buka tombol peta, pilih Terjun Payung, lalu tamatkan 1 babak',v:'payung'}],fin:'Semua permata awan terkumpul! Langit Pulau Awan berkilau.'},
+  {n:'Lencana Rahasia Wowo',e:'\u{1F396}',st:[{k:'kumpul',t:'Lompat ambil lencana di pos 1 sampai 6',n:6,c:0x9be36a},{k:'kumpul',t:'Lompat ambil lencana di pos 7 sampai 12',n:6,c:0xffc24a},{k:'datang',t:'Lapor ke suar di garis akhir'}],fin:'Komandan Wowo memberi hormat: "Hidup Popowi!!" Semua lencana rahasia lengkap.'},
+  {n:'Ayam Nakal Stumble',e:'\u{1F414}',st:[{k:'kejar',t:'Tangkap Si Kilau di lapangan gerbang',n:3},{k:'kumpul',t:'Kumpulkan telur emas di lapangan',n:6,c:0xffd23c},{k:'kejar',t:'Si Kilau makin lincah, tangkap lagi',n:5}],fin:'Piala Kilau jadi milik Popo! Teman-teman bot ikut joget.'}];
+function cerSave(il){if(!save.cer)save.cer={};if(!save.cer[il])save.cer[il]={s:0,g:[],h:0,v0:-1};return save.cer[il];}
+function cerOnLand(x,z,il){const g=groundAt(x,z,99).y;if(il===5)return Math.abs(g-8)<.3;if(Math.abs(g-terrainH(x,z))>.25||g<1.5||g>7.5||slopeAt(x,z)>.45)return false;return true;}
+function cerSpots(il,n,ph){const C=[{x:0,z:14,a:9,b:44},{x:S2.x,z:S2.z,a:7,b:30},{x:S3.x,z:S3.z,a:7,b:27},null,null,{x:S6.x-3,z:S6.z,a:2.5,b:9}][il],out=[];
+  for(let k=0;k<n*40&&out.length<n;k++){const a=ph+k*2.39996,r=C.a+(((k*37+ph*13)%100)/100)*(C.b-C.a),x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;
+    if(il===0&&(z>112||Math.hypot(x-MT.x,z-MT.z)<16))continue;if(il===1&&z<124)continue;if(il===2&&x>-118)continue;if(il===5&&(x>S6.x+1||Math.abs(z-S6.z)>9))continue;
+    if(!cerOnLand(x,z,il)||out.some(o=>Math.hypot(o.x-x,o.z-z)<6-(il===5?3:0)))continue;out.push({x,z,y:groundAt(x,z,99).y});}
+  return out;}
+function cerPoints(il,si){const d=CERD[il].st[si];
+  if(il===3){const c=SKYR.cps;return(si===0?[1,2,3,4,5,6,7,8]:[10,12,14,16,18,20,22,24]).map(i=>c[Math.min(i,c.length-1)]).filter(Boolean).map(q=>({x:q.x,z:q.z,y:q.y+2.4,air:true}));}
+  if(il===4){const c=KOP.cps;if(d.k==='datang'){const q=c[Math.min(KOP.FIN,c.length-1)];return[{x:q.x,z:q.z,y:q.y}];}return(si===0?[1,2,3,4,5,6]:[7,8,9,10,11,12]).map(i=>c[Math.min(i,c.length-1)]).filter(Boolean).map(q=>({x:q.x,z:q.z,y:q.y+2.4,air:true}));}
+  if(d.k==='datang')return cerSpots(il,1,5.1);
+  return cerSpots(il,d.k==='kejar'?7:d.n,si*1.7+il*.9+.3);}
+function cerClear(){for(const o of CER.objs)scene.remove(o.g);CER.objs.length=0;if(CER.kil){scene.remove(CER.kil.g);CER.kil=null;}if(CER.bea){scene.remove(CER.bea.g);CER.bea=null;}CER.built='';}
+function cerGem(p,c,i){const g=new THREE.Group();g.position.set(p.x,p.y+(p.air?0:1.1),p.z);g.userData.nolod=true;const m=part(ICO,shiny(c,c),0,0,0,.42,.56,.42,g);m.castShadow=false;glow(c,2.6,g,0,.75);
+  if(!p.air){const b=part(CYL,basic(c,{transparent:true,opacity:.22,depthWrite:false}),0,5,0,.16,10,.16,g);b.castShadow=false;}scene.add(g);return{g,i,x:p.x,y:g.position.y,z:p.z,got:false,air:!!p.air};}
+function cerBuild(il){const sv=cerSave(il),D=CERD[il];cerClear();CER.il=il;CER.built=il+'_'+sv.s;if(sv.s>=3)return;const d=D.st[sv.s],pts=cerPoints(il,sv.s);
+  if(d.k==='kumpul'){pts.forEach((p,i)=>{if(sv.g.indexOf(i)>=0)return;CER.objs.push(cerGem(p,d.c,i));});}
+  else if(d.k==='kejar'&&pts.length){const g=new THREE.Group();g.userData.nolod=true;part(SPH,shiny(0xffe27a,0xffc23c),0,0,0,.34,.34,.34,g).castShadow=false;const w1=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),-.36,.12,0,.3,.06,.2,g),w2=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),.36,.12,0,.3,.06,.2,g);
+    part(SPH,0x2a1b4a,-.12,.08,.3,.06,.08,.04,g);part(SPH,0x2a1b4a,.12,.08,.3,.06,.08,.04,g);glow(0xffe27a,2.4,g,0,.8);scene.add(g);const i0=sv.h%pts.length;CER.kil={g,pts,i:i0,x:pts[i0].x,y:pts[i0].y,z:pts[i0].z,mv:0,fx:0,fy:0,fz:0,w1,w2};g.position.set(pts[i0].x,pts[i0].y+1.3,pts[i0].z);}
+  else if(d.k==='datang'&&pts.length){const p=pts[0],g=new THREE.Group();g.userData.nolod=true;g.position.set(p.x,p.y,p.z);part(CYL,basic(0xffe27a,{transparent:true,opacity:.3,depthWrite:false}),0,7,0,.7,14,.7,g).castShadow=false;part(TOR,shiny(0xffd23c,0xb88a00),0,.15,0,1.3,1.3,.5,g).rotation.x=Math.PI/2;glow(0xffe27a,5,g,1,.6);scene.add(g);CER.bea={g,x:p.x,y:p.y,z:p.z};}
+  else if(d.k==='vr'&&sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}}
+function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0=-1;save.coins+=8;persist();sfx.star();burst(P.x,P.y+1.4,P.z,24,0xffe27a,6,.16);
+  if(sv.s>=3){save.coins+=12;persist();CER.fw=10;CER.fwT=0;sfx.win();toast(D.e+' '+D.fin+' +20 koin',5.5);stkCheck();}
+  else toast(D.e+' '+D.n+': babak '+sv.s+' selesai, +8 koin. Babak '+(sv.s+1)+': '+D.st[sv.s].t+'.',5);
+  cerBuild(il);hud();}
+function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return null;const D=CERD[il],d=D.st[sv.s],h=D.e+' '+D.n+' '+(sv.s+1)+'/3: ';
+  if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
+  if(d.k==='kejar'){const k=CER.kil;return{e:D.e,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
+  if(d.k==='datang'){const b=CER.bea;return{e:D.e,t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
+  return{e:D.e,t:h+d.t};}
+function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.built)cerClear();return;}const sv=cerSave(il),key=il+'_'+sv.s;if(CER.built!==key)cerBuild(il);
+  if(!CER.tip[il]&&sv.s<3&&T0>6){CER.tip[il]=1;if(sv.s===0&&!sv.g.length&&!sv.h)toast(CERD[il].e+' Cerita baru di pulau ini: '+CERD[il].n+'. Cari benda yang berkilau!',4.5);}
+  if(CER.fw>0){CER.fwT-=dt;if(CER.fwT<=0){CER.fwT=.45;CER.fw--;const a=rand(0,6.28),r=rand(3,9);burst(P.x+Math.cos(a)*r,P.y+rand(5,9),P.z+Math.sin(a)*r,26,[0xff5f6d,0xffd23c,0x7ad0ff,0xb57bff,0x7be36a][CER.fw%5],7,.2);try{sfx.pop&&sfx.pop();}catch(e){}}}
+  if(sv.s>=3)return;const d=CERD[il].st[sv.s];
+  if(d.k==='kumpul'){for(const o of CER.objs){if(o.got)continue;o.g.rotation.y+=dt*1.8;o.g.position.y=o.y+Math.sin(T0*2+o.i)*.14;
+      const dx=o.x-P.x,dz=o.z-P.z,dy=o.y-(P.y+.6);if(o.air?(dx*dx+dz*dz+dy*dy<2.6):(dx*dx+dz*dz<2.9&&Math.abs(dy)<3)){o.got=true;o.g.visible=false;sv.g.push(o.i);save.coins+=2;persist();sfx.heart();burst(o.x,o.y,o.z,14,d.c,5,.14);
+        if(!CER.objs.some(q=>!q.got)){cerNext(il);return;}toast(CERD[il].e+' '+sv.g.length+' dari '+d.n+'!',1.8);hud();}}}
+  else if(d.k==='kejar'&&CER.kil){const k=CER.kil,g=k.g;k.w1.rotation.z=Math.sin(T0*22)*.7;k.w2.rotation.z=-Math.sin(T0*22)*.7;
+    if(k.mv>0){k.mv-=dt;const u=1-Math.max(0,k.mv)/.9,e=u*u*(3-2*u);g.position.set(lerp(k.fx,k.x,e),lerp(k.fy,k.y+1.3,e)+Math.sin(u*3.14)*2.2,lerp(k.fz,k.z,e));}
+    else{g.position.set(k.x+Math.sin(T0*1.7)*.5,k.y+1.3+Math.sin(T0*3)*.25,k.z+Math.cos(T0*1.3)*.5);g.rotation.y=Math.atan2(P.x-k.x,P.z-k.z);
+      if(Math.hypot(P.x-k.x,P.z-k.z)<1.9&&Math.abs(P.y-k.y)<3){sv.h++;persist();sfx.heart();burst(k.x,k.y+1.3,k.z,16,0xffe27a,5,.14);
+        if(sv.h>=d.n){cerNext(il);return;}let best=k.i,bd=-1;k.pts.forEach((p,i)=>{if(i===k.i)return;const dd=Math.hypot(p.x-P.x,p.z-P.z)+((i*7+sv.h*3)%5);if(dd>bd){bd=dd;best=i;}});
+        k.fx=g.position.x;k.fy=g.position.y;k.fz=g.position.z;k.i=best;k.x=k.pts[best].x;k.y=k.pts[best].y;k.z=k.pts[best].z;k.mv=.9;toast('Hihi, kena! Si Kilau kabur lagi. '+sv.h+' dari '+d.n+'.',2.2);hud();}}}
+  else if(d.k==='datang'&&CER.bea){const b=CER.bea;b.g.rotation.y+=dt;if(Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-b.y)<3.5){cerNext(il);return;}}
+  else if(d.k==='vr'){if(sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}if((vrSave()['n'+d.v]||0)>sv.v0){cerNext(il);return;}}}
+try{CERD.forEach((D,il)=>STK.push({id:'cer'+il,e:D.e,n:D.n,h:'Tamatkan 3 babak cerita '+D.n,p:()=>[Math.min(3,((save.cer||{})[il]||{}).s||0),3]}));}catch(e){}
+
+// ================= hiasan dekat pemain di Pulau Embun, Senja, dan Pesta: kebun bunga, labu, tumpukan daun, balon, umbul-umbul, kupu-kupu, dan kelopak yang melayang
+const HIAS={pts:null,col:null,il:-1,bf:[],n:0};
+(()=>{if(!softTex)return;const _o=new THREE.Object3D(),_k=new THREE.Color();
+  const sample=(C,n,ph,sp,il)=>{const out=[];for(let k=0;k<n*30&&out.length<n;k++){const a=ph+k*2.39996,r=C.a+Math.sqrt(((k*53+7)%211)/211)*(C.b-C.a),x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;
+      if(il===0&&(z>112||Math.hypot(x-MT.x,z-MT.z)<15))continue;if(il===1&&z<124)continue;if(il===2&&x>-118)continue;if(!cerOnLand(x,z,il)||(typeof pathW==='function'&&il===0&&pathW(x,z)>.45))continue;
+      if(sp&&out.some(o=>Math.hypot(o.x-x,o.z-z)<sp))continue;out.push({x,z,y:terrainH(x,z)});}return out;};
+  const inst=(geo,n,c)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c}),Math.max(1,n));m.count=n;m.castShadow=false;m.frustumCulled=false;m.userData.nolod=true;scene.add(m);return m;};
+  const put=(m,i,x,y,z,sx,sy,sz,ry)=>{_o.position.set(x,y,z);_o.scale.set(sx,sy,sz);_o.rotation.set(0,ry||0,0);_o.updateMatrix();m.setMatrixAt(i,_o.matrix);};
+  // kebun bunga: gerombol kecil, banyak, dekat desa dan jalan
+  const flowers=(il,C,nc,cols,ph)=>{const cs=sample(C,nc,ph,2.2,il),per=7,N=cs.length*per,st=inst(CYL,N,0x4fae5a),hd=inst(SPH,N,0xffffff),ct=inst(SPH,N,0xffd84a);let i=0;
+    for(const c of cs){const col=cols[(i/per|0)%cols.length];for(let j=0;j<per;j++){const a=j*2.4+c.x,r=.25+((j*37)%10)*.11,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,y=terrainH(x,z),h=.32+((j*13)%7)*.05;
+        put(st,i,x,y+h/2,z,.025,h,.025);put(hd,i,x,y+h,z,.15,.07,.15,a);hd.setColorAt(i,_k.setHex(col));put(ct,i,x,y+h+.03,z,.06,.06,.06);i++;}}
+    st.instanceMatrix.needsUpdate=hd.instanceMatrix.needsUpdate=ct.instanceMatrix.needsUpdate=true;if(hd.instanceColor)hd.instanceColor.needsUpdate=true;};
+  flowers(0,{x:0,z:30,a:3,b:42},64,[0xff7fb0,0xffffff,0xffd84a,0xb57bff,0xff5f5f,0x7ad0ff],.4);
+  flowers(2,{x:S3.x,z:S3.z,a:6,b:30},40,[0xff5f8f,0xffd23c,0xffffff,0xff8a3c,0x9b6bff],1.3);
+  // Pulau Senja: labu dan tumpukan daun gugur
+  {const ps=sample({x:S2.x,z:S2.z,a:5,b:31},46,.9,2.6,1),lb=inst(SPH,ps.length,0xf08a2c),tg=inst(CYL,ps.length,0x5a7a2c);ps.forEach((p,i)=>{const k=.32+((i*7)%5)*.07;put(lb,i,p.x,p.y+k*.7,p.z,k,k*.75,k,i);put(tg,i,p.x,p.y+k*1.5,p.z,.05,.18,.05);});lb.instanceMatrix.needsUpdate=tg.instanceMatrix.needsUpdate=true;
+    const ls=sample({x:S2.x,z:S2.z,a:4,b:32},150,2.2,1.1,1),lv=inst(SPH,ls.length,0xffffff);ls.forEach((p,i)=>{put(lv,i,p.x,p.y+.04,p.z,.5+((i*3)%5)*.14,.05,.4+((i*7)%4)*.13,i*1.3);lv.setColorAt(i,_k.setHex([0xe8a13a,0xd9622b,0xc23b22,0xf2c14e][i%4]));});lv.instanceMatrix.needsUpdate=true;if(lv.instanceColor)lv.instanceColor.needsUpdate=true;}
+  // Pulau Pesta: gerombol balon terikat
+  {const ps=sample({x:S3.x,z:S3.z,a:8,b:28},16,2.6,7,2),N=ps.length*3,bl=inst(SPH,N,0xffffff),tl=inst(CYL,N,0xf4f0ff);let i=0;for(const p of ps)for(let j=0;j<3;j++){const x=p.x+(j-1)*.42,h=2.6+j*.35+((i*5)%3)*.2;put(bl,i,x,p.y+h,p.z+(j%2)*.2,.34,.42,.34);bl.setColorAt(i,_k.setHex([0xff5f6d,0xffd23c,0x4cc9f0,0x9b6bff,0x5ee08a,0xff8ad0][i%6]));put(tl,i,x*.3+p.x*.7,p.y+h/2,p.z,.012,h,.012);i++;}
+    bl.instanceMatrix.needsUpdate=tl.instanceMatrix.needsUpdate=true;if(bl.instanceColor)bl.instanceColor.needsUpdate=true;}
+  // desa Embun: umbul-umbul di antara rumah
+  {const strings=[[-10,30,10,31],[10,31,15,42],[-10,30,-2,44],[15,42,-2,44]],per=13,N=strings.length*per,fl=inst(CONE,N,0xffffff);let i=0;
+    for(const s of strings)for(let j=0;j<per;j++){const u=(j+.5)/per,x=lerp(s[0],s[2],u),z=lerp(s[1],s[3],u),y=Math.max(terrainH(s[0],s[1]),terrainH(s[2],s[3]))+5.2-Math.sin(u*Math.PI)*.9;_o.position.set(x,y,z);_o.scale.set(.2,.42,.04);_o.rotation.set(Math.PI,Math.atan2(s[2]-s[0],s[3]-s[1])+Math.PI/2,0);_o.updateMatrix();fl.setMatrixAt(i,_o.matrix);fl.setColorAt(i,_k.setHex([0xff5f6d,0xffd23c,0x4cc9f0,0x7be36a,0xb57bff][i%5]));i++;}
+    fl.instanceMatrix.needsUpdate=true;if(fl.instanceColor)fl.instanceColor.needsUpdate=true;}
+  // kelopak, daun, atau konfeti yang melayang di sekitar kamera
+  {const n=HIAS.n=90,a=new Float32Array(n*3),c=new Float32Array(n*3),g=new THREE.BufferGeometry();for(let i=0;i<n;i++){a[i*3]=rand(-18,18);a[i*3+1]=rand(0,14);a[i*3+2]=rand(-18,18);}
+    g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));HIAS.pts=new THREE.Points(g,new THREE.PointsMaterial({size:.34,map:softTex,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));HIAS.pts.frustumCulled=false;HIAS.pts.userData.nolod=true;scene.add(HIAS.pts);HIAS.col=c;}
+  // kupu-kupu
+  for(let i=0;i<9;i++){const g=new THREE.Group(),c=[0xffd23c,0xff8ad0,0x7ad0ff,0xffffff,0xff8a3c][i%5],m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}),w1=new THREE.Mesh(new THREE.CircleGeometry(.17,7),m),w2=new THREE.Mesh(new THREE.CircleGeometry(.17,7),m);
+    w1.position.x=-.15;w2.position.x=.15;w1.rotation.x=w2.rotation.x=-Math.PI/2;const p1=new THREE.Group(),p2=new THREE.Group();p1.add(w1);p2.add(w2);g.add(p1,p2);g.userData.nolod=true;scene.add(g);HIAS.bf.push({g,p1,p2,ox:rand(-11,11),oz:rand(-11,11),ph:rand(0,6),cx:0,cz:0});}
+})();
+function updHias(dt){const H=HIAS;if(!H.pts)return;const il=isleNow(),on=il<3&&state==='play';H.pts.visible=on&&rain<.3;const day=nightK<.5;for(const b of H.bf)b.g.visible=on&&day&&il!==1&&rain<.3;if(!on)return;
+  if(il!==H.il){H.il=il;const cs=[[0xffc0d8,0xffffff,0xffe0ee],[0xe8a13a,0xd9622b,0xf2c14e],[0xff5f6d,0xffd23c,0x4cc9f0,0x9b6bff,0x5ee08a]][il],k=new THREE.Color();for(let i=0;i<H.n;i++){k.setHex(cs[i%cs.length]);H.col[i*3]=k.r;H.col[i*3+1]=k.g;H.col[i*3+2]=k.b;}H.pts.geometry.attributes.color.needsUpdate=true;H.pts.material.size=il===1?.42:.3;}
+  const a=H.pts.geometry.attributes.position.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,v=[.7,1.5,1.9][il],w=(q,c)=>((q-c)%36+36)%36-18+c;
+  for(let i=0;i<H.n;i++){const o=i*3;a[o+1]-=dt*v*(.7+(i%5)*.15);a[o]+=Math.sin(T0*.9+i)*dt*.8;a[o+2]+=Math.cos(T0*.7+i*1.3)*dt*.6;a[o]=w(a[o],cx);a[o+2]=w(a[o+2],cz);if(a[o+1]<cy-5)a[o+1]+=15;if(a[o+1]>cy+10)a[o+1]-=15;}
+  H.pts.geometry.attributes.position.needsUpdate=true;
+  if(day&&il!==1)for(const b of H.bf){if(Math.hypot(b.cx-P.x,b.cz-P.z)>26){b.cx=P.x+b.ox;b.cz=P.z+b.oz;}const t=T0*.5+b.ph,x=b.cx+Math.sin(t)*3.2+Math.sin(t*2.3)*1.1,z=b.cz+Math.cos(t*.8)*3.2,y=Math.max(terrainH(x,z),.3)+1+Math.sin(t*3.1)*.5;
+      b.g.rotation.y=Math.atan2(x-b.g.position.x,z-b.g.position.z);b.g.position.set(x,y,z);const f=Math.sin(T0*16+b.ph)*.9;b.p1.rotation.z=f;b.p2.rotation.z=-f;}}
 
 function kidAct(){if(kid.ride)return kid.offAct;let b=null,bd=1e9;for(const a of kid.acts){if(!a.ok())continue;const d=Math.hypot(a.o.x-P.x,a.o.z-P.z);if(d<a.r&&d<bd){bd=d;b=a;}}return b;}
 function kidOn(k,b){kid.ride=k;kid.rb=b;sfx.check();burst(P.x,P.y+.6,P.z,8,0xffffff,3,.1);
@@ -2204,7 +2302,8 @@ function kidAnim(dt){const m=popo;
   ar.visible=on;if(kid.pulse>0)kid.pulse-=dt;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
-function goal(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
+function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:g;}
+function goalBase(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
   if(P.z<-700)return bulGoal();
   if(P.x>120)return P.z<-230?stGoal():P.z<-90?kopGoal():skyGoal();
   if(!kid.ride&&P.x<-112)return pestaGoal();
@@ -2790,7 +2889,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 function step(dt){
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -2874,7 +2973,7 @@ requestAnimationFrame(frame);
 try{if(window.top===window&&location.protocol==='https:'){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);const i=document.createElement('link');i.rel='apple-touch-icon';i.href='icons/apple-touch-icon.png';document.head.appendChild(i);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
 

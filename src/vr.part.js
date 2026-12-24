@@ -78,7 +78,7 @@ function vrLeave(){const c=document.body.classList;c.remove('roket','vrm','vr-se
   const f=$('rkFire');f.innerHTML='\u{1FAE7}<i>TEMBAK</i>';f.setAttribute('aria-label','Tembak gelembung');$('rkBig').style.display='none';$('rkMsg').classList.remove('on');$('rkAim').classList.remove('hot');
   try{if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(0);}catch(e){}VR.scene=null;hud();}
 function vrExit(){if(state!=='vr')return;const m=VRM[VR.k],p=vrSave()[VR.k]||0;vrLeave();toast(p>0&&p<3?m.n+': babak '+p+' sudah tersimpan. Lanjutkan kapan saja lewat tombol peta.':'Kamu keluar dari '+m.n+'. Coba lagi kapan saja lewat tombol peta ya!',3.5);}
-function vrWin(){const V=VR,sv=vrSave(),first=(sv[V.k]||0)<=V.s,c=first?6:2;if(first)sv[V.k]=V.s+1;save.coins+=c;persist();V.ph=2;V.pt=0;try{sfx.win();}catch(e){}buzz([60,50,60,50,160]);
+function vrWin(){const V=VR,sv=vrSave(),first=(sv[V.k]||0)<=V.s,c=first?6:2;if(first)sv[V.k]=V.s+1;sv['n'+V.k]=(sv['n'+V.k]||0)+1;save.coins+=c;persist();V.ph=2;V.pt=0;try{sfx.win();}catch(e){}buzz([60,50,60,50,160]);
   vrBig(V.s>=2?'Misi tamat! +'+c+' koin':'Babak selesai! +'+c+' koin',2.6);vrUi();}
 function vrMark(o){const V=VR;if(o.got||o.lock)return false;o.got=true;
   if(V.k==='selam'){if(o.kind==='kunci'){o.g.visible=false;vrFx(o.g.position);V.got++;buzz(50);try{sfx.star();}catch(e){}vrMsg(V.got>=3?'Tiga kunci lengkap! Sekarang buka petinya.':'Kunci '+V.got+' dari 3 ketemu!',2.5);if(V.got>=3)V.objs[3].lock=false;}
