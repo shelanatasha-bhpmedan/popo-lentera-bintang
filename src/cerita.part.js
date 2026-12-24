@@ -34,7 +34,7 @@ function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0
   if(sv.s>=3){save.coins+=12;persist();CER.fw=10;CER.fwT=0;sfx.win();toast(D.e+' '+D.fin+' +20 koin',5.5);stkCheck();}
   else toast(D.e+' '+D.n+': babak '+sv.s+' selesai, +8 koin. Babak '+(sv.s+1)+': '+D.st[sv.s].t+'.',5);
   cerBuild(il);hud();}
-function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return null;const D=CERD[il],d=D.st[sv.s],h=D.e+' '+D.n+' '+(sv.s+1)+'/3: ';
+function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return null;const D=CERD[il],d=D.st[sv.s],h=D.n+' '+(sv.s+1)+'/3: ';
   if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,s:D.e+' '+sv.g.length+'/'+d.n,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
   if(d.k==='kejar'){const k=CER.kil;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
   if(d.k==='datang'){const b=CER.bea;return{e:D.e,s:D.e+' babak 3',t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
