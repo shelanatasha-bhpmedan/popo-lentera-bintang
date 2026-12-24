@@ -167,9 +167,20 @@ function bulWave(){const B=BUL,b=bulSave();if(B.wave>0)return;B.wave=Math.min(3,
     B.pad={x:px,z:pz};const h=terrainH(px,pz);const pd=part(CYL,0x8a8f9f,px,h+.08,pz,2.3,.16,2.3);pd.castShadow=false;pd.receiveShadow=true;scene.add(pd);mkRocket(px,h+.1,pz,1);circles.push({x:px,z:pz,r:1.15,top:h+6});
     kid.acts.push({label:'Terbang ke Bulan',r:3.4,o:B.pad,ok:()=>!kid.ride&&!onBul()&&P.x<120&&P.x>-112&&P.z<118,fn:()=>rkStart('bulan')});}
   // markas dan lampu bintang
-  {const bx=B.base.x,bz=B.base.z;const dome=part(SPH,new THREE.MeshLambertMaterial({color:0xe9f4ff,transparent:true,opacity:.55}),bx-5,BY,bz-4,3.4,3.4,3.4);dome.castShadow=false;scene.add(dome);scene.add(part(CYL,0x9aa0b4,bx-5,BY+.15,bz-4,3.6,.3,3.6));circles.push({x:bx-5,z:bz-4,r:3.4,top:BY+3.4});
+  {const bx=B.base.x,bz=B.base.z;const dome=part(SPH,new THREE.MeshLambertMaterial({color:0xe9f4ff,transparent:true,opacity:.55}),bx-5,BY,bz-4,3.4,3.4,3.4);dome.castShadow=false;scene.add(dome);const dsk=part(CYL,0x9aa0b4,bx-5,BY+.15,bz-4,3.6,.3,3.6);scene.add(dsk);B.dome=[dome,dsk];circles.push({x:bx-5,z:bz-4,r:3.4,top:BY+3.4});
     scene.add(part(CYL,0x9aa0b4,bx,BY+1.1,bz,.14,2.2,.14));const lm=part(ICO,new THREE.MeshBasicMaterial({color:0xffe27a}),bx,BY+2.6,bz,.5,.5,.5);scene.add(lm);B.lamp=lm;const pl=new THREE.PointLight(0xffe2a0,.9,26);pl.position.set(bx,BY+2.8,bz);scene.add(pl);circles.push({x:bx,z:bz,r:.3,top:BY+2.2});
     kid.acts.push({label:'Jaga markas',r:3.2,o:B.base,ok:()=>!kid.ride&&onBul()&&B.wave===0&&bulSave().w<3&&bulSave().eg.length>=3,fn:()=>bulWave()});}
+  // markas bulan dari model 3D siap pakai (CC0, lihat MODELS.md): dimuat saat Popo tiba, bentuk lama tetap kalau gagal
+  B.deco=P=>{if(B.decoOn)return;B.decoOn=1;const inst={},I=(k,x,z,s,ry,rad)=>{(inst[k]||(inst[k]=[])).push([X+x,BY,Z+z,s,ry||0]);if(rad)circles.push({x:X+x,z:Z+z,r:rad,top:BY+6});};
+    B.dome[0].visible=false;mdl(P,'basemodule_A',X-5,BY,Z-8,3,.4);I('solarpanel',-10.6,-5.4,3.2,1.2,1.1);I('solarpanel',-11.4,-8.6,3.2,1.5,1.1);I('solarpanel',-10.4,-11.8,3.2,1.9,1.1);
+    I('basemodule_garage',7,-13,2.7,-.5,3.1);I('spacetruck_large',11.6,-9.2,3.6,.9,1.5);I('cargo_A_stacked',-9.5,-.5,1.7,.3,1.1);I('cargo_B_stacked',-11.6,1.4,1.7,1,1.1);I('containers_A',-8.2,1.9,2.6,.6);I('lights',4.2,-7.5,2.4,0,.6);
+    {const lp=mdl(P,'landingpad_large',B.rk.x,BY,B.rk.z,1,0);lp.scale.set(2.3,.3,2.3);lp.castShadow=false;}
+    I('lander_base',-34,-30,4.2,.3,3);{const l=mdl(P,'lander_A',X-34,BY+2.1,Z-30,4.2,.3);l.userData.nolod=1;}
+    I('drill_structure',48,22,4,.2,3.7);I('structure_tall',20,57,4,.6,3.7);I('cargodepot_A',-30,53,3.1,2.2,3.3);I('spacetruck',-25,49.5,3.6,.4,1.3);
+    I('windturbine_tall',-50,-40,3.6,.5,1);I('windturbine_tall',-57,-33,3.6,.9,1);I('windturbine_tall',-44,-47,3.6,.2,1);
+    [[60,-52],[-61,10],[56,52],[-58,-58],[2,-62],[-20,62],[62,8]].forEach((q,i)=>I('rocks_B',q[0],q[1],5+(i%3),i*1.1,4.4));
+    let s=31;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<34;i++){const a=r()*6.283,d=9+r()*54;I(i%4===0?'rocks_A':i%2?'rock_A':'rock_B',Math.cos(a)*d,Math.sin(a)*d,i%4===0?2.2:1.6+r()*2,r()*6);}
+    for(const k in inst)mdlInst(P,k,inst[k]);};
   // batu bulan dan telur alien
   const RP=[[10,14],[-20,-8],[26,6],[-34,22],[18,-26],[-12,-36],[40,-12],[-44,-18]],GEM=new THREE.MeshPhongMaterial({color:0x6fe6ff,emissive:0x1f7f9f,shininess:80});
   RP.forEach((p,i)=>{const m=part(ICO,GEM,X+p[0],BY+.75,Z+p[1],.42,.6,.42);m.castShadow=false;scene.add(m);B.rocks.push({i,x:X+p[0],z:Z+p[1],m,got:false});});
@@ -191,7 +202,7 @@ function bulWave(){const B=BUL,b=bulSave();if(B.wave>0)return;B.wave=Math.min(3,
 function bulSky(){// dipanggil di akhir updSky saat Popo di Bulan
   scene.fog.color.setHex(0x05060d);scene.background.setHex(0x05060d);scene.fog.far=420;hemi.intensity=.34;hemi.color.setHex(0xcfd6ff);sun.intensity=.95;sun.color.setHex(0xffffff);skyStars.material.opacity=0;popoL.intensity=.25;rainM.visible=false;if(popoG)popoG.material.opacity=0;}
 function updBul(dt){const B=BUL,on=onBul();
-  if(on!==B.sk){B.sk=on;{const e=$('pcJ');if(e)e.textContent=on?'tembak gelembung':'putar ekor';}sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
+  if(on!==B.sk){B.sk=on;if(on&&B.deco)mdlLoad('bulan',B.deco);{const e=$('pcJ');if(e)e.textContent=on?'tembak gelembung':'putar ekor';}sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
     if(on){const b=bulSave();for(const q of B.rocks){q.got=b.rk.indexOf(q.i)>=0;q.m.visible=!q.got;}for(const q of B.eggs){q.got=b.eg.indexOf(q.i)>=0;q.g.visible=!q.got;B.pets[q.i].on=q.got;B.pets[q.i].g.visible=q.got;}B.flag.visible=B.flag2.visible=!!b.fl;
       const t=plTex('bumi-foto');if(t&&!B.earth.material.map){B.earth.material.map=t;B.earth.material.color.setHex(0xffffff);B.earth.material.needsUpdate=true;}}
     else{B.wave=0;for(const a of B.al){a.on=false;a.g.visible=false;}for(const p of B.pets)p.g.visible=false;}}
