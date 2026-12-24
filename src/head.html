@@ -254,6 +254,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #bAtk{width:76px;height:76px;right:124px;bottom:22px}#bDash{width:76px;height:76px;right:66px;bottom:112px}
 .ab::before{inset:-8px}.ab.on{transform:scale(.9);filter:brightness(1.18)}
 .ab,#joy,#btns,#rkFire{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@media (orientation:portrait) and (max-width:520px){#bAtk{right:8px;bottom:122px}#bDash{right:96px;bottom:96px}}
+/* tombol kokpit roket dan misi VR */
+#rkFire{width:118px;height:118px}#rkFire::before{content:'';position:absolute;inset:-12px;border-radius:50%}
+@media (orientation:landscape) and (max-height:520px){.rkO{width:56px;height:56px;font-size:21px;border-radius:16px}.rkO i{font-size:10px}#rkOpt{gap:8px}#rkTop{left:calc(276px + env(safe-area-inset-left))}}
+.rkO{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.rkO::before{content:'';position:absolute;inset:-4px}
+#tkC{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
