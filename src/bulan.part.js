@@ -27,7 +27,7 @@ function plTex(n){if(PTEX[n]!==undefined)return PTEX[n];let t=null;try{t=new THR
 
 // ================= terbang dengan roket (pandangan dari dalam kokpit)
 const RK={on:false,scene:null,cam:null,t:0,ph:0,dest:'bulan',from:'bumi',al:[],pop:0,need:8,lx:0,ly:0,tx:0,ty:0,gx:0,gy:0,g0:null,sh:0,cd:0,spT:0,goo:0,planet:null,ring:null,stars:null,streak:null,bub:[],drag:null,mouse:false,done:null,side:null};
-const RMX=.62,RMY=.36;
+const RMX=.62,RMY=.36,GY={o:null};
 function rkInit(){if(RK.scene)return;const s=RK.scene=new THREE.Scene();s.background=new THREE.Color(0x03030c);
   RK.cam=new THREE.PerspectiveCamera(70,(window.innerWidth||800)/(window.innerHeight||600),.5,3000);
   s.add(new THREE.AmbientLight(0x5a6080,.75));const d=new THREE.DirectionalLight(0xffffff,1.05);d.position.set(-60,50,80);s.add(d);
@@ -50,8 +50,8 @@ function rkUi(){const R=RK,p=PLN[R.dest];$('rkDest').textContent=p.e+' '+p.n;$('
   const k=R.ph===0?0:R.ph===1?Math.min(1,R.pop/R.need)*.8:R.ph===2?.8+.2*Math.min(1,R.pt/3.6):1;$('rkFill').style.width=(k*100).toFixed(0)+'%';$('rkShip').style.left=(k*100).toFixed(0)+'%';
   const o=bulSave().o;$('rkV').classList.toggle('off',!o.g);$('rkS').classList.toggle('off',!o.s);$('rkM').classList.toggle('off',!o.m);}
 function rkMsg(t,secs){const e=$('rkMsg');e.textContent=t;e.classList.add('on');RK.mT=secs||3;}
-function rkStart(dest,done){if(state!=='play')return;kidOff(true);if(racing)endRace(false);rkInit();const R=RK;
-  R.from=onBul()?'bulan':'bumi';R.dest=dest;R.done=done||null;R.need=PLN[dest].need;R.pop=0;R.t=0;R.ph=0;R.pt=0;R.lx=R.ly=R.tx=R.ty=0;R.g0=null;R.sh=0;R.cd=0;R.spT=1.2;R.goo=0;R.cdN=-1;
+function rkStart(dest,done){if(state!=='play')return;if(touchUI&&!bulSave().o.ma){vrAsk(()=>rkStart(dest,done));return;}kidOff(true);if(racing)endRace(false);rkInit();const R=RK;
+  R.from=onBul()?'bulan':'bumi';R.dest=dest;R.done=done||null;R.need=PLN[dest].need;R.pop=0;R.t=0;R.ph=0;R.pt=0;R.lx=R.ly=R.tx=R.ty=0;GY.o=null;R.sh=0;R.cd=0;R.spT=1.2;R.goo=0;R.cdN=-1;
   for(const a of R.al)R.scene.remove(a.g);R.al.length=0;for(const b of R.bub)b.m.visible=false;for(const f of R.fx)f.m.visible=false;
   rkPlanet(dest);for(const q in keys)keys[q]=false;state='roket';show(null);document.body.classList.add('roket');$('rkGoo').style.opacity=0;rkUi();
   rkMsg(touchUI?'Geser layar buat melihat sekeliling. Ketuk tombol gelembung buat mengusir alien!':'Gerakkan mouse buat membidik. Klik atau tekan Spasi buat menembak gelembung!',6);
@@ -109,15 +109,14 @@ function rkStep(dt){const R=RK,C=R.cam,o=bulSave().o;R.t+=dt;if(R.cd>0)R.cd-=dt;
   r.addEventListener('pointerdown',e=>{if(state!=='roket')return;audioInit();if(e.pointerType==='touch'&&!touchUI)setTouch(true);if(e.target&&e.target.closest&&e.target.closest('button'))return;e.preventDefault();RK.drag={id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType==='mouse')rkFire();});
   r.addEventListener('pointermove',e=>{if(state!=='roket')return;const R=RK;if(e.pointerType==='mouse'){const W=window.innerWidth||800,H=window.innerHeight||600;R.tx=clamp((e.clientX/W-.5)*2.3*RMX,-RMX,RMX);R.ty=clamp(-(e.clientY/H-.5)*2.3*RMY,-RMY,RMY);}else if(R.drag&&e.pointerId===R.drag.id){R.tx=clamp(R.tx+(e.clientX-R.drag.x)*.0045,-RMX,RMX);R.ty=clamp(R.ty-(e.clientY-R.drag.y)*.0045,-RMY,RMY);R.drag.x=e.clientX;R.drag.y=e.clientY;}});
   const up=e=>{if(RK.drag&&e.pointerId===RK.drag.id)RK.drag=null;};r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
-  $('rkFire').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();rkFire();});
-  $('rkHome').onclick=()=>{sfx.tap();rkAbort();};
-  const tog=k=>{const o=bulSave().o;o[k]=o[k]?0:1;persist();sfx.tap();rkUi();return o[k];};
+  $('rkFire').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();if(state==='vr')vrFire();else rkFire();});
+  $('rkHome').onclick=()=>{sfx.tap();if(state==='vr')vrExit();else rkAbort();};
+  const tog=k=>{const o=bulSave().o;o[k]=o[k]?0:1;if(k==='m')o.ma=1;persist();sfx.tap();(state==='vr'?vrUi:rkUi)();return o[k];};
   $('rkV').onclick=()=>{if(tog('g'))buzz(80);rkMsg(bulSave().o.g?'Getaran nyala. Getaran hanya terasa di HP Android.':'Getaran mati.',2.5);};
   $('rkS').onclick=()=>{rkMsg(tog('s')?'Guncangan layar nyala.':'Guncangan layar mati.',2);};
-  $('rkM').onclick=()=>{const on=tog('m');RK.g0=null;if(on){try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}}rkMsg(on?'Miringkan HP buat melihat sekeliling, seperti kacamata VR.':'Mode miring mati.',3);};
-  window.addEventListener('deviceorientation',e=>{if(state!=='roket'||e.beta===null||e.gamma===null)return;const R=RK;let an=0;try{an=(window.screen&&screen.orientation&&screen.orientation.angle)||window.orientation||0;}catch(_){}
-    let a,b;if(an===90){a=e.beta;b=-e.gamma;}else if(an===270||an===-90){a=-e.beta;b=e.gamma;}else{a=e.gamma;b=e.beta;}
-    if(!R.g0)R.g0={a,b};let da=a-R.g0.a,db=b-R.g0.b;if(da>180)da-=360;if(da<-180)da+=360;R.gx=clamp(da/38,-1,1)*RMX;R.gy=clamp(-db/38,-1,1)*RMY;});
+  $('rkM').onclick=()=>{const on=tog('m');GY.o=null;if(on){try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}}rkMsg(on?'Miringkan HP buat melihat sekeliling, seperti kacamata VR.':'Mode miring mati.',3);};
+  window.addEventListener('deviceorientation',e=>{if((state!=='roket'&&state!=='vr')||e.beta===null||e.gamma===null)return;const d=tiltDir(e.alpha||0,e.beta,e.gamma);if(!GY.o)GY.o=d;
+    let dy=d.yaw-GY.o.yaw;if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;const dp=d.pit-GY.o.pit;RK.gx=clamp(dy,-RMX,RMX);RK.gy=clamp(dp,-RMY,RMY);VR.gx=dy;VR.gy=dp;});
   window.addEventListener('keydown',e=>{if(state==='roket'){if(e.key==='Escape')rkAbort();}else if(state==='rkcard'&&(e.key==='Enter'||e.key===' '))$('rkCardOk').click();});
   $('rkCardOk').onclick=()=>{sfx.tap();rkCardClose();};
   $('rkPickX').onclick=()=>{sfx.tap();state='play';show(null);};
