@@ -11,7 +11,7 @@ function skinOwn(){if(!save.skins)save.skins=['asli'];if(save.skins.indexOf('asl
 function applySkin(){skinOwn();const s=SKINS.find(q=>q.id===save.skin)||SKINS[0];for(let k=0;k<3;k++)for(const m of skinM[k])m.color.setHex(s.col[k]);
   skJ=s.id==='salju'?1.2:1;skR=s.id==='kilat'?1.22:1;skN=s.id==='malam'?3:2;skM=s.id==='daun'?3.2:1;skB=s.id==='pelangi';}
 function renderSkins(){const own=skinOwn();$('skinCoins').textContent='Koinmu: '+save.coins;let h='';for(const s of SKINS){const o=own.indexOf(s.id)>=0,on=(save.skin||'asli')===s.id;
-    h+='<button class="it'+(o?' own':'')+(on?' on':'')+'" data-id="'+s.id+'"><i style="background:'+s.c+'"></i><span>'+s.n+'<small>Skill: '+s.sk+'</small><small><b>'+(on?'Sedang dipakai':o?'Punya. Ketuk buat pakai':'Beli '+s.p+' koin')+'</b></small></span></button>';}$('skinGrid').innerHTML=h;}
+    h+='<button class="it'+(o?' own':'')+(on?' on':'')+'" data-id="'+s.id+'"><i style="background:'+s.c+'">'+({asli:'\u2B50',salju:'\u2744\uFE0F',kilat:'\u26A1',daun:'\u{1F343}',malam:'\u{1F319}',pelangi:'\u{1F308}'}[s.id]||'\u{1F43E}')+'</i><span>'+s.n+'<small>Skill: '+s.sk+'</small><small><b>'+(on?'Sedang dipakai':o?'Punya. Ketuk buat pakai':'Beli '+s.p+' koin')+'</b></small></span></button>';}$('skinGrid').innerHTML=h;}
 function skinClick(id){const s=SKINS.find(q=>q.id===id);if(!s)return;const own=skinOwn();
   if(own.indexOf(id)<0){if(save.coins<s.p){toast('Koinmu belum cukup. Kurang '+(s.p-save.coins)+' koin.',2.6);sfx.hurt();return;}save.coins-=s.p;own.push(id);sfx.star();toast('Skin baru: '+s.n+'! Skill: '+s.sk+'.',3.5);}else sfx.tap();
   save.skin=id;persist();applySkin();renderSkins();hud();stkCheck();}

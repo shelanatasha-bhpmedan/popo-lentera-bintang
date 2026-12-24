@@ -73,7 +73,21 @@ body.roket #hud,body.roket #topR,body.roket #btns,body.roket #joy,body.roket #pc
 #rkGoo{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 30% 35%,rgba(140,230,90,.9) 0 9%,transparent 10%),radial-gradient(circle at 62% 52%,rgba(140,230,90,.9) 0 13%,transparent 14%),radial-gradient(circle at 45% 70%,rgba(120,215,80,.85) 0 7%,transparent 8%),radial-gradient(circle at 74% 28%,rgba(120,215,80,.85) 0 6%,transparent 7%)}
 #rkCred{position:absolute;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.55);pointer-events:none}
 @media (max-height:480px){.rkO{width:54px;height:54px;font-size:21px}#rkFire{width:104px;height:104px}#rkTop{font-size:15px}#rkMsg{font-size:14px;top:calc(56px + env(safe-area-inset-top))}}
-@media (prefers-reduced-motion:reduce){#rkFire,.rkG::after{animation:none}}
+#rkDash{background:linear-gradient(#3d4678,#232a52 36%,#141830);box-shadow:inset 0 12px 0 rgba(255,255,255,.07),inset 0 -34px 44px rgba(0,0,0,.4);gap:3.4vw}
+#rkDash::before{content:'';position:absolute;left:0;right:0;top:5px;height:10px;background:radial-gradient(circle,#9aa5dc 0 2.5px,transparent 3px) 0 0/48px 10px repeat-x;opacity:.75}
+.rkG{width:min(13vh,84px);height:min(13vh,84px);background:radial-gradient(circle,#0c1024 0 50%,transparent 51%),repeating-conic-gradient(from -3deg,#dfe5ff 0 6deg,#0c1024 6deg 30deg);border:4px solid #7a86c8;box-shadow:0 4px 0 #0a0d1c,inset 0 0 12px #000}
+.rkG::before{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#cfd6ff;z-index:1}
+.rkL i{width:14px;height:14px;animation:rkBl 3.2s ease-in-out infinite}.rkL i:nth-child(2){animation-delay:1s}.rkL i:nth-child(3){animation-delay:2s}@keyframes rkBl{0%,100%{opacity:1}50%{opacity:.45}}
+.rkS{width:min(21vh,136px);height:min(13vh,84px);border-radius:12px;border:4px solid #7a86c8;box-shadow:0 4px 0 #0a0d1c,inset 0 0 14px #000;position:relative;overflow:hidden;background:linear-gradient(rgba(120,255,190,.16) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,rgba(120,255,190,.16) 1px,transparent 1px) 0 0/12.5% 100%,radial-gradient(circle at 50% 100%,#0f5a44,#052018)}
+.rkS::before{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#8dffc8;box-shadow:-28px -30px 0 -3px #8dffc8,34px -44px 0 -4px #ffe27a}
+.rkS::after{content:'';position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,transparent,rgba(140,255,200,.28));animation:rkSw 5s linear infinite}@keyframes rkSw{to{left:100%}}
+.rkW{display:grid;grid-template-columns:repeat(2,auto);gap:8px}.rkW i{width:22px;height:12px;border-radius:7px;background:#0c1024;border:2px solid #7a86c8;position:relative}.rkW i::after{content:'';position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#ff7a59}.rkW i:nth-child(2n)::after{left:auto;right:1px;background:#5cc46a}
+body.vr-selam .rkG,body.vr-selam .rkS,body.vr-selam .rkW i{border-color:#e0b040}body.vr-selam #rkDash::before{background-image:radial-gradient(circle,#e0b040 0 2.5px,transparent 3px)}
+body.vr-selam #rkWin::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(104deg,rgba(255,255,255,.075) 0 3%,transparent 3% 11%),linear-gradient(rgba(255,255,255,.14),transparent 45%,rgba(0,20,60,.3))}
+.it i{width:40px!important;height:40px!important;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:21px;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.16),0 2px 0 rgba(0,0,0,.12)}
+@media (max-height:420px){.rkW{display:none}}
+@media (prefers-reduced-motion:reduce){#rkFire,.rkG::after,.rkL i,.rkS::after{animation:none}}
+
 /* ---------- petunjuk tombol PC */
 kbd.k{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:14px;box-shadow:0 3px 0 #cfc6e2;margin:0 2px}
 #pcKeys{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:none;align-items:center;gap:10px;border-radius:999px;padding:6px 8px 7px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -234,7 +248,7 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
 <div id="combo"></div>
 <div id="prompt"><kbd id="promptK">E</kbd><span id="promptT">Ngobrol</span></div>
 <div id="pcKeys" class="glass" role="button" aria-label="Tombol di PC"><span><span class="nw"><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd></span> jalan</span><span><kbd class="k">Spasi</kbd> lompat</span><span class="x"><kbd class="k">Shift</kbd> lari</span><span class="x"><kbd class="k">J</kbd> <span id="pcJ">putar ekor</span></span><span class="x"><kbd class="k">E</kbd> ngobrol</span><span class="x"><span class="nw"><kbd class="k">Q</kbd><kbd class="k">R</kbd></span> kamera</span><i>⌨ Semua tombol</i></div>
-<div id="rk"><div id="rkFrame"><div id="rkWin"></div><div id="rkDash"><div class="rkG"></div><div class="rkG"></div><div class="rkL"><i></i><i></i><i></i></div><div class="rkG"></div></div></div>
+<div id="rk"><div id="rkFrame"><div id="rkWin"></div><div id="rkDash"><div class="rkG"></div><div class="rkG"></div><div class="rkL"><i></i><i></i><i></i></div><div class="rkG"></div><div class="rkS"></div><div class="rkW"><i></i><i></i><i></i><i></i></div></div></div>
 <div id="rkGoo"></div><div id="rkAim"></div><div id="rkBig"></div>
 <div id="rkTop" class="glass"><span id="rkDest"></span><div id="rkBar"><div id="rkFill"></div><i id="rkShip">🚀</i></div><span id="rkCnt"></span></div>
 <div id="rkOpt"><button class="rkO" id="rkHome" aria-label="Keluar dari roket"><span>🏠</span><i>Keluar</i></button><button class="rkO" id="rkV" aria-label="Getaran"><span>📳</span><i>Getar</i></button><button class="rkO" id="rkS" aria-label="Guncangan layar"><span>🌀</span><i>Guncang</i></button><button class="rkO" id="rkM" aria-label="Miringkan HP"><span>📱</span><i>Miring</i></button></div>

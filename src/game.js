@@ -388,8 +388,11 @@ const OCT=new THREE.OctahedronGeometry(1,0),crysMat=shiny(0x66e0ff,0x1a7a9a);
 // --- pantai rahasia di utara
 function shoreR(a,h0){let r=58;while(r<76&&terrainH(Math.cos(a)*r,Math.sin(a)*r)>h0)r+=.25;return r;}
 function palm(x,z){const y=terrainH(x,z);palmAt(x,y,z,1);circles.push({x,z,r:.25,top:y+4});}
-function palmAt(x,y,z,sc){const g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283;g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(sc||1);let px=0,py=-.1;
-  for(let i=0;i<5;i++){const ln=.04+i*.05,r=.21-i*.018,sg=part(TRUNK,i%2?0x9a6836:0xb07c44,px+Math.sin(ln)*.36,py+Math.cos(ln)*.36,0,r,.76,r,g);sg.rotation.z=-ln;px+=Math.sin(ln)*.72;py+=Math.cos(ln)*.72;}
+function palmAt(x,y,z,sc,simple){const g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283,nT=simple?3:5,sl=3.6/nT;g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(sc||1);let px=0,py=-.1;
+  for(let i=0;i<nT;i++){const ln=.04+i*(.2/(nT-1)),r=.21-i*(.072/(nT-1)),sg=part(TRUNK,i%2?0x9a6836:0xb07c44,px+Math.sin(ln)*sl/2,py+Math.cos(ln)*sl/2,0,r,sl+.04,r,g);sg.rotation.z=-ln;px+=Math.sin(ln)*sl;py+=Math.cos(ln)*sl;}
+  // versi ringan: daun satu potong dan hanya batang yang berbayang, untuk pulau yang ramai
+  if(simple){for(let i=0;i<7;i++){const c=i%2?0x3fae5a:0x56c46c,a=i*.898+.3,dn=i%2?.2:.42,l=part(SPH,c,px+Math.cos(a)*1.05,py+.05-dn*.55,Math.sin(a)*1.05,1.2,.06,.3,g);l.rotation.order='YZX';l.rotation.y=-a;l.rotation.z=-dn;l.castShadow=i%2===0;}
+    part(SPH,0x7a4a2a,px,py-.14,0,.24,.18,.24,g).castShadow=false;scene.add(g);return g;}
   for(let i=0;i<8;i++){const q=new THREE.Group();q.position.set(px,py+.05,0);q.rotation.y=i*.785+.3;g.add(q);const c=i%2?0x3fae5a:0x56c46c,up=i%2?.32:.12;
     const a1=part(SPH,c,.62,up*.6,0,.72,.06,.26,q);a1.rotation.z=up;a1.castShadow=false;const a2=part(SPH,c,1.55,up*.6-.32,0,.62,.05,.21,q);a2.rotation.z=-.62;}
   for(let i=0;i<3;i++)part(SPH,0x7a4a2a,px+Math.cos(i*2.1)*.16,py-.12,Math.sin(i*2.1)*.16,.15,.17,.15,g).castShadow=false;
@@ -958,7 +961,7 @@ function statText(){return 'Tamat '+pct()+'%'+(save.best?' · Rekor balap '+save
 const SC={syal:0x2ec4b6,merah:0xe2574c,ungu:0x8a6be0,emas:0xffc93c};
 const ITEMS=[{id:'syal',slot:'scarf',n:'Syal toska',p:0,c:'#2ec4b6'},{id:'merah',slot:'scarf',n:'Syal merah',p:8,c:'#e2574c'},{id:'ungu',slot:'scarf',n:'Syal ungu',p:8,c:'#8a6be0'},{id:'emas',slot:'scarf',n:'Syal emas',p:15,c:'#ffc93c'},{id:'topi',slot:'hat',n:'Topi jerami',p:20,c:'#e8c877'},{id:'mahkota',slot:'hat',n:'Mahkota',p:40,c:'#ffd84a'},{id:'kacamata',slot:'acc',n:'Kacamata keren',p:25,c:'#2a1b4a'},{id:'jubah',slot:'cape',n:'Jubah kristal',p:-1,c:'#66e0ff'}];
 function applyWear(){const w=save.wear;scarfMat.color.setHex(SC[w.scarf]||SC.syal);popo.hats.topi.visible=w.hat==='topi';popo.hats.mahkota.visible=w.hat==='mahkota';popo.hats.kacamata.visible=w.acc==='kacamata';popo.cape.visible=w.cape==='jubah';}
-function renderShop(){$('shopCoins').textContent='Koinmu: '+save.coins;let h='';for(const it of ITEMS){const own=save.own.indexOf(it.id)>=0,on=save.wear[it.slot]===it.id;h+='<button class="it'+(own?' own':it.p<0?' lock':'')+(on?' on':'')+'" data-id="'+it.id+'"><i style="background:'+it.c+'"></i><span>'+it.n+'<small>'+(on?'Dipakai':own?'Punya, ketuk buat pakai':it.p<0?'Hadiah 5 kristal gua':it.p+' koin')+'</small></span></button>';}$('shopGrid').innerHTML=h;}
+function renderShop(){$('shopCoins').textContent='Koinmu: '+save.coins;let h='';for(const it of ITEMS){const own=save.own.indexOf(it.id)>=0,on=save.wear[it.slot]===it.id;h+='<button class="it'+(own?' own':it.p<0?' lock':'')+(on?' on':'')+'" data-id="'+it.id+'"><i style="background:'+it.c+'">'+({scarf:'\u{1F9E3}',hat:it.id==='mahkota'?'\u{1F451}':'\u{1F452}',acc:'\u{1F576}\uFE0F',cape:'\u{1F48E}'}[it.slot]||'')+'</i><span>'+it.n+'<small>'+(on?'Dipakai':own?'Punya, ketuk buat pakai':it.p<0?'Hadiah 5 kristal gua':it.p+' koin')+'</small></span></button>';}$('shopGrid').innerHTML=h;}
 function shopClick(id){const it=ITEMS.find(q=>q.id===id);if(!it)return;const own=save.own.indexOf(id)>=0;
   if(!own){if(it.p<0){toast('Jubah ini hadiah kalau kamu bawa 5 kristal gua.',2.6);return;}if(save.coins<it.p){toast('Koinmu belum cukup. Kurang '+(it.p-save.coins)+' koin.',2.6);sfx.hurt();return;}save.coins-=it.p;save.own.push(id);sfx.star();}else sfx.tap();
   save.wear[it.slot]=(own&&save.wear[it.slot]===id&&it.slot!=='scarf')?'':id;persist();applyWear();renderShop();hud();}

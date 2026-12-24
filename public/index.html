@@ -74,7 +74,21 @@ body.roket #hud,body.roket #topR,body.roket #btns,body.roket #joy,body.roket #pc
 #rkGoo{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 30% 35%,rgba(140,230,90,.9) 0 9%,transparent 10%),radial-gradient(circle at 62% 52%,rgba(140,230,90,.9) 0 13%,transparent 14%),radial-gradient(circle at 45% 70%,rgba(120,215,80,.85) 0 7%,transparent 8%),radial-gradient(circle at 74% 28%,rgba(120,215,80,.85) 0 6%,transparent 7%)}
 #rkCred{position:absolute;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.55);pointer-events:none}
 @media (max-height:480px){.rkO{width:54px;height:54px;font-size:21px}#rkFire{width:104px;height:104px}#rkTop{font-size:15px}#rkMsg{font-size:14px;top:calc(56px + env(safe-area-inset-top))}}
-@media (prefers-reduced-motion:reduce){#rkFire,.rkG::after{animation:none}}
+#rkDash{background:linear-gradient(#3d4678,#232a52 36%,#141830);box-shadow:inset 0 12px 0 rgba(255,255,255,.07),inset 0 -34px 44px rgba(0,0,0,.4);gap:3.4vw}
+#rkDash::before{content:'';position:absolute;left:0;right:0;top:5px;height:10px;background:radial-gradient(circle,#9aa5dc 0 2.5px,transparent 3px) 0 0/48px 10px repeat-x;opacity:.75}
+.rkG{width:min(13vh,84px);height:min(13vh,84px);background:radial-gradient(circle,#0c1024 0 50%,transparent 51%),repeating-conic-gradient(from -3deg,#dfe5ff 0 6deg,#0c1024 6deg 30deg);border:4px solid #7a86c8;box-shadow:0 4px 0 #0a0d1c,inset 0 0 12px #000}
+.rkG::before{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#cfd6ff;z-index:1}
+.rkL i{width:14px;height:14px;animation:rkBl 3.2s ease-in-out infinite}.rkL i:nth-child(2){animation-delay:1s}.rkL i:nth-child(3){animation-delay:2s}@keyframes rkBl{0%,100%{opacity:1}50%{opacity:.45}}
+.rkS{width:min(21vh,136px);height:min(13vh,84px);border-radius:12px;border:4px solid #7a86c8;box-shadow:0 4px 0 #0a0d1c,inset 0 0 14px #000;position:relative;overflow:hidden;background:linear-gradient(rgba(120,255,190,.16) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,rgba(120,255,190,.16) 1px,transparent 1px) 0 0/12.5% 100%,radial-gradient(circle at 50% 100%,#0f5a44,#052018)}
+.rkS::before{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#8dffc8;box-shadow:-28px -30px 0 -3px #8dffc8,34px -44px 0 -4px #ffe27a}
+.rkS::after{content:'';position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,transparent,rgba(140,255,200,.28));animation:rkSw 5s linear infinite}@keyframes rkSw{to{left:100%}}
+.rkW{display:grid;grid-template-columns:repeat(2,auto);gap:8px}.rkW i{width:22px;height:12px;border-radius:7px;background:#0c1024;border:2px solid #7a86c8;position:relative}.rkW i::after{content:'';position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#ff7a59}.rkW i:nth-child(2n)::after{left:auto;right:1px;background:#5cc46a}
+body.vr-selam .rkG,body.vr-selam .rkS,body.vr-selam .rkW i{border-color:#e0b040}body.vr-selam #rkDash::before{background-image:radial-gradient(circle,#e0b040 0 2.5px,transparent 3px)}
+body.vr-selam #rkWin::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(104deg,rgba(255,255,255,.075) 0 3%,transparent 3% 11%),linear-gradient(rgba(255,255,255,.14),transparent 45%,rgba(0,20,60,.3))}
+.it i{width:40px!important;height:40px!important;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:21px;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.16),0 2px 0 rgba(0,0,0,.12)}
+@media (max-height:420px){.rkW{display:none}}
+@media (prefers-reduced-motion:reduce){#rkFire,.rkG::after,.rkL i,.rkS::after{animation:none}}
+
 /* ---------- petunjuk tombol PC */
 kbd.k{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:14px;box-shadow:0 3px 0 #cfc6e2;margin:0 2px}
 #pcKeys{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:none;align-items:center;gap:10px;border-radius:999px;padding:6px 8px 7px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -235,7 +249,7 @@ body.strace #toast{top:calc(62px + env(safe-area-inset-top))}
 <div id="combo"></div>
 <div id="prompt"><kbd id="promptK">E</kbd><span id="promptT">Ngobrol</span></div>
 <div id="pcKeys" class="glass" role="button" aria-label="Tombol di PC"><span><span class="nw"><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd></span> jalan</span><span><kbd class="k">Spasi</kbd> lompat</span><span class="x"><kbd class="k">Shift</kbd> lari</span><span class="x"><kbd class="k">J</kbd> <span id="pcJ">putar ekor</span></span><span class="x"><kbd class="k">E</kbd> ngobrol</span><span class="x"><span class="nw"><kbd class="k">Q</kbd><kbd class="k">R</kbd></span> kamera</span><i>⌨ Semua tombol</i></div>
-<div id="rk"><div id="rkFrame"><div id="rkWin"></div><div id="rkDash"><div class="rkG"></div><div class="rkG"></div><div class="rkL"><i></i><i></i><i></i></div><div class="rkG"></div></div></div>
+<div id="rk"><div id="rkFrame"><div id="rkWin"></div><div id="rkDash"><div class="rkG"></div><div class="rkG"></div><div class="rkL"><i></i><i></i><i></i></div><div class="rkG"></div><div class="rkS"></div><div class="rkW"><i></i><i></i><i></i><i></i></div></div></div>
 <div id="rkGoo"></div><div id="rkAim"></div><div id="rkBig"></div>
 <div id="rkTop" class="glass"><span id="rkDest"></span><div id="rkBar"><div id="rkFill"></div><i id="rkShip">🚀</i></div><span id="rkCnt"></span></div>
 <div id="rkOpt"><button class="rkO" id="rkHome" aria-label="Keluar dari roket"><span>🏠</span><i>Keluar</i></button><button class="rkO" id="rkV" aria-label="Getaran"><span>📳</span><i>Getar</i></button><button class="rkO" id="rkS" aria-label="Guncangan layar"><span>🌀</span><i>Guncang</i></button><button class="rkO" id="rkM" aria-label="Miringkan HP"><span>📱</span><i>Miring</i></button></div>
@@ -756,8 +770,11 @@ const OCT=new THREE.OctahedronGeometry(1,0),crysMat=shiny(0x66e0ff,0x1a7a9a);
 // --- pantai rahasia di utara
 function shoreR(a,h0){let r=58;while(r<76&&terrainH(Math.cos(a)*r,Math.sin(a)*r)>h0)r+=.25;return r;}
 function palm(x,z){const y=terrainH(x,z);palmAt(x,y,z,1);circles.push({x,z,r:.25,top:y+4});}
-function palmAt(x,y,z,sc){const g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283;g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(sc||1);let px=0,py=-.1;
-  for(let i=0;i<5;i++){const ln=.04+i*.05,r=.21-i*.018,sg=part(TRUNK,i%2?0x9a6836:0xb07c44,px+Math.sin(ln)*.36,py+Math.cos(ln)*.36,0,r,.76,r,g);sg.rotation.z=-ln;px+=Math.sin(ln)*.72;py+=Math.cos(ln)*.72;}
+function palmAt(x,y,z,sc,simple){const g=new THREE.Group(),yaw=(Math.abs(x*7.3+z*3.1))%6.283,nT=simple?3:5,sl=3.6/nT;g.position.set(x,y,z);g.rotation.y=yaw;g.scale.setScalar(sc||1);let px=0,py=-.1;
+  for(let i=0;i<nT;i++){const ln=.04+i*(.2/(nT-1)),r=.21-i*(.072/(nT-1)),sg=part(TRUNK,i%2?0x9a6836:0xb07c44,px+Math.sin(ln)*sl/2,py+Math.cos(ln)*sl/2,0,r,sl+.04,r,g);sg.rotation.z=-ln;px+=Math.sin(ln)*sl;py+=Math.cos(ln)*sl;}
+  // versi ringan: daun satu potong dan hanya batang yang berbayang, untuk pulau yang ramai
+  if(simple){for(let i=0;i<7;i++){const c=i%2?0x3fae5a:0x56c46c,a=i*.898+.3,dn=i%2?.2:.42,l=part(SPH,c,px+Math.cos(a)*1.05,py+.05-dn*.55,Math.sin(a)*1.05,1.2,.06,.3,g);l.rotation.order='YZX';l.rotation.y=-a;l.rotation.z=-dn;l.castShadow=i%2===0;}
+    part(SPH,0x7a4a2a,px,py-.14,0,.24,.18,.24,g).castShadow=false;scene.add(g);return g;}
   for(let i=0;i<8;i++){const q=new THREE.Group();q.position.set(px,py+.05,0);q.rotation.y=i*.785+.3;g.add(q);const c=i%2?0x3fae5a:0x56c46c,up=i%2?.32:.12;
     const a1=part(SPH,c,.62,up*.6,0,.72,.06,.26,q);a1.rotation.z=up;a1.castShadow=false;const a2=part(SPH,c,1.55,up*.6-.32,0,.62,.05,.21,q);a2.rotation.z=-.62;}
   for(let i=0;i<3;i++)part(SPH,0x7a4a2a,px+Math.cos(i*2.1)*.16,py-.12,Math.sin(i*2.1)*.16,.15,.17,.15,g).castShadow=false;
@@ -1177,7 +1194,7 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
   {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
   {const im=new THREE.InstancedMesh(CONE,new THREE.MeshLambertMaterial({color:0xffffff}),flags.length);flags.forEach((f,i)=>{im.setMatrixAt(i,f[0]);_col.setHex(f[1]);im.setColorAt(i,_col);});im.frustumCulled=false;scene.add(im);}
   // pohon kelapa sederhana
-  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;palmAt(x,y,z,1.25);circles.push({x,z,r:.35,top:y+4.4});});
+  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;palmAt(x,y,z,1.25,true);circles.push({x,z,r:.35,top:y+4.4});});
 })();
 function updPesta(dt){
   updBud(dt);if(P.x>-112)return;const stand=P.ground;
@@ -1646,7 +1663,7 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   // lumpur di bawah lintasan
   {const L=KOP.end-X+40,m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xa9744a,map:tclone(HT.dr,Math.round(L/7),5)}));m.position.set(X+L/2-20,6.3,Z);m.scale.set(L,.3,34);m.receiveShadow=true;m.userData.nolod=1;scene.add(m);for(let i=0;i<26;i++){const p=part(SPH,0x6f4526,X-10+i*(L/26),6.45,Z+(i%2?1:-1)*(5+(i*7)%9),1.6+(i%3)*.6,.12,1.2+(i%2)*.7);scene.add(p);}}
   // pohon kelapa dan bendera kecil hiasan
-  for(let i=0;i<12;i++){const x=X+8+i*24,z=Z+(i%2?12:-12),g=palmAt(x,6.4,z,1.45);g.userData.nolod=1;part(SPH,i%2?0x5aa64a:0x4c9440,x+3.2,6.75,z+(i%2?-2.4:2.4),1.3,.7,1.1,scene);part(DOD,i%3?0x9b948a:0xb4ada2,x-4.5,6.7,z+(i%2?2:-2),.6+(i%3)*.25,.5,.7,scene);}
+  for(let i=0;i<12;i++){const x=X+8+i*24,z=Z+(i%2?12:-12),g=palmAt(x,6.4,z,1.45,true);g.userData.nolod=1;part(SPH,i%2?0x5aa64a:0x4c9440,x+3.2,6.75,z+(i%2?-2.4:2.4),1.3,.7,1.1,scene);part(DOD,i%3?0x9b948a:0xb4ada2,x-4.5,6.7,z+(i%2?2:-2),.6+(i%3)*.25,.5,.7,scene);}
   // Komandan Wowo: beruang rekaan berseragam loreng dan berbaret
   {const g=new THREE.Group(),BR=0x8a5a3a,LT=0xd9b48a;g.userData.nolod=1;part(SPH,BR,0,.62,0,.5,.56,.46,g);part(SPH,camoM,0,.6,0,.53,.5,.49,g);part(BOX,0x3f2015,0,.36,0,.56*2,.09,.52*2,g).scale.set(1.08,.09,1);
     const hd=new THREE.Group();hd.position.set(0,1.42,.02);g.add(hd);part(SPH,BR,0,0,0,.46,.42,.42,hd);for(const s of[-1,1]){part(SPH,BR,s*.33,.33,0,.15,.15,.09,hd);part(SPH,0x21110a,s*.16,.08,.37,.06,.07,.04,hd);}part(SPH,LT,0,-.1,.32,.22,.17,.17,hd);part(SPH,0x21110a,0,-.04,.48,.07,.05,.04,hd);
@@ -1756,7 +1773,7 @@ function stPrank(b,kind){const nm=b.name;STB.imm=3.6;STB.gcd=2.6;if(kind==='slid
   mk('Perosotan Air','Meluncur di perosotan air raksasa, hindari bebek pelampung',104,(R,x,z)=>{const N=48,D=2,DR=.375,H=N*DR,top=y+H;R.sy=top;R.bsp=1.75;addBox(R.x0+4,z,8,9.4,y-.8,top,0x1f6f9a,0x7ad1ff);const sl=[];
       for(let k=0;k<N;k++){const b=addBox(x+k*D+D/2,z,D,9.4,y-.8,top-(k+1)*DR,0x1f6f9a,0x4ab8e8);b.m.visible=false;sl.push(b);}fl(x+N*D+4,z,8,9.4,0x1f6f9a,0x7ad1ff);
       R.h=q=>q<x?top:q<x+N*D?top-(q-x)/D*DR:y;const L=Math.hypot(N*D,H),an=Math.atan2(H,N*D),g=grp(x+N*D/2,y+H/2-.2,z);g.rotation.z=-an;
-      part(BOX,0x39b6ea,0,0,0,L,.3,9.4,g);for(const s of[-1,1])part(BOX,0xffd84a,0,.45,s*4.9,L,1.1,.4,g);const foam=[];for(let k=0;k<9;k++){const f=part(BOX,0xffffff,0,.17,(k%3-1)*2.8,2.2,.04,.5,g);f.material=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.7});foam.push(f);}
+      part(BOX,tmat(0x45c2f2,tclone(HT.goo,Math.round(L/5),2)),0,0,0,L,.3,9.4,g);for(const s of[-1,1])part(BOX,0xffd84a,0,.45,s*4.9,L,1.1,.4,g);const foam=[];for(let k=0;k<9;k++){const f=part(BOX,0xffffff,0,.17,(k%3-1)*2.8,2.2,.04,.5,g);f.material=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.7});foam.push(f);}
       for(let k=0;k<4;k++){const t=part(CYL,0x1f6f9a,x+10+k*26,y-.8+(R.h(x+10+k*26)-y)/2,z,.6,Math.max(.5,R.h(x+10+k*26)-y+.8),.6);scene.add(t);}
       const ducks=[];[[12,-2.6],[20,2.2],[30,0],[40,-3],[48,2.8],[58,-1],[66,1.8],[76,-2.8],[84,.6],[90,3]].forEach((q,i)=>{const dx=x+q[0],dz=z+q[1],d=grp(dx,R.h(dx),dz);part(TOR,0xff8a3a,0,.3,0,.75,.75,.6,d).rotation.x=Math.PI/2;part(SPH,0xffd84a,0,.75,0,.5,.45,.5,d);part(SPH,0xffd84a,.35,1.25,0,.3,.3,.3,d);part(CONE,0xff8a3a,.68,1.22,0,.1,.26,.1,d).rotation.z=-Math.PI/2;ducks.push({x:dx,z:dz,g:d,cd:0});R.zones.push([dx-1.5,dx,.3]);if(i%2)addCoin(dx,z-q[1],R.h(dx)+1.2);});
       R.cps.push(x+24.5,x+48.5,x+72.5);
@@ -2099,7 +2116,7 @@ function vrTeropong(s){const V=VR,S=V.scene,col=[0x070b24,0x0a0a2a,0x0d0820][s];
     V.objs.push({g,got:false,kind:'bintang',r:2.2,gl,upd:t=>{if(!g.userData.ok)g.scale.setScalar(1+Math.sin(t*3+i)*.18);}});});
   vrMsg(touchUI?'Cari bintang besar yang berkedip. Arahkan lingkaran dan tahan sebentar buat menandainya.':'Cari bintang besar yang berkedip. Arahkan lingkaran ke sana, lalu klik atau tahan sebentar.',6.5);}
 function vrPayung(s){const V=VR,S=V.scene;S.background=new THREE.Color(0x8fd0ff);S.fog=new THREE.Fog(0xcfeaff,60,300);S.add(new THREE.HemisphereLight(0xffffff,0x9fd0a0,1));const d=new THREE.DirectionalLight(0xfff4d8,.5);d.position.set(.4,1,.3);S.add(d);
-  const gr=new THREE.Group();vrMesh(CYL,0x2f8fd8,0,-80,-120,520,1,520,gr);for(let i=0;i<9;i++)vrMesh(CYL,[0x6fcf6a,0x8ad86a,0xe8d9a0][i%3],rand(-150,150),-79.4,-60-i*42,22+rand(0,30),1,18+rand(0,26),gr);S.add(gr);V.ground=gr;
+  const gr=new THREE.Group();vrMesh(CYL,0x2f8fd8,0,-80,-120,520,1,520,gr);for(let i=0;i<9;i++){const ix=rand(-150,150),iz=-60-i*42,rx=22+rand(0,30),rz=18+rand(0,26),sand=i%3===2;vrMesh(CYL,0x9fe0f5,ix,-79.75,iz,rx+9,1,rz+9,gr);vrMesh(CYL,0xf0e2b0,ix,-79.6,iz,rx+4,1,rz+4,gr);vrMesh(CYL,[0x6fcf6a,0x8ad86a,0xe8d9a0][i%3],ix,-79.4,iz,rx,1,rz,gr);if(!sand){vrMesh(SPH,0x57b85a,ix-rx*.2,-79,iz,rx*.45,5+rand(0,4),rz*.45,gr);vrMesh(SPH,0x6ac763,ix+rx*.35,-79,iz+rz*.2,rx*.3,3+rand(0,3),rz*.3,gr);for(let k=0;k<5;k++){const a=rand(0,6.283),q=rand(.3,.8);vrMesh(CONE,0x2f8f4a,ix+Math.cos(a)*rx*q,-76.6,iz+Math.sin(a)*rz*q,2.2,5,2.2,gr);}}else for(let k=0;k<3;k++)vrMesh(SPH,0xd9c98c,ix+rand(-.5,.5)*rx,-79.1,iz+rand(-.5,.5)*rz,rx*.25,1.6,rz*.25,gr);}S.add(gr);V.ground=gr;
   V.clouds=[];for(let i=0;i<18;i++){const g=new THREE.Group();for(let j=0;j<4;j++)vrMesh(SPH,0xffffff,rand(-3,3),rand(-1,1),rand(-2,2),3+rand(0,2.5),2+rand(0,1.5),3+rand(0,2),g,0x8fa6bd);g.position.set(rand(-60,60),rand(-28,22),-rand(10,300));if(Math.abs(g.position.x)<12&&Math.abs(g.position.y)<9)g.position.x+=24;S.add(g);V.clouds.push(g);}
   V.need=[6,8,6][s];V.px=V.py=0;V.spT=1.6;V.n=0;V.land=0;V.lastX=0;V.lastY=0;
   vrMsg(s===0?(touchUI?'Kamu melayang! Geser layar atau miringkan HP buat mengarah, lalu lewati cincin awan.':'Kamu melayang! Gerakkan mouse buat mengarah, lalu lewati cincin awan.'):s===1?'Sekarang kumpulkan balon warna-warni yang terbang.':'Lewati 5 cincin, lalu mendarat di sasaran bundar.',6);}
@@ -2471,7 +2488,7 @@ function statText(){return 'Tamat '+pct()+'%'+(save.best?' · Rekor balap '+save
 const SC={syal:0x2ec4b6,merah:0xe2574c,ungu:0x8a6be0,emas:0xffc93c};
 const ITEMS=[{id:'syal',slot:'scarf',n:'Syal toska',p:0,c:'#2ec4b6'},{id:'merah',slot:'scarf',n:'Syal merah',p:8,c:'#e2574c'},{id:'ungu',slot:'scarf',n:'Syal ungu',p:8,c:'#8a6be0'},{id:'emas',slot:'scarf',n:'Syal emas',p:15,c:'#ffc93c'},{id:'topi',slot:'hat',n:'Topi jerami',p:20,c:'#e8c877'},{id:'mahkota',slot:'hat',n:'Mahkota',p:40,c:'#ffd84a'},{id:'kacamata',slot:'acc',n:'Kacamata keren',p:25,c:'#2a1b4a'},{id:'jubah',slot:'cape',n:'Jubah kristal',p:-1,c:'#66e0ff'}];
 function applyWear(){const w=save.wear;scarfMat.color.setHex(SC[w.scarf]||SC.syal);popo.hats.topi.visible=w.hat==='topi';popo.hats.mahkota.visible=w.hat==='mahkota';popo.hats.kacamata.visible=w.acc==='kacamata';popo.cape.visible=w.cape==='jubah';}
-function renderShop(){$('shopCoins').textContent='Koinmu: '+save.coins;let h='';for(const it of ITEMS){const own=save.own.indexOf(it.id)>=0,on=save.wear[it.slot]===it.id;h+='<button class="it'+(own?' own':it.p<0?' lock':'')+(on?' on':'')+'" data-id="'+it.id+'"><i style="background:'+it.c+'"></i><span>'+it.n+'<small>'+(on?'Dipakai':own?'Punya, ketuk buat pakai':it.p<0?'Hadiah 5 kristal gua':it.p+' koin')+'</small></span></button>';}$('shopGrid').innerHTML=h;}
+function renderShop(){$('shopCoins').textContent='Koinmu: '+save.coins;let h='';for(const it of ITEMS){const own=save.own.indexOf(it.id)>=0,on=save.wear[it.slot]===it.id;h+='<button class="it'+(own?' own':it.p<0?' lock':'')+(on?' on':'')+'" data-id="'+it.id+'"><i style="background:'+it.c+'">'+({scarf:'\u{1F9E3}',hat:it.id==='mahkota'?'\u{1F451}':'\u{1F452}',acc:'\u{1F576}\uFE0F',cape:'\u{1F48E}'}[it.slot]||'')+'</i><span>'+it.n+'<small>'+(on?'Dipakai':own?'Punya, ketuk buat pakai':it.p<0?'Hadiah 5 kristal gua':it.p+' koin')+'</small></span></button>';}$('shopGrid').innerHTML=h;}
 function shopClick(id){const it=ITEMS.find(q=>q.id===id);if(!it)return;const own=save.own.indexOf(id)>=0;
   if(!own){if(it.p<0){toast('Jubah ini hadiah kalau kamu bawa 5 kristal gua.',2.6);return;}if(save.coins<it.p){toast('Koinmu belum cukup. Kurang '+(it.p-save.coins)+' koin.',2.6);sfx.hurt();return;}save.coins-=it.p;save.own.push(id);sfx.star();}else sfx.tap();
   save.wear[it.slot]=(own&&save.wear[it.slot]===id&&it.slot!=='scarf')?'':id;persist();applyWear();renderShop();hud();}
@@ -2489,7 +2506,7 @@ function skinOwn(){if(!save.skins)save.skins=['asli'];if(save.skins.indexOf('asl
 function applySkin(){skinOwn();const s=SKINS.find(q=>q.id===save.skin)||SKINS[0];for(let k=0;k<3;k++)for(const m of skinM[k])m.color.setHex(s.col[k]);
   skJ=s.id==='salju'?1.2:1;skR=s.id==='kilat'?1.22:1;skN=s.id==='malam'?3:2;skM=s.id==='daun'?3.2:1;skB=s.id==='pelangi';}
 function renderSkins(){const own=skinOwn();$('skinCoins').textContent='Koinmu: '+save.coins;let h='';for(const s of SKINS){const o=own.indexOf(s.id)>=0,on=(save.skin||'asli')===s.id;
-    h+='<button class="it'+(o?' own':'')+(on?' on':'')+'" data-id="'+s.id+'"><i style="background:'+s.c+'"></i><span>'+s.n+'<small>Skill: '+s.sk+'</small><small><b>'+(on?'Sedang dipakai':o?'Punya. Ketuk buat pakai':'Beli '+s.p+' koin')+'</b></small></span></button>';}$('skinGrid').innerHTML=h;}
+    h+='<button class="it'+(o?' own':'')+(on?' on':'')+'" data-id="'+s.id+'"><i style="background:'+s.c+'">'+({asli:'\u2B50',salju:'\u2744\uFE0F',kilat:'\u26A1',daun:'\u{1F343}',malam:'\u{1F319}',pelangi:'\u{1F308}'}[s.id]||'\u{1F43E}')+'</i><span>'+s.n+'<small>Skill: '+s.sk+'</small><small><b>'+(on?'Sedang dipakai':o?'Punya. Ketuk buat pakai':'Beli '+s.p+' koin')+'</b></small></span></button>';}$('skinGrid').innerHTML=h;}
 function skinClick(id){const s=SKINS.find(q=>q.id===id);if(!s)return;const own=skinOwn();
   if(own.indexOf(id)<0){if(save.coins<s.p){toast('Koinmu belum cukup. Kurang '+(s.p-save.coins)+' koin.',2.6);sfx.hurt();return;}save.coins-=s.p;own.push(id);sfx.star();toast('Skin baru: '+s.n+'! Skill: '+s.sk+'.',3.5);}else sfx.tap();
   save.skin=id;persist();applySkin();renderSkins();hud();stkCheck();}

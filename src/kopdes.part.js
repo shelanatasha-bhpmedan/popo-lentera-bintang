@@ -85,7 +85,7 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   // lumpur di bawah lintasan
   {const L=KOP.end-X+40,m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xa9744a,map:tclone(HT.dr,Math.round(L/7),5)}));m.position.set(X+L/2-20,6.3,Z);m.scale.set(L,.3,34);m.receiveShadow=true;m.userData.nolod=1;scene.add(m);for(let i=0;i<26;i++){const p=part(SPH,0x6f4526,X-10+i*(L/26),6.45,Z+(i%2?1:-1)*(5+(i*7)%9),1.6+(i%3)*.6,.12,1.2+(i%2)*.7);scene.add(p);}}
   // pohon kelapa dan bendera kecil hiasan
-  for(let i=0;i<12;i++){const x=X+8+i*24,z=Z+(i%2?12:-12),g=palmAt(x,6.4,z,1.45);g.userData.nolod=1;part(SPH,i%2?0x5aa64a:0x4c9440,x+3.2,6.75,z+(i%2?-2.4:2.4),1.3,.7,1.1,scene);part(DOD,i%3?0x9b948a:0xb4ada2,x-4.5,6.7,z+(i%2?2:-2),.6+(i%3)*.25,.5,.7,scene);}
+  for(let i=0;i<12;i++){const x=X+8+i*24,z=Z+(i%2?12:-12),g=palmAt(x,6.4,z,1.45,true);g.userData.nolod=1;part(SPH,i%2?0x5aa64a:0x4c9440,x+3.2,6.75,z+(i%2?-2.4:2.4),1.3,.7,1.1,scene);part(DOD,i%3?0x9b948a:0xb4ada2,x-4.5,6.7,z+(i%2?2:-2),.6+(i%3)*.25,.5,.7,scene);}
   // Komandan Wowo: beruang rekaan berseragam loreng dan berbaret
   {const g=new THREE.Group(),BR=0x8a5a3a,LT=0xd9b48a;g.userData.nolod=1;part(SPH,BR,0,.62,0,.5,.56,.46,g);part(SPH,camoM,0,.6,0,.53,.5,.49,g);part(BOX,0x3f2015,0,.36,0,.56*2,.09,.52*2,g).scale.set(1.08,.09,1);
     const hd=new THREE.Group();hd.position.set(0,1.42,.02);g.add(hd);part(SPH,BR,0,0,0,.46,.42,.42,hd);for(const s of[-1,1]){part(SPH,BR,s*.33,.33,0,.15,.15,.09,hd);part(SPH,0x21110a,s*.16,.08,.37,.06,.07,.04,hd);}part(SPH,LT,0,-.1,.32,.22,.17,.17,hd);part(SPH,0x21110a,0,-.04,.48,.07,.05,.04,hd);

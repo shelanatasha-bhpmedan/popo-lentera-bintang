@@ -51,7 +51,7 @@ function pestaTouch(id){if(!save.pt)save.pt=[];if(save.pt.indexOf(id)<0){save.pt
   {const s=spot(9,57);ferry(s[0],s[1],true);ferry(X+27,Z,false);}
   {const im=new THREE.InstancedMesh(CONE,new THREE.MeshLambertMaterial({color:0xffffff}),flags.length);flags.forEach((f,i)=>{im.setMatrixAt(i,f[0]);_col.setHex(f[1]);im.setColorAt(i,_col);});im.frustumCulled=false;scene.add(im);}
   // pohon kelapa sederhana
-  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;palmAt(x,y,z,1.25);circles.push({x,z,r:.35,top:y+4.4});});
+  [[20,14],[-20,-12],[-22,6],[14,-20],[-6,21],[22,-14]].forEach(q=>{const x=X+q[0],z=Z+q[1],y=Y(x,z);if(y<1.2)return;palmAt(x,y,z,1.25,true);circles.push({x,z,r:.35,top:y+4.4});});
 })();
 function updPesta(dt){
   updBud(dt);if(P.x>-112)return;const stand=P.ground;
