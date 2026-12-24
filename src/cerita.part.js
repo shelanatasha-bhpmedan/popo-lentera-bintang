@@ -29,7 +29,7 @@ function cerBuild(il){const sv=cerSave(il),D=CERD[il];cerClear();CER.il=il;CER.b
   else if(d.k==='kejar'&&pts.length){const g=new THREE.Group();g.userData.nolod=true;part(SPH,shiny(0xffe27a,0xffc23c),0,0,0,.34,.34,.34,g).castShadow=false;const w1=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),-.36,.12,0,.3,.06,.2,g),w2=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),.36,.12,0,.3,.06,.2,g);
     part(SPH,0x2a1b4a,-.12,.08,.3,.06,.08,.04,g);part(SPH,0x2a1b4a,.12,.08,.3,.06,.08,.04,g);glow(0xffe27a,2.4,g,0,.8);scene.add(g);const i0=sv.h%pts.length;CER.kil={g,pts,i:i0,x:pts[i0].x,y:pts[i0].y,z:pts[i0].z,mv:0,fx:0,fy:0,fz:0,w1,w2};g.position.set(pts[i0].x,pts[i0].y+1.3,pts[i0].z);}
   else if(d.k==='datang'&&pts.length){const p=pts[0],g=new THREE.Group();g.userData.nolod=true;g.position.set(p.x,p.y,p.z);part(CYL,basic(0xffe27a,{transparent:true,opacity:.3,depthWrite:false}),0,7,0,.7,14,.7,g).castShadow=false;part(TOR,shiny(0xffd23c,0xb88a00),0,.15,0,1.3,1.3,.5,g).rotation.x=Math.PI/2;glow(0xffe27a,5,g,1,.6);scene.add(g);CER.bea={g,x:p.x,y:p.y,z:p.z};}
-  else if(SRK[d.k]){if(!SR.run){if(sv.h>=d.n)sv.h=d.n-1;srMake(d.k,il,sv.s*1.7+il*.9+.3,1+il%2,d.n,sv.h,'cer');}}
+  else if(SRK[d.k]){if(!SR.run){if(sv.h>=d.n)sv.h=d.n-1;srMake(d.k,il,sv.s*1.7+il*.9+.3,3+il,d.n,sv.h,'cer');}}
   else if(d.k==='vr'&&sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}}
 function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0=-1;save.coins+=8;persist();sfx.star();burst(P.x,P.y+1.4,P.z,24,0xffe27a,6,.16);
   if(sv.s>=3){save.coins+=12;persist();CER.fw=10;CER.fwT=0;sfx.win();toast(D.e+' '+D.fin+' +20 koin',5.5);stkCheck();}

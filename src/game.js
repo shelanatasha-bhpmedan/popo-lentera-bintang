@@ -1371,7 +1371,7 @@ function startGame(){
   if(!save.intro){save.intro=true;save.tip2=true;save.tip3=true;persist();
     say('Cerita',['Gumpal si awan badai mencuri lentera bintang Pulau Embun. Bantu Popo merebutnya lagi!',touchUI?'Geser sisi kiri buat jalan dan sisi kanan buat kamera. Tahan lompat di udara buat meluncur, tombol biru buat lari kencang.':'WASD buat jalan, spasi buat lompat, J putar ekor, Shift lari kencang. Tahan spasi di udara buat meluncur. Sekarang sapa warga di depanmu ya.']);}
 }
-function pause(){if(state!=='play')return;state='pause';$('stat').textContent=statText();show('pause');}
+function pause(){if(state!=='play')return;state='pause';$('stat').textContent=statText();$('btnDf').textContent='Tantangan: '+DFN[srDf()];show('pause');}
 function resume(){if(state!=='pause')return;state='play';show(null);}
 $('btnPlay').onclick=()=>{goLandscape();sfx.tap();startGame();};
 // layar putar HP tidak boleh jadi jalan buntu: coba kunci mendatar, kalau tetap tegak izinkan main tegak
@@ -1392,7 +1392,7 @@ function cheatUI(){if(!save.ch)save.ch={};shield.visible=!!save.ch.kebal;const a
 function cheatTry(){const el=$('codeIn'),v=(el.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=CODES[v];if(!save.ch)save.ch={};
   if(!c){$('codeMsg').textContent=v?'Kode belum cocok. Coba lagi ya.':'';sfx.tap();return;}
   save.ch[c.k]=!save.ch[c.k];persist();el.value='';$('codeMsg').textContent=save.ch[c.k]?c.on:c.off;sfx.win();cheatUI();}
-$('btnCode').onclick=()=>{sfx.tap();$('codeBox').style.display='flex';$('btnCode').style.display='none';try{$('codeIn').focus();}catch(e){}};
+$('btnDf').onclick=()=>{sfx.tap();srDfSet((srDf()+1)%3);toast(['Santai: tidak bisa gagal, cocok buat adik kecil.','Biasa: bisa gagal lalu coba lagi dari dekat.','Jagoan: lebih cepat, lebih banyak, dan lebih sulit.'][srDf()],3.5);};$('btnCode').onclick=()=>{sfx.tap();$('codeBox').style.display='flex';$('btnCode').style.display='none';try{$('codeIn').focus();}catch(e){}};
 $('btnCodeOk').onclick=cheatTry;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')cheatTry();e.stopPropagation();});
 cheatUI();
 $('btnHome').onclick=()=>{sfx.tap();if(racing)endRace(false);bossSleep();respawn(0,terrainH(0,34),34,1);cam.yaw=0;resume();};
@@ -1534,6 +1534,6 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   {let v0=null,hid=0;const ver=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{const m=t&&/popo-v\d+/.exec(t);return m?m[0]:null;}).catch(()=>null);ver().then(v=>{v0=v;});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return;}if(!hid||Date.now()-hid<3e5||!v0)return;ver().then(v=>{if(v&&v!==v0&&(state==='menu'||state==='play'||state==='pause')&&!racing&&!(typeof NET!=='undefined'&&NET.on)){persist();location.reload();}});});}
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={cerOnLand,cerSpots,SR,srMake,srUpd,srRunStart,srSave,srClear,dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={srDf,srDfSet,cerOnLand,cerSpots,SR,srMake,srUpd,srRunStart,srSave,srClear,dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
