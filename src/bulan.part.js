@@ -192,7 +192,7 @@ function bulWave(){const B=BUL,b=bulSave();if(B.wave>0)return;B.wave=Math.min(3,
 function bulSky(){// dipanggil di akhir updSky saat Popo di Bulan
   scene.fog.color.setHex(0x05060d);scene.background.setHex(0x05060d);scene.fog.far=420;hemi.intensity=.34;hemi.color.setHex(0xcfd6ff);sun.intensity=.95;sun.color.setHex(0xffffff);skyStars.material.opacity=0;popoL.intensity=.25;rainM.visible=false;if(popoG)popoG.material.opacity=0;}
 function updBul(dt){const B=BUL,on=onBul();
-  if(on!==B.sk){B.sk=on;sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
+  if(on!==B.sk){B.sk=on;{const e=$('pcJ');if(e)e.textContent=on?'tembak gelembung':'putar ekor';}sky.visible=!on;water.visible=!on;for(const c of clouds)c.visible=!on;B.stars.visible=on;B.earth.visible=on;if(B.helm)B.helm.visible=on;if(typeof rainM!=='undefined')rainM.visible=rainM.visible&&!on;
     if(on){const b=bulSave();for(const q of B.rocks){q.got=b.rk.indexOf(q.i)>=0;q.m.visible=!q.got;}for(const q of B.eggs){q.got=b.eg.indexOf(q.i)>=0;q.g.visible=!q.got;B.pets[q.i].on=q.got;B.pets[q.i].g.visible=q.got;}B.flag.visible=B.flag2.visible=!!b.fl;
       const t=plTex('bumi-foto');if(t&&!B.earth.material.map){B.earth.material.map=t;B.earth.material.color.setHex(0xffffff);B.earth.material.needsUpdate=true;}}
     else{B.wave=0;for(const a of B.al){a.on=false;a.g.visible=false;}for(const p of B.pets)p.g.visible=false;}}
