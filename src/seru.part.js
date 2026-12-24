@@ -86,7 +86,7 @@ function srRunStart(il){const all=['umpet','irama','gembala','cincin','hujan'];f
   SR.run={il,i:0,ks:all.slice(0,3),lv:srSave().lv};if(SR.port)SR.port.g.visible=false;sfx.check&&sfx.check();srRunNext();}
 function seruGoal(){const r=SR.run,m=SR.m;if(!r||!m)return null;return{e:'\u{1F381}',s:'\u{1F381} '+m.h+'/'+m.n,t:'Kejutan '+(r.i+1)+'/3 \u00b7 '+SRE[m.k]+' '+m.h+'/'+m.n+(m.hint?' \u00b7 '+m.hint:''),x:m.x,z:m.z};}
 function updSeru(dt){const il=isleNow();if(state!=='play')return;
-  if(!save.dfTold&&T0>14){save.dfTold=1;persist();toast('Baru: misi sekarang bisa gagal lalu dicoba lagi, dan makin jauh makin sulit. Tingkat Santai, Biasa, atau Jagoan ada di menu jeda.',6.5);}
+  if(!save.dfTold&&T0>24&&!(toastT>0)){save.dfTold=1;persist();toast('Baru: misi sekarang bisa gagal lalu dicoba lagi, dan makin jauh makin sulit. Tingkat Santai, Biasa, atau Jagoan ada di menu jeda.',6.5);}
   if(SR.run&&SR.run.il!==il){SR.run=null;srClear();toast('Gerbang Kejutan berhenti karena Popo pindah pulau. Masuk gerbang pelangi lagi kapan saja.',3.5);}
   if(SR.pil!==il)srPortal(il);
   if(SR.m&&SR.m.il!==il)srClear();
