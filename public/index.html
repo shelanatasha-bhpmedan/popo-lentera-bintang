@@ -250,6 +250,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #detektif .panel,#tangkas .panel{width:min(96vw,660px);max-width:none;gap:6px;padding-top:10px;padding-bottom:10px}#detektif h2,#tangkas h2{margin:0;font-size:22px}#dtInfo,#tkMsg{font-weight:700;font-size:14px;text-align:center}#dtClues{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700;width:100%;background:#fff3c4;border-radius:12px;padding:5px 10px;box-sizing:border-box}#dtClues:empty{display:none}#dtClues .dtQ{opacity:.5}#dtGrid{display:grid;gap:6px;width:100%}.dtS{font:inherit;border:none;cursor:pointer;background:#fff;border-radius:14px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;color:var(--ink);box-shadow:0 3px 0 #cfc6e2;min-width:0}.dtS span{font-size:26px;line-height:1.1}.dtS b{font-size:13px}.dtS i{font-style:normal;font-size:11px;line-height:1.25;white-space:nowrap}.dtS.out{opacity:.38;text-decoration:line-through}#dtStat{font-size:12.5px;min-height:1.2em;text-align:center}.dtRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#dtAcc:disabled{opacity:.45}#tkMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}#tkMenu .mapB{width:auto;min-width:0;padding:6px 5px}#tkMenu .mapB span{font-size:30px}#tkMenu .mapB b{font-size:14px}#tkMenu .mapB i{font-size:11px;line-height:1.2}#tkC{height:min(54vh,236px);aspect-ratio:520/236;max-width:100%;border-radius:14px;touch-action:none;cursor:pointer}
 @media (orientation:portrait) and (max-width:520px){#dtGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tkC{height:auto;width:100%}#tkMenu{grid-template-columns:1fr}}
 #rkBig.txt{font-size:min(13vh,52px);-webkit-text-stroke:6px var(--ink);top:52%}
+/* tombol sentuh lebih nyaman: lompat paling besar, area tekan lebih luas, tanda ditekan jelas */
+#bJump{width:110px;height:110px;right:0;bottom:0}#bJump svg{width:54px;height:54px}#bJump::before{inset:-10px -22px -24px -10px}
+#bAtk{width:76px;height:76px;right:124px;bottom:22px}#bDash{width:76px;height:76px;right:66px;bottom:112px}
+.ab::before{inset:-8px}.ab.on{transform:scale(.9);filter:brightness(1.18)}
+.ab,#joy,#btns,#rkFire{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -3016,8 +3021,8 @@ function updPlayer(dt){
   if(P.dashCd>0)P.dashCd-=dt;if(P.wall>0)P.wall-=dt;
   if(P.dash>0){P.dash-=dt;P.vx=P.dvx;P.vz=P.dvz;if(P.vy<0)P.vy=0;}
   else if(P.kb>0){P.kb-=dt;}
-  else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
-    if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*.9*dt;}}
+  else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:10)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
+    if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*(P.ground?.9:.25)*dt;}}
   P.coy=P.ground?.2:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
   if(jumpQ){P.buf=.22;jumpQ=false;}
   if(P.buf>0){

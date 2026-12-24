@@ -1073,8 +1073,8 @@ function updPlayer(dt){
   if(P.dashCd>0)P.dashCd-=dt;if(P.wall>0)P.wall-=dt;
   if(P.dash>0){P.dash-=dt;P.vx=P.dvx;P.vz=P.dvz;if(P.vy<0)P.vy=0;}
   else if(P.kb>0){P.kb-=dt;}
-  else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:8)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
-    if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*.9*dt;}}
+  else{const bk_=kid.ride==='bike',RS=RUN*skR*(bk_?1.7:1),k=Math.min(1,dt*(P.ground?14:10)*(bk_?.3:1));P.vx+=(wx*RS-P.vx)*k;P.vz+=(wz*RS-P.vz)*k;if(bk_&&P.ground)save.kr+=Math.hypot(P.vx,P.vz)*dt;
+    if(l>.15){let d=Math.atan2(wx,wz)-P.rot;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;P.rot+=d*Math.min(1,dt*14);cam.yaw-=ix*(P.ground?.9:.25)*dt;}}
   P.coy=P.ground?.2:Math.max(0,P.coy-dt);P.buf=Math.max(0,P.buf-dt);P.jt=(P.jt||0)+dt;if(P.ground)P.gy=P.y;
   if(jumpQ){P.buf=.22;jumpQ=false;}
   if(P.buf>0){
