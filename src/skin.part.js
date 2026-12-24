@@ -6,7 +6,7 @@ const SKINS=[{id:'asli',n:'Popo Asli',p:0,sk:'Tanpa skill khusus',c:'#e5632a',co
   {id:'malam',n:'Popo Malam',p:120,sk:'Bisa lompat tiga kali',c:'#5b4bc4',col:[0x5b4bc4,0x3a2f8f,0x1c1640]},
   {id:'pelangi',n:'Popo Pelangi',p:150,sk:'Tahan dorongan dan jago seimbang',c:'#ff7ab8',col:[0xff7ab8,0x7ad1ff,0x8a3fa8]}];
 const skinM=[[],[],[]];
-(()=>{const base=[0xe5632a,0xb5421a,0x3f2015];popo.g.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||m.material===olMat)return;const k=base.indexOf(m.material.color.getHex());if(k<0)return;m.material=m.material.clone();if(!touchUI&&TX.nrm&&m.material.isMeshPhongMaterial){m.material.normalMap=TX.nrm;m.material.normalScale=new THREE.Vector2(.55,.55);m.material.shininess=6;}skinM[k].push(m.material);});})();
+(()=>{const base=[0xe5632a,0xb5421a,0x3f2015];popo.g.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||m.material===olMat)return;const k=base.indexOf(m.material.color.getHex());if(k<0)return;m.material=m.material.clone();if(!lite&&TX.nrm&&m.material.isMeshPhongMaterial){m.material.normalMap=TX.nrm;m.material.normalScale=new THREE.Vector2(.55,.55);m.material.shininess=6;}skinM[k].push(m.material);});})();
 function skinOwn(){if(!save.skins)save.skins=['asli'];if(save.skins.indexOf('asli')<0)save.skins.unshift('asli');return save.skins;}
 function applySkin(){skinOwn();const s=SKINS.find(q=>q.id===save.skin)||SKINS[0];for(let k=0;k<3;k++)for(const m of skinM[k])m.color.setHex(s.col[k]);
   skJ=s.id==='salju'?1.2:1;skR=s.id==='kilat'?1.22:1;skN=s.id==='malam'?3:2;skM=s.id==='daun'?3.2:1;skB=s.id==='pelangi';}

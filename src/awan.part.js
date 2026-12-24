@@ -163,3 +163,6 @@ function skyMap(x){x.save();x.clearRect(0,0,200,200);x.beginPath();x.arc(100,100
   const a=SKYR.cps[0].x,b=SKYR.cps[SKYR.FIN].x,Mx=v=>18+(v-a)/(b-a)*164,My=i=>140-i*3.2;x.strokeStyle='#fff';x.lineWidth=6;x.lineCap='round';x.beginPath();SKYR.cps.forEach((c,i)=>{i?x.lineTo(Mx(c.x),My(i)):x.moveTo(Mx(c.x),My(i));});x.stroke();
   SKYR.cps.forEach((c,i)=>{x.beginPath();x.arc(Mx(c.x),My(i),i===SKYR.FIN?9:c.ck?6:3,0,6.283);x.fillStyle=i===SKYR.FIN?'#ffd84a':i<=SKYR.st?'#5cc46a':c.ck?'#e2382f':'#fff';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1b4a';x.stroke();});
   const t=clamp((P.x-a)/(b-a),0,1)*SKYR.FIN,py=My(t);x.beginPath();x.arc(Mx(clamp(P.x,a,b)),py-12,7,0,6.283);x.fillStyle='#ff8a3a';x.fill();x.lineWidth=3;x.strokeStyle='#2a1b4a';x.stroke();x.restore();}
+
+// pelangi besar di belakang lintasan
+(()=>{const g=new THREE.Group();[0xff6b6b,0xffa94d,0xffe066,0x8ce99a,0x74c0fc,0xb197fc].forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(150-i*5,2.6,5,48,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,fog:false,depthWrite:false}));g.add(m);});g.position.set(S4.x+150,-14,S4.z-190);g.rotation.y=-.25;g.userData.nolod=true;scene.add(g);})();
