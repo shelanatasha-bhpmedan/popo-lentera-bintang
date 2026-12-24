@@ -11,7 +11,7 @@ function vrMat(c,em){const k=c+'_'+(em||0);return VR.mats[k]||(VR.mats[k]=new TH
 function vrFlat(c){const k='f'+c;return VR.mats[k]||(VR.mats[k]=new THREE.MeshBasicMaterial({color:c,fog:false}));}
 function vrMesh(geo,c,x,y,z,sx,sy,sz,par,em){const m=new THREE.Mesh(geo,vrMat(c,em));m.position.set(x,y,z);m.scale.set(sx,sy===undefined?sx:sy,sz===undefined?sx:sz);(par||VR.scene).add(m);return m;}
 function vrMsg(t,s){const e=$('rkMsg');e.textContent=t;e.classList.add('on');VR.mT=s||3;}
-function vrBig(t,s){const e=$('rkBig');e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');e.style.display='block';VR.bT=s||1.5;}
+function vrBig(t,s){const e=$('rkBig');e.classList.toggle('txt',String(t).length>3);e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');e.style.display='block';VR.bT=s||1.5;}
 function vrUi(){const V=VR,m=VRM[V.k];if(!m)return;$('rkDest').textContent=m.e+' '+m.st[V.s]+' '+(V.s+1)+'/3';$('rkCnt').textContent=m.ce+' '+Math.min(V.got,V.need)+'/'+V.need;
   const k=Math.min(1,V.got/V.need);$('rkFill').style.width=(k*100).toFixed(0)+'%';$('rkShip').style.left=(k*100).toFixed(0)+'%';
   const o=bulSave().o;$('rkV').classList.toggle('off',!o.g);$('rkS').classList.toggle('off',!o.s);$('rkM').classList.toggle('off',!o.m);}
