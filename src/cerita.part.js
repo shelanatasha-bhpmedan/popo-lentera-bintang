@@ -10,7 +10,7 @@ const CERD=[
   {n:'Lencana Rahasia Wowo',e:'\u{1F396}',st:[{k:'kumpul',t:'Lompat ambil lencana di pos 1 sampai 6',n:6,c:0x9be36a},{k:'kumpul',t:'Lompat ambil lencana di pos 7 sampai 12',n:6,c:0xffc24a},{k:'datang',t:'Lapor ke suar di garis akhir'}],fin:'Komandan Wowo memberi hormat: "Hidup Popowi!!" Semua lencana rahasia lengkap.'},
   {n:'Ayam Nakal Stumble',e:'\u{1F414}',st:[{k:'kejar',t:'Tangkap Si Kilau di lapangan gerbang',n:3},{k:'kumpul',t:'Kumpulkan telur emas di lapangan',n:6,c:0xffd23c},{k:'kejar',t:'Si Kilau makin lincah, tangkap lagi',n:5}],fin:'Piala Kilau jadi milik Popo! Teman-teman bot ikut joget.'}];
 function cerSave(il){if(!save.cer)save.cer={};if(!save.cer[il])save.cer[il]={s:0,g:[],h:0,v0:-1};return save.cer[il];}
-function cerOnLand(x,z,il){const g=groundAt(x,z,99).y;if(il===5)return Math.abs(g-8)<.3;if(Math.abs(g-terrainH(x,z))>.25||g<1.5||g>7.5||slopeAt(x,z)>.45)return false;return true;}
+function cerOnLand(x,z,il){const g=groundAt(x,z,99).y;if(il===5)return Math.abs(g-8)<.3;if(Math.abs(g-terrainH(x,z))>.25||g<1.5||g>7.5||slopeAt(x,z)>.45)return false;for(const c of circles)if(Math.hypot(c.x-x,c.z-z)<c.r+1.1)return false;return true;}
 function cerSpots(il,n,ph){const C=[{x:0,z:14,a:9,b:44},{x:S2.x,z:S2.z,a:7,b:30},{x:S3.x,z:S3.z,a:7,b:27},null,null,{x:S6.x-3,z:S6.z,a:2.5,b:9}][il],out=[];
   for(let k=0;k<n*40&&out.length<n;k++){const a=ph+k*2.39996,r=C.a+(((k*37+ph*13)%100)/100)*(C.b-C.a),x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;
     if(il===0&&(z>112||Math.hypot(x-MT.x,z-MT.z)<16))continue;if(il===1&&z<124)continue;if(il===2&&x>-118)continue;if(il===5&&(x>S6.x+1||Math.abs(z-S6.z)>9))continue;
