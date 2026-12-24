@@ -2318,14 +2318,102 @@ function vrStep(dt){const V=VR,C=V.cam,m=VRM[V.k],o=bulSave().o,L=m.lim;if(!V.sc
   try{STK.push({id:'vrselam',e:'\u{1F93F}',n:'Penyelam Cilik',h:'Tamatkan 3 babak Kapal Selam',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).selam)||0),3]},{id:'vrteropong',e:'\u{1F52D}',n:'Pengamat Bintang',h:'Tamatkan 3 babak Teropong Bintang',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).teropong)||0),3]},{id:'vrpayung',e:'\u{1FA82}',n:'Penerjun Berani',h:'Tamatkan 3 babak Terjun Payung',p:()=>[Math.min(3,(((save.bul||{}).vr||{}).payung)||0),3]});}catch(e){}
 })();
 
+// ================= Seru: lima cara main yang berbeda. Dipakai Cerita Lentera dan Gerbang Kejutan.
+// umpet (cari yang bersembunyi, petunjuk panas-dingin), irama (ingat urutan nyala), gembala (giring ke kandang),
+// cincin (lewati cincin berurutan), hujan (tangkap yang jatuh). Tidak ada waktu dan tidak ada hukuman: salah berarti coba lagi.
+const SR={m:null,run:null,port:null,pil:-1,tipT:0,last:''};
+const SRK={umpet:'Cari anak ayam yang bersembunyi',irama:'Injak lentera sesuai urutan nyalanya',gembala:'Giring anak ayam ke kandang',cincin:'Lewati cincin sesuai urutan',hujan:'Tangkap bintang yang jatuh'};
+const SRE={umpet:'\u{1F425}',irama:'\u{1F3B5}',gembala:'\u{1F423}',cincin:'\u2B55',hujan:'\u{1F320}'};
+function srSave(){if(!save.kj)save.kj={lv:1,n:0};return save.kj;}
+function srY(x,z){return groundAt(x,z,99).y;}
+function srLand(x,z,il){if(il===5&&(x>S6.x+.5||Math.abs(z-S6.z)>8.5))return false;return cerOnLand(x,z,il);}
+function srCentre(il,ph){const c=cerSpots(il,12,ph);let best=null,bR=0;
+  for(const p of c){let R=0;for(const r of[6,5,4,3]){let ok=true;for(let a=0;a<8&&ok;a++){const x=p.x+Math.cos(a*.785)*r,z=p.z+Math.sin(a*.785)*r;if(!srLand(x,z,il)||Math.abs(srY(x,z)-p.y)>.7)ok=false;}if(ok){R=r;break;}}
+    if(R>bR){bR=R;best=p;}}
+  if(!best)best=c[0]||{x:P.x,z:P.z,y:P.y};return{x:best.x,z:best.z,y:best.y,R:Math.max(3,bR)};}
+function srChick(col){const g=new THREE.Group();g.userData.nolod=true;part(SPH,col||0xffe07a,0,.3,0,.27,.26,.3,g);part(SPH,col||0xffe07a,0,.62,.1,.19,.18,.19,g);part(CONE,0xff9f3c,0,.6,.3,.06,.12,.06,g).rotation.x=Math.PI/2;
+  for(const s of[-1,1]){part(SPH,0x2a1b4a,s*.08,.67,.25,.03,.035,.02,g).castShadow=false;part(SPH,col||0xffe07a,s*.25,.32,-.02,.07,.14,.16,g);}return g;}
+function srClear(){const m=SR.m;if(!m)return;for(const g of m.gs)scene.remove(g);SR.m=null;}
+function srAdd(m,g){scene.add(g);m.gs.push(g);return g;}
+function srNote(i){try{tone([392,494,587,784,880,988,1175,1319][i%8],.22,'triangle',.16);}catch(e){}}
+function srMake(k,il,ph,lv,n,h0,own){srClear();lv=Math.max(1,Math.min(9,lv||1));const m={k,il,lv,n,h:Math.min(h0||0,n),own,gs:[],done:false,t:0,x:undefined,z:undefined,hint:''};
+  if(k==='umpet'){const sp=cerSpots(il,n,ph);m.n=n=Math.min(n,sp.length)||1;m.h=Math.min(m.h,n);m.o=sp.map((p,i)=>{const g=srAdd(m,srChick());g.position.set(p.x,p.y,p.z);g.visible=false;return{g,x:p.x,y:p.y,z:p.z,got:i<m.h,j:0};});m.o.forEach(o=>{if(o.got){o.g.visible=true;}});m.cip=0;m.puf=1.5;}
+  else if(k==='irama'){const c=srCentre(il,ph),d=Math.max(2.1,c.R*.5);m.c=c;m.x=c.x;m.z=c.z;m.cols=[0xff5f6d,0x4aa3ff,0xffd23c,0x5cc46a];
+    m.o=m.cols.map((col,i)=>{const a=i*Math.PI/2,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d,y=srY(x,z),g=new THREE.Group();g.userData.nolod=true;g.position.set(x,y,z);const pad=part(CYL,shiny(col,0x000000),0,.07,0,.95,.14,.95,g);pad.castShadow=false;const lamp=part(SPH,basic(col,{transparent:true,opacity:.25}),0,1.5,0,.34,.42,.34,g);lamp.castShadow=false;part(CYL,0x6b4a2a,0,.75,0,.05,1.3,.05,g);const gl=glow(col,3.2,g,1.5,.0);srAdd(m,g);return{g,x,y,z,pad,lamp,gl,lit:0,on:false,col};});
+    m.len=1+Math.min(3,Math.ceil(lv/2))+m.h;m.seq=[];m.ph='tunggu';m.i=0;m.st=0;}
+  else if(k==='gembala'){const c=srCentre(il,ph);m.c=c;m.x=c.x;m.z=c.z;m.R=c.R+(il===5?0:4);const pen=new THREE.Group();pen.userData.nolod=true;pen.position.set(c.x,c.y,c.z);part(TOR,shiny(0xffd23c,0x8a5a00),0,.12,0,2,2,.5,pen).rotation.x=Math.PI/2;
+    for(let a=0;a<10;a++){if(a===0)continue;part(CYL,0x8a5a3a,Math.cos(a*.628)*2,.4,Math.sin(a*.628)*2,.08,.8,.08,pen);}const fl=part(CYL,basic(0xffe27a,{transparent:true,opacity:.25,depthWrite:false}),0,.05,0,1.9,.04,1.9,pen);fl.castShadow=false;glow(0xffe27a,4,pen,1,.5);srAdd(m,pen);
+    m.o=[];for(let i=0;i<n;i++){let x=c.x,z=c.z;for(let t=0;t<30;t++){const a=ph*3+i*2.4+t*.9,r=Math.min(m.R-1,4.5+((i*5+t*3)%4));x=c.x+Math.cos(a)*r;z=c.z+Math.sin(a)*r;if(srLand(x,z,il))break;}
+      const g=srAdd(m,srChick([0xffe07a,0xfff3d0,0xffb86b][i%3]));const in_=i<m.h;if(in_){x=c.x+Math.cos(i*2.1)*.9;z=c.z+Math.sin(i*2.1)*.9;}g.position.set(x,srY(x,z),z);m.o.push({g,x,z,in:in_,wa:i*1.7,j:i});}}
+  else if(k==='cincin'){const sp=cerSpots(il,n,ph);m.n=n=Math.min(n,sp.length)||1;m.h=Math.min(m.h,n);const ord=[];let cur={x:P.x,z:P.z};const left=sp.slice();while(left.length){let bi=0,bd=1e9;left.forEach((p,i)=>{const d=Math.hypot(p.x-cur.x,p.z-cur.z);if(d<bd){bd=d;bi=i;}});cur=left.splice(bi,1)[0];ord.push(cur);}
+    m.o=ord.map((p,i)=>{const g=new THREE.Group();g.userData.nolod=true;const hi=i%2?2.7:1.3;g.position.set(p.x,p.y+hi,p.z);const nx=ord[i+1]||ord[i-1]||p;g.rotation.y=Math.atan2(nx.x-p.x,nx.z-p.z);const r=part(TOR,basic(0xffd23c,{transparent:true,opacity:.9}),0,0,0,1.25,1.25,.45,g);r.castShadow=false;const gl=glow(0xffe27a,4.5,g,0,.0);srAdd(m,g);g.visible=i>=m.h;return{g,r,gl,x:p.x,z:p.z,y0:p.y,hi,bob:lv>=3&&i%3===2};});}
+  else if(k==='hujan'){const c=srCentre(il,ph);m.c=c;m.x=c.x;m.z=c.z;m.R=c.R;const ring=new THREE.Group();ring.userData.nolod=true;ring.position.set(c.x,c.y,c.z);const f=part(TOR,basic(0xb57bff,{transparent:true,opacity:.55}),0,.1,0,c.R,c.R,.12,ring);f.rotation.x=Math.PI/2;f.castShadow=false;srAdd(m,ring);
+    m.o=[];m.sp=.6;m.mk=()=>{const a=Math.random()*6.28,r=Math.sqrt(Math.random())*m.R*.85,x=m.c.x+Math.cos(a)*r,z=m.c.z+Math.sin(a)*r,y=srY(x,z),wet=m.lv>=2&&Math.random()<.22,col=wet?0x6ec6ff:0xffd23c,g=new THREE.Group();g.userData.nolod=true;
+      const s=part(wet?SPH:ICO,shiny(col,wet?0x1a5a9a:0xb88a00),0,0,0,.4,.5,.4,g);s.castShadow=false;glow(col,2.4,g,0,.7);g.position.set(x,y+13,z);srAdd(m,g);const sh=part(TOR,basic(col,{transparent:true,opacity:.8}),x,y+.08,z,1.3,1.3,.14);sh.rotation.x=Math.PI/2;sh.castShadow=false;srAdd(m,sh);
+      const T=Math.max(1.7,3.3-m.lv*.18);m.o.push({g,sh,x,y,z,t:T,T,wet});};}
+  SR.m=m;return m;}
+function srRm(m,g){scene.remove(g);const i=m.gs.indexOf(g);if(i>=0)m.gs.splice(i,1);}
+function srUpd(dt){const m=SR.m;if(!m||m.done)return;m.t+=dt;const k=m.k;
+  if(k==='umpet'){let nd=1e9,no=null;for(const o of m.o){if(o.got){if(o.j>0){o.j-=dt;o.g.position.y=o.y+Math.abs(Math.sin(o.j*9))*.5;}o.g.rotation.y+=dt*2;continue;}const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<nd){nd=d;no=o;}}
+    if(!no){m.done=true;return;}m.x=undefined;m.z=undefined;m.hint=nd<4?'Panas sekali, dekat banget!':nd<9?'Panas!':nd<17?'Hangat':'Dingin, cari ke tempat lain';
+    m.cip-=dt;if(m.cip<=0){m.cip=Math.max(.22,Math.min(2.4,nd/9));try{if(nd<30&&!save.muted)tone(1500+Math.max(0,20-nd)*45,.06,'sine',.07+Math.max(0,12-nd)*.01);}catch(e){}}
+    if(m.lv<4){m.puf-=dt;if(m.puf<=0){m.puf=2.6;burst(no.x,no.y+.3,no.z,4,0xfff3d0,1.4,.09);}}
+    if(nd<2&&Math.abs(P.y-no.y)<3){no.got=true;no.g.visible=true;no.j=1.2;m.h++;sfx.heart();burst(no.x,no.y+.6,no.z,16,0xffe07a,5,.14);toast('\u{1F425} Ketemu! '+m.h+' dari '+m.n+'.',2);if(m.h>=m.n)m.done=true;hud();}}
+  else if(k==='irama'){const near=Math.hypot(P.x-m.c.x,P.z-m.c.z)<m.c.R+5;for(const o of m.o){o.lit=Math.max(0,o.lit-dt*2.6);const u=Math.min(1,o.lit);o.lamp.material.opacity=.25+u*.75;if(o.gl)o.gl.material.opacity=u*.85;o.pad.position.y=.07-u*.03;}
+    if(m.ph==='tunggu'){m.hint='Datangi empat lentera warna';if(near){m.seq=[];let last=-1;for(let i=0;i<m.len;i++){let v;do{v=Math.floor(Math.random()*4);}while(v===last);m.seq.push(v);last=v;}m.ph='lihat';m.i=0;m.st=.9;toast('\u{1F3B5} Lihat urutan nyalanya, lalu injak lentera dengan urutan yang sama.',3.2);}}
+    else if(m.ph==='lihat'){m.hint='Perhatikan urutan nyalanya';m.st-=dt;if(m.st<=0){if(m.i<m.seq.length){const o=m.o[m.seq[m.i]];o.lit=1.5;srNote(m.seq[m.i]);m.i++;m.st=Math.max(.5,.8-m.lv*.03);}else{m.ph='injak';m.i=0;for(const o of m.o)o.on=Math.hypot(P.x-o.x,P.z-o.z)<1;}}}
+    else{m.hint='Giliranmu: injak lentera ke '+(m.i+1)+' dari '+m.seq.length;if(!near){m.ph='tunggu';return;}
+      m.o.forEach((o,i)=>{const on=Math.hypot(P.x-o.x,P.z-o.z)<1&&Math.abs(P.y-o.y)<1.2;if(on&&!o.on){o.lit=1.5;if(i===m.seq[m.i]){srNote(i);m.i++;if(m.i>=m.seq.length){m.h++;sfx.star();burst(m.c.x,m.c.y+1.5,m.c.z,22,0xffe27a,6,.16);if(m.h>=m.n){m.done=true;}else{m.len++;m.ph='lihat';m.i=0;m.st=1.6;toast('\u{1F3B5} Benar! Sekarang '+m.len+' nyala. '+m.h+' dari '+m.n+'.',2.6);}hud();}}
+          else{try{tone(180,.25,'sawtooth',.08);}catch(e){}m.ph='lihat';m.i=0;m.st=1.3;toast('Ups, bukan yang itu. Lihat lagi urutannya ya.',2.4);}}o.on=on;});}}
+  else if(k==='gembala'){const c=m.c,sp=3.1+m.lv*.22;let cnt=0;m.hint='Jalan di belakang anak ayam supaya lari ke kandang kuning';
+    for(const o of m.o){const dc=Math.hypot(o.x-c.x,o.z-c.z);if(o.in){cnt++;o.g.position.y=srY(o.x,o.z)+Math.abs(Math.sin(T0*5+o.j))*.12;o.g.rotation.y+=dt;continue;}
+      if(dc<1.7){o.in=true;m.h++;cnt++;sfx.heart();burst(o.x,c.y+.6,o.z,14,0xffe27a,5,.14);toast('\u{1F423} Masuk kandang! '+m.h+' dari '+m.n+'.',2);hud();continue;}
+      let vx=0,vz=0;const dx=o.x-P.x,dz=o.z-P.z,dp=Math.hypot(dx,dz)||1;if(dp<4.2){vx=dx/dp*sp;vz=dz/dp*sp;}else{o.wa+=dt*.6;vx=Math.cos(o.wa)*.6;vz=Math.sin(o.wa*1.3)*.6;}
+      if(dc<3.4+Math.min(6,m.t/25)){vx+=(c.x-o.x)/dc*2.2;vz+=(c.z-o.z)/dc*2.2;}else if(dc>m.R-1.5){vx+=(c.x-o.x)/dc*1.4;vz+=(c.z-o.z)/dc*1.4;}
+      let nx=o.x+vx*dt,nz=o.z+vz*dt;const nd=Math.hypot(nx-c.x,nz-c.z);if(nd>m.R){nx=c.x+(nx-c.x)/nd*m.R;nz=c.z+(nz-c.z)/nd*m.R;}
+      if(srLand(nx,nz,m.il)||nd<3){o.x=nx;o.z=nz;}else if(srLand(nx,o.z,m.il))o.x=nx;else if(srLand(o.x,nz,m.il))o.z=nz;else{o.x+=(c.x-o.x)/dc*sp*dt;o.z+=(c.z-o.z)/dc*sp*dt;}
+      if(dp<4.5){o.sT=(o.sT||0)+dt;if(o.sT>3.5){if(Math.hypot(o.x-(o.sx||0),o.z-(o.sz||0))<.5){const hop=Math.min(dc-1,2.6);o.x+=(c.x-o.x)/dc*hop;o.z+=(c.z-o.z)/dc*hop;burst(o.x,c.y+.4,o.z,6,0xfff3d0,2,.1);}o.sT=0;o.sx=o.x;o.sz=o.z;}}
+      const mv=Math.hypot(vx,vz);o.g.position.set(o.x,srY(o.x,o.z)+(mv>1?Math.abs(Math.sin(T0*14+o.j))*.18:0),o.z);if(mv>.3)o.g.rotation.y=Math.atan2(vx,vz);}
+    const q=nearestOf(m.o,o=>!o.in);m.x=q?q.x:c.x;m.z=q?q.z:c.z;if(cnt>=m.n)m.done=true;}
+  else if(k==='cincin'){const o=m.o[m.h];if(!o){m.done=true;return;}m.x=o.x;m.z=o.z;m.hint=o.hi>2?'Cincin ini tinggi, lompat ya':'Lari menembus cincin yang menyala';
+    m.o.forEach((q,i)=>{if(i<m.h)return;const act=i===m.h;if(q.bob)q.g.position.y=q.y0+2+Math.sin(T0*1.6+i)*.8;q.r.material.opacity=act?.95:.28;q.r.scale.setScalar(act?1.25+Math.sin(T0*6)*.06:1.05);q.r.scale.z=.45;if(q.gl)q.gl.material.opacity=act?.7:0;if(act)q.g.rotation.y=Math.atan2(P.x-q.x,P.z-q.z);});
+    const dx=o.x-P.x,dz=o.z-P.z,dy=o.g.position.y-(P.y+.7);if(dx*dx+dz*dz+dy*dy<2.4){o.g.visible=false;srNote(m.h);m.h++;burst(o.x,o.g.position.y,o.z,14,0xffd23c,5,.14);if(m.h>=m.n){m.done=true;sfx.star();}else toast('\u2B55 '+m.h+' dari '+m.n+'!',1.4);hud();}}
+  else if(k==='hujan'){const near=Math.hypot(P.x-m.c.x,P.z-m.c.z)<m.R+6;m.hint=near?'Berdiri di lingkaran bayangan sebelum bintangnya mendarat':'Datangi lingkaran ungu';
+    if(near){m.sp-=dt;const max=m.lv>=4?2:1;if(m.sp<=0&&m.o.length<max){m.mk();m.sp=m.lv>=4?1.1:.5;}}
+    for(let i=m.o.length-1;i>=0;i--){const o=m.o[i];o.t-=dt;const u=Math.max(0,o.t/o.T);o.g.position.y=o.y+.5+u*12.5;o.g.rotation.y+=dt*3;o.sh.scale.set(.5+u*.8,.5+u*.8,.14);
+      if(o.t<=0){const hit=Math.hypot(P.x-o.x,P.z-o.z)<1.5&&Math.abs(P.y-o.y)<2.5;if(o.wet){if(hit){toast('\u{1F4A6} Byur! Itu tetes air, bukan bintang. Hindari yang biru ya.',2.4);burst(o.x,o.y+1,o.z,18,0x6ec6ff,5,.14);try{tone(300,.2,'sine',.1,-120);}catch(e){}}}
+        else if(hit){m.h++;srNote(m.h);burst(o.x,o.y+1,o.z,16,0xffd23c,5,.15);if(m.h>=m.n){m.done=true;sfx.star();}else toast('\u{1F320} Dapat! '+m.h+' dari '+m.n+'.',1.5);hud();}
+        else burst(o.x,o.y+.3,o.z,6,0xffffff,2,.1);
+        srRm(m,o.g);srRm(m,o.sh);m.o.splice(i,1);}}}}
+// ---------- Gerbang Kejutan: tiga babak acak yang beda tiap kali, levelnya naik pelan-pelan
+function srPortal(il){if(SR.port){scene.remove(SR.port.g);SR.port=null;}SR.pil=il;if(il!==0&&il!==1&&il!==2)return;const p=cerSpots(il,1,7.7)[0];if(!p)return;
+  const g=new THREE.Group();g.userData.nolod=true;g.position.set(p.x,p.y,p.z);[0xff5f6d,0xffd23c,0x5cc46a,0x4aa3ff,0xb57bff].forEach((c,i)=>{const r=part(TOR,basic(c),0,1.7,0,1.75-i*.17,1.75-i*.17,.35,g);r.castShadow=false;});
+  const st=part(ICO,shiny(0xffe27a,0xffb000),0,1.7,0,.5,.62,.5,g);st.castShadow=false;glow(0xffe27a,5,g,1.7,.7);part(CYL,0xcfc6e2,0,.1,0,2,.2,2,g);scene.add(g);SR.port={g,st,x:p.x,y:p.y,z:p.z,cd:1.5};}
+function srRunNext(){const r=SR.run;if(!r)return;if(r.i>=3){const sv=srSave(),lv=sv.lv,gain=6+lv*2;sv.n=(sv.n||0)+1;if(sv.lv<9)sv.lv++;save.coins+=gain;persist();sfx.win();CER.fw=8;CER.fwT=0;
+    toast('\u{1F381} Gerbang Kejutan tamat! +'+gain+' koin.'+(sv.lv>lv?' Naik ke level '+sv.lv+', kejutan berikutnya sedikit lebih menantang.':' Kamu sudah di level tertinggi!'),5.5);SR.run=null;srClear();if(SR.port){SR.port.g.visible=true;SR.port.cd=4;}try{stkCheck();}catch(e){}hud();return;}
+  const k=r.ks[r.i],lv=r.lv,n={umpet:3+Math.min(3,Math.floor(lv/2)),irama:2+Math.min(2,Math.floor(lv/3)),gembala:3+Math.min(3,Math.floor(lv/2)),cincin:6+Math.min(6,lv),hujan:5+Math.min(6,lv)}[k];
+  srMake(k,r.il,Math.random()*6.28,lv,n,0,'kj');toast(SRE[k]+' Babak '+(r.i+1)+' dari 3: '+SRK[k]+'.',4);hud();}
+function srRunStart(il){const all=['umpet','irama','gembala','cincin','hujan'];for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=all[i];all[i]=all[j];all[j]=t;}if(all[0]===SR.last){all.push(all.shift());}SR.last=all[0];
+  SR.run={il,i:0,ks:all.slice(0,3),lv:srSave().lv};if(SR.port)SR.port.g.visible=false;sfx.check&&sfx.check();srRunNext();}
+function seruGoal(){const r=SR.run,m=SR.m;if(!r||!m)return null;return{e:'\u{1F381}',s:'\u{1F381} '+m.h+'/'+m.n,t:'Gerbang Kejutan level '+r.lv+', babak '+(r.i+1)+'/3: '+SRK[m.k]+' '+m.h+'/'+m.n+(m.hint?' \u00b7 '+m.hint:''),x:m.x,z:m.z};}
+function updSeru(dt){const il=isleNow();if(state!=='play')return;
+  if(SR.run&&SR.run.il!==il){SR.run=null;srClear();toast('Gerbang Kejutan berhenti karena Popo pindah pulau. Masuk gerbang pelangi lagi kapan saja.',3.5);}
+  if(SR.pil!==il)srPortal(il);
+  if(SR.m&&SR.m.il!==il)srClear();
+  const hb=SR.m?SR.m.hint+SR.m.h:'';srUpd(dt);if(SR.m&&SR.m.hint+SR.m.h!==hb&&(SR.tipT-=dt)<=0){SR.tipT=.5;hud();}
+  if(SR.run&&SR.m&&SR.m.done&&SR.m.own==='kj'){SR.run.i++;save.coins+=2;srClear();srRunNext();}
+  const p=SR.port;if(p&&p.g.visible){p.g.rotation.y+=dt*.6;p.st.rotation.y+=dt*2;p.st.position.y=1.7+Math.sin(T0*2)*.15;if(p.cd>0)p.cd-=dt;
+    else if(!SR.run&&!kid.ride&&!racing&&!kid.carry&&Math.hypot(P.x-p.x,P.z-p.z)<1.7&&Math.abs(P.y-p.y)<3)srRunStart(il);}}
+try{STK.push({id:'kj1',e:'\u{1F381}',n:'Kejutan Pertama',h:'Tamatkan Gerbang Kejutan 1 kali',p:()=>[Math.min(1,(save.kj||{}).n||0),1]},{id:'kj5',e:'\u{1F308}',n:'Jagoan Kejutan',h:'Tamatkan Gerbang Kejutan 5 kali',p:()=>[Math.min(5,(save.kj||{}).n||0),5]},{id:'kj15',e:'\u{1F451}',n:'Raja Kejutan',h:'Tamatkan Gerbang Kejutan 15 kali',p:()=>[Math.min(15,(save.kj||{}).n||0),15]});}catch(e){}
+
 // ================= Cerita Lentera: misi lanjutan 3 babak di tiap pulau lama
-// Jenis babak: kumpul (ambil benda berkilau), kejar (sentuh Si Kilau yang kabur), datang (pergi ke suar), vr (tamatkan 1 babak misi VR).
+// Jenis babak: umpet, irama, gembala, hujan (lihat seru.part.js), kumpul (ambil benda berkilau), kejar (sentuh Si Kilau yang kabur), datang (pergi ke suar), vr (tamatkan 1 babak misi VR).
 // Kemajuan tersimpan per benda dan per babak. Tidak ada waktu, tidak ada gagal.
 const CER={il:-1,objs:[],kil:null,bea:null,built:'',fw:0,fwT:0,tip:{}};
 const CERD=[
-  {n:'Lentera yang Hilang',e:'\u{1F3EE}',st:[{k:'kumpul',t:'Kumpulkan pecahan lentera',n:6,c:0xb57bff},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:4},{k:'vr',t:'Buka tombol peta, pilih Kapal Selam, lalu tamatkan 1 babak',v:'selam'}],fin:'Lentera desa menyala lagi! Warga Pulau Embun bersorak buat Popo.'},
-  {n:'Rahasia Mercusuar',e:'\u{1F5FC}',st:[{k:'kumpul',t:'Kumpulkan daun perak',n:6,c:0xcfe8ff},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:4},{k:'vr',t:'Buka tombol peta, pilih Teropong Bintang, lalu tamatkan 1 babak',v:'teropong'}],fin:'Mercusuar memancarkan cahaya pelangi! Nek Sasa bangga sekali.'},
-  {n:'Karnaval Lentera',e:'\u{1F386}',st:[{k:'kumpul',t:'Tangkap balon yang lepas',n:6,c:0xff7fb0},{k:'kejar',t:'Sentuh Si Kilau yang kabur',n:5},{k:'datang',t:'Pergi ke suar di tengah pulau buat menyalakan kembang api'}],fin:'Kembang api karnaval menyala! Seluruh Pulau Pesta bertepuk tangan.'},
+  {n:'Lentera yang Hilang',e:'\u{1F3EE}',st:[{k:'kumpul',t:'Kumpulkan pecahan lentera',n:6,c:0xb57bff},{k:'umpet',t:'Cari anak ayam yang bersembunyi',n:4},{k:'vr',t:'Buka tombol peta, pilih Kapal Selam, lalu tamatkan 1 babak',v:'selam'}],fin:'Lentera desa menyala lagi! Warga Pulau Embun bersorak buat Popo.'},
+  {n:'Rahasia Mercusuar',e:'\u{1F5FC}',st:[{k:'kumpul',t:'Kumpulkan daun perak',n:6,c:0xcfe8ff},{k:'irama',t:'Injak lentera sesuai urutan nyalanya',n:3},{k:'vr',t:'Buka tombol peta, pilih Teropong Bintang, lalu tamatkan 1 babak',v:'teropong'}],fin:'Mercusuar memancarkan cahaya pelangi! Nek Sasa bangga sekali.'},
+  {n:'Karnaval Lentera',e:'\u{1F386}',st:[{k:'kumpul',t:'Tangkap balon yang lepas',n:6,c:0xff7fb0},{k:'gembala',t:'Giring anak ayam ke kandang',n:4},{k:'datang',t:'Pergi ke suar di tengah pulau buat menyalakan kembang api'}],fin:'Kembang api karnaval menyala! Seluruh Pulau Pesta bertepuk tangan.'},
   {n:'Permata Awan',e:'\u{1F48E}',st:[{k:'kumpul',t:'Lompat ambil permata di atas Checkpoint',n:8,c:0x7ad0ff},{k:'kumpul',t:'Lompat ambil permata emas di separuh akhir',n:8,c:0xffd23c},{k:'vr',t:'Buka tombol peta, pilih Terjun Payung, lalu tamatkan 1 babak',v:'payung'}],fin:'Semua permata awan terkumpul! Langit Pulau Awan berkilau.'},
   {n:'Lencana Rahasia Wowo',e:'\u{1F396}',st:[{k:'kumpul',t:'Lompat ambil lencana di pos 1 sampai 6',n:6,c:0x9be36a},{k:'kumpul',t:'Lompat ambil lencana di pos 7 sampai 12',n:6,c:0xffc24a},{k:'datang',t:'Lapor ke suar di garis akhir'}],fin:'Komandan Wowo memberi hormat: "Hidup Popowi!!" Semua lencana rahasia lengkap.'},
   {n:'Ayam Nakal Stumble',e:'\u{1F414}',st:[{k:'kejar',t:'Tangkap Si Kilau di lapangan gerbang',n:3},{k:'kumpul',t:'Kumpulkan telur emas di lapangan',n:6,c:0xffd23c},{k:'kejar',t:'Si Kilau makin lincah, tangkap lagi',n:5}],fin:'Piala Kilau jadi milik Popo! Teman-teman bot ikut joget.'}];
@@ -2341,7 +2429,7 @@ function cerPoints(il,si){const d=CERD[il].st[si];
   if(il===4){const c=KOP.cps;if(d.k==='datang'){const q=c[Math.min(KOP.FIN,c.length-1)];return[{x:q.x,z:q.z,y:q.y}];}return(si===0?[1,2,3,4,5,6]:[7,8,9,10,11,12]).map(i=>c[Math.min(i,c.length-1)]).filter(Boolean).map(q=>({x:q.x,z:q.z,y:q.y+2.4,air:true}));}
   if(d.k==='datang')return cerSpots(il,1,5.1);
   return cerSpots(il,d.k==='kejar'?7:d.n,si*1.7+il*.9+.3);}
-function cerClear(){for(const o of CER.objs)scene.remove(o.g);CER.objs.length=0;if(CER.kil){scene.remove(CER.kil.g);CER.kil=null;}if(CER.bea){scene.remove(CER.bea.g);CER.bea=null;}CER.built='';}
+function cerClear(){for(const o of CER.objs)scene.remove(o.g);CER.objs.length=0;if(CER.kil){scene.remove(CER.kil.g);CER.kil=null;}if(CER.bea){scene.remove(CER.bea.g);CER.bea=null;}if(SR.m&&SR.m.own==='cer')srClear();CER.built='';}
 function cerGem(p,c,i){const g=new THREE.Group();g.position.set(p.x,p.y+(p.air?0:1.1),p.z);g.userData.nolod=true;const m=part(ICO,shiny(c,c),0,0,0,.42,.56,.42,g);m.castShadow=false;glow(c,2.6,g,0,.75);
   if(!p.air){const b=part(CYL,basic(c,{transparent:true,opacity:.22,depthWrite:false}),0,5,0,.16,10,.16,g);b.castShadow=false;}scene.add(g);return{g,i,x:p.x,y:g.position.y,z:p.z,got:false,air:!!p.air};}
 function cerBuild(il){const sv=cerSave(il),D=CERD[il];cerClear();CER.il=il;CER.built=il+'_'+sv.s;if(sv.s>=3)return;const d=D.st[sv.s],pts=cerPoints(il,sv.s);
@@ -2349,6 +2437,7 @@ function cerBuild(il){const sv=cerSave(il),D=CERD[il];cerClear();CER.il=il;CER.b
   else if(d.k==='kejar'&&pts.length){const g=new THREE.Group();g.userData.nolod=true;part(SPH,shiny(0xffe27a,0xffc23c),0,0,0,.34,.34,.34,g).castShadow=false;const w1=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),-.36,.12,0,.3,.06,.2,g),w2=part(SPH,basic(0xffffff,{transparent:true,opacity:.7}),.36,.12,0,.3,.06,.2,g);
     part(SPH,0x2a1b4a,-.12,.08,.3,.06,.08,.04,g);part(SPH,0x2a1b4a,.12,.08,.3,.06,.08,.04,g);glow(0xffe27a,2.4,g,0,.8);scene.add(g);const i0=sv.h%pts.length;CER.kil={g,pts,i:i0,x:pts[i0].x,y:pts[i0].y,z:pts[i0].z,mv:0,fx:0,fy:0,fz:0,w1,w2};g.position.set(pts[i0].x,pts[i0].y+1.3,pts[i0].z);}
   else if(d.k==='datang'&&pts.length){const p=pts[0],g=new THREE.Group();g.userData.nolod=true;g.position.set(p.x,p.y,p.z);part(CYL,basic(0xffe27a,{transparent:true,opacity:.3,depthWrite:false}),0,7,0,.7,14,.7,g).castShadow=false;part(TOR,shiny(0xffd23c,0xb88a00),0,.15,0,1.3,1.3,.5,g).rotation.x=Math.PI/2;glow(0xffe27a,5,g,1,.6);scene.add(g);CER.bea={g,x:p.x,y:p.y,z:p.z};}
+  else if(SRK[d.k]){if(!SR.run){if(sv.h>=d.n)sv.h=d.n-1;srMake(d.k,il,sv.s*1.7+il*.9+.3,1+il%2,d.n,sv.h,'cer');}}
   else if(d.k==='vr'&&sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}}
 function cerNext(il){const sv=cerSave(il),D=CERD[il];sv.s++;sv.g=[];sv.h=0;sv.v0=-1;save.coins+=8;persist();sfx.star();burst(P.x,P.y+1.4,P.z,24,0xffe27a,6,.16);
   if(sv.s>=3){save.coins+=12;persist();CER.fw=10;CER.fwT=0;sfx.win();toast(D.e+' '+D.fin+' +20 koin',5.5);stkCheck();}
@@ -2358,6 +2447,7 @@ function cerGoal(il){if(il>5)return null;const sv=cerSave(il);if(sv.s>=3)return 
   if(d.k==='kumpul'){const q=nearestOf(CER.objs,o=>!o.got);return{e:D.e,s:D.e+' '+sv.g.length+'/'+d.n,t:h+d.t+' '+sv.g.length+'/'+d.n,x:q?q.x:undefined,z:q?q.z:undefined};}
   if(d.k==='kejar'){const k=CER.kil;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n,t:h+d.t+' '+sv.h+'/'+d.n,x:k?k.x:undefined,z:k?k.z:undefined};}
   if(d.k==='datang'){const b=CER.bea;return{e:D.e,s:D.e+' babak 3',t:h+d.t,x:b?b.x:undefined,z:b?b.z:undefined};}
+  if(SRK[d.k]){const m=SR.m&&SR.m.own==='cer'?SR.m:null;return{e:D.e,s:D.e+' '+sv.h+'/'+d.n+(m&&m.hint?' '+m.hint:''),t:h+d.t+' '+sv.h+'/'+d.n+(m&&m.hint?' \u00b7 '+m.hint:''),x:m?m.x:undefined,z:m?m.z:undefined};}
   return{e:D.e,s:D.e+' babak 3',t:h+d.t};}
 function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.built)cerClear();return;}const sv=cerSave(il),key=il+'_'+sv.s;if(CER.built!==key)cerBuild(il);
   if(!CER.tip[il]&&sv.s<3&&T0>6){CER.tip[il]=1;if(sv.s===0&&!sv.g.length&&!sv.h)toast(CERD[il].e+' Cerita baru di pulau ini: '+CERD[il].n+'. Cari benda yang berkilau!',4.5);}
@@ -2372,6 +2462,7 @@ function updCer(dt){const il=isleNow();if(il>5||state!=='play'){if(il>5&&CER.bui
       if(Math.hypot(P.x-k.x,P.z-k.z)<1.9&&Math.abs(P.y-k.y)<3){sv.h++;persist();sfx.heart();burst(k.x,k.y+1.3,k.z,16,0xffe27a,5,.14);
         if(sv.h>=d.n){cerNext(il);return;}let best=k.i,bd=-1;k.pts.forEach((p,i)=>{if(i===k.i)return;const dd=Math.hypot(p.x-P.x,p.z-P.z)+((i*7+sv.h*3)%5);if(dd>bd){bd=dd;best=i;}});
         k.fx=g.position.x;k.fy=g.position.y;k.fz=g.position.z;k.i=best;k.x=k.pts[best].x;k.y=k.pts[best].y;k.z=k.pts[best].z;k.mv=.9;toast('Hihi, kena! Si Kilau kabur lagi. '+sv.h+' dari '+d.n+'.',2.2);hud();}}}
+  else if(SRK[d.k]){if(SR.run)return;const m=SR.m;if(!m||m.own!=='cer'||m.k!==d.k){cerBuild(il);return;}if(m.h>sv.h){sv.h=m.h;persist();}if(m.done){cerNext(il);return;}}
   else if(d.k==='datang'&&CER.bea){const b=CER.bea;b.g.rotation.y+=dt;if(Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-b.y)<3.5){cerNext(il);return;}}
   else if(d.k==='vr'){if(sv.v0<0){sv.v0=(vrSave()['n'+d.v]||0);persist();}if((vrSave()['n'+d.v]||0)>sv.v0){cerNext(il);return;}}}
 try{CERD.forEach((D,il)=>STK.push({id:'cer'+il,e:D.e,n:D.n,h:'Tamatkan 3 babak cerita '+D.n,p:()=>[Math.min(3,((save.cer||{})[il]||{}).s||0),3]}));}catch(e){}
@@ -2486,7 +2577,7 @@ function kidAnim(dt){const m=popo;
   ar.visible=on;if(kid.pulse>0)kid.pulse-=dt;
 }
 function nearestOf(list,f){let b=null,bd=1e9;for(const o of list){if(!f(o))continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b;}
-function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:Object.assign({},g,{t:g.t+' \u00b7 '+c.s});}
+function goal(){const g=goalBase(),il=isleNow();if(il>5||kid.ride||racing||kid.carry)return g;const sg=seruGoal();if(sg)return sg;const c=cerGoal(il);if(!c)return g;return(g.x===undefined||/^(Semua beres|Masih ada misi|Ada lomba seru)/.test(g.t))?c:Object.assign({},g,{t:g.t+' \u00b7 '+c.s});}
 function goalBase(){const s=save,sc=starCount(),N=id=>npcs.find(n=>n.id===id),T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},on2=P.z>118,isl=o=>(o.z>118)===on2,ps=id=>pickStars.find(q=>q.id===id);
   if(P.z<-700)return bulGoal();
   if(P.x>120)return P.z<-230?stGoal():P.z<-90?kopGoal():skyGoal();
@@ -3126,7 +3217,7 @@ function step(dt){
   if(state==='play'&&isleNow()!==dressIl){dressIl=isleNow();dressGo(dressIl);}
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updSeru(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -3214,7 +3305,7 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   {let v0=null,hid=0;const ver=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{const m=t&&/popo-v\d+/.exec(t);return m?m[0]:null;}).catch(()=>null);ver().then(v=>{v0=v;});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return;}if(!hid||Date.now()-hid<3e5||!v0)return;ver().then(v=>{if(v&&v!==v0&&(state==='menu'||state==='play'||state==='pause')&&!racing&&!(typeof NET!=='undefined'&&NET.on)){persist();location.reload();}});});}
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={cerOnLand,cerSpots,SR,srMake,srUpd,srRunStart,srSave,srClear,dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();
 
