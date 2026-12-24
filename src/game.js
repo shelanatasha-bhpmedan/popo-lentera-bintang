@@ -1048,9 +1048,9 @@ function talk(n){
   }
 }
 function sail(to2){kidOff(true);kidHome();$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();const x=to2?-3:-4,z=to2?S2.z-32:60.5;respawn(x,terrainH(x,z),z,1);safeA=safeB={x,y:P.y,z};cam.yaw=to2?Math.PI:0;P.rot=to2?0:Math.PI;updCam(0,true);sfx.splash();toast(to2?'Selamat datang di Pulau Senja!':'Kembali ke Pulau Embun.',3);hud();}
-function startRace(){racing=true;raceT=42;raceI=0;rings.forEach((r,i)=>{r.m.visible=true;r.m.material=i===0?ringMatA:ringMatB;});sfx.check();}
+function startRace(){racing=true;raceT=[55,42,35][srDf()];raceI=0;rings.forEach((r,i)=>{r.m.visible=true;r.m.material=i===0?ringMatA:ringMatB;});sfx.check();}
 function endRace(win){racing=false;rings.forEach(r=>r.m.visible=false);const k=npcs[2];
-  if(win){const tm=Math.round((42-raceT)*10)/10,rec=!save.best||tm<save.best;if(rec)save.best=tm;persist();sfx.win();
+  if(win){const tm=Math.round(([55,42,35][srDf()]-raceT)*10)/10,rec=!save.best||tm<save.best;if(rec)save.best=tm;persist();sfx.win();
     if(!save.stars.race){toast('Kiki: Hebat! Ini lentera bintang buatmu.',3);giveStar('race',P.x,P.y+2,P.z);}else toast(rec?'Rekor baru: '+tm+' detik!':'Selesai '+tm+' detik. Rekormu '+save.best+' detik.',3.5);}else{sfx.over();toast('Waktu habis. Ngobrol dengan Kiki buat coba lagi.',3);}hud();}
 
 // ================= pemain
@@ -1351,7 +1351,7 @@ hold($('bAtk'),()=>{if(state==='talk'){nextLine();return;}if(state!=='play')retu
 hold($('bDash'),()=>{keys.td=true;if(state==='play'){dashQ=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}},()=>{keys.td=false;});
 $('shopGrid').addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('.it'):null;if(b)shopClick(b.dataset.id);});
 $('btnKeys').onclick=$('pcKeys').onclick=()=>{sfx.tap();openKeys();};$('btnKeysX').onclick=()=>{sfx.tap();closeKeys();};$('btnHint').onclick=()=>{if(state==='play')hint();};$('btnAlbum').onclick=()=>{sfx.tap();openAlbum();};$('btnAlbumX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
-$('btnShopX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
+$('tmX').onclick=()=>{sfx.tap();tmClose();};$('tmGrid').onclick=e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(b)tmPick(b.getAttribute('data-k'));};$('btnShopX').onclick=()=>{sfx.tap();state='play';show(null);hud();};
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();nextLine();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -1446,7 +1446,7 @@ function step(dt){
   if(state==='play'&&isleNow()!==dressIl){dressIl=isleNow();dressGo(dressIl);}
   if(touchUI&&mqP&&mqP.matches&&!anyRot)return;
   T0+=dt;
-  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updSeru(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
+  if(state==='play'){readInput();updPlayer(dt);updThings(dt);updKid(dt);updPesta(dt);updAwan(dt);updKop(dt);updStb(dt);updBul(dt);updCer(dt);updSeru(dt);updTaman(dt);updHias(dt);updSlimes(dt);updBoss(dt);}else if(state==='roket')rkStep(dt);else if(state==='vr')vrStep(dt);else if(state==='mini')miniFrame(dt);else if(state==='spin')spinFrame(dt);
   else if(state==='talk'){if(dlg&&dlg.t>0)dlg.t-=dt;P.vx=P.vz=0;updSlimes(dt);}
   else if(state==='menu'){cam.yaw+=dt*.12;}
   else if(state==='end'){updBoss(dt);}
@@ -1534,6 +1534,6 @@ try{if(window.top===window&&location.protocol==='https:'){const l=document.creat
   {let v0=null,hid=0;const ver=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{const m=t&&/popo-v\d+/.exec(t);return m?m[0]:null;}).catch(()=>null);ver().then(v=>{v0=v;});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return;}if(!hid||Date.now()-hid<3e5||!v0)return;ver().then(v=>{if(v&&v!==v0&&(state==='menu'||state==='play'||state==='pause')&&!racing&&!(typeof NET!=='undefined'&&NET.on)){persist();location.reload();}});});}
   let rl=false;if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&state==='menu'){rl=true;location.reload();}});}}catch(e){}
-window.__popo={srDf,srDfSet,cerOnLand,cerSpots,SR,srMake,srUpd,srRunStart,srSave,srClear,dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
+window.__popo={TM,tmSave,tmPick,tmOpen,tmClose,tmPlace,mgBf,srDf,srDfSet,cerOnLand,cerSpots,SR,srMake,srUpd,srRunStart,srSave,srClear,dress,DRESS,circles,blocked,cerPoints,spinClose(){if(state==='spin'){state='play';show(null);hud();}},goMap,SKYR,KOP,STB,S6,CER,CERD,cerSave,cerGoal,updCer,VR,VRM,vrExit,vrStart,vrStep,vrFire,vrSave,vrAskDone,tiltDir,GY,Q,setQ,LK,farHills,cloudSea,RK,BUL,rkCardClose,S7,rkStart,rkStep,rkFire,rkPick,bulLand,bulWave,bulShoot,updBul,step,P,cam,keys,joy,endRace,boss,npcs,slimes,coins,springs,boxes,rings,mush,pickStars,terrainH,groundAt,talk,scene,camera,MT,ISL,TW,topY,
   get save(){return save;},get state(){return state;},get dlg(){return dlg;},get racing(){return racing;},startGame,nextLine,jump(){jumpQ=true;},attack(){atkQ=true;},openMaps,goMap,isleNow,SPIN,SKINS,openSkins,skinClick,spinOpen,spinGo,spinFrame,applySkin,SKYR,S4,skyGo,updAwan,KOP,S5,kopGo,updKop,STB,S6,stGo,stStart,updStb,stNet,sail3,pesta,BUD,NET,updBud,MG,miniOpen,miniStart,miniTap,miniStep,miniEnd,lombaWins,S3,dash(){dashQ=true;},starCount,openShop,shopClick,crys,shells,CV,inp,popo,kid,STK,openAlbum,kidAct,kidOn,kidOff,goal,hint,areaOf,PG,stkCheck,flies,S2,LH,leaves,rings2,sail,circles,get dayT(){return dayT;},set dayT(v){dayT=v;},setRain(v){raining=v;rainT=60;rain=v?1:0;}};
 })();

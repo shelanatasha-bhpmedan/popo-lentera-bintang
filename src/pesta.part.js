@@ -97,7 +97,9 @@ function miniStart(two){if(NET.on&&!NET.host)return;MG.two=two||NET.on;MG.run=tr
   else MG.p={bite:[0,0],cd:[0,0],ph:[0,1.9],ai:1,chomp:[0,0]};miniSize();if(NET.on)netSend({t:'start',id:MG.id});}
 function mgFx(dt){if(MG.sh>0)MG.sh-=dt;if(!MG.fx)MG.fx=[];for(const f of MG.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.g*dt;}MG.fx=MG.fx.filter(f=>f.t>0);}
 function mgPuff(x,y,n,c,sp,g){if(!MG.fx)MG.fx=[];if(MG.fx.length>160)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*sp;MG.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,g:g===undefined?600:g,t:.5+Math.random()*.6,c:Array.isArray(c)?c[i%c.length]:c,s:3+Math.random()*5});}}
-function miniEnd(w){if(MG.over)return;MG.over=1;try{MG.endAt=performance.now();}catch(e){}MG.win=w;MG.run=false;MG.cf=3;mgPuff(MG.W*(w?.72:.28),MG.H*.4,60,['#e2382f','#fff','#ffd84a','#4aa3ff','#5cc46a'],MG.H*.9,500);noise(1.2,.12,'bandpass',1400);noise(.9,.08,'highpass',3000,.15);const me=w===0;if(!save.lm)save.lm={};
+// bot lomba: tempo ikut tingkat tantangan dan makin gesit tiap kali pemain menang (hanya Biasa dan Jagoan)
+function mgBf(){const d=srDf();return[1.25,.95,.74][d]*(d?Math.max(.72,1-(save.mgw||0)*.035):1);}
+function miniEnd(w){if(MG.over)return;MG.over=1;if(!MG.two&&w===0)save.mgw=(save.mgw||0)+1;try{MG.endAt=performance.now();}catch(e){}MG.win=w;MG.run=false;MG.cf=3;mgPuff(MG.W*(w?.72:.28),MG.H*.4,60,['#e2382f','#fff','#ffd84a','#4aa3ff','#5cc46a'],MG.H*.9,500);noise(1.2,.12,'bandpass',1400);noise(.9,.08,'highpass',3000,.15);const me=w===0;if(!save.lm)save.lm={};
   if(COOP[MG.id]?me:(me||MG.two)){save.lm[MG.id]=(save.lm[MG.id]||0)+1;save.coins+=5;persist();sfx.win();stkCheck();}else sfx.over();
   if(NET.on&&NET.host)netSend({t:'end',w,p:MG.p});
   $('mgRes').textContent=COOP[MG.id]?(me?(MG.id==='pinang'?'Kalian kompak sekali! Hadiahnya dapat!':'Kalian kompak sekali! Sampai garis akhir!'):'Waktunya habis. Coba lagi bareng-bareng ya!'):NET.on?((w===0)===NET.host?'Hore, kamu menang!':'Temanmu menang. Seru!'):MG.two?(w===0?'Pemain kiri menang!':'Pemain kanan menang!'):(me?'Hore, Popo menang! Dapat 5 koin.':MG.rival+' menang. Coba lagi yuk!');$('mgEnd').style.display='flex';hud();}
@@ -107,7 +109,7 @@ function miniTap(side,a,remote){const p=MG.p;if(!MG.run||!p||MG.t<0)return;if(NE
   if(k==='suit'){if(p.ph!==0||p.pick[side]>=0||a===undefined)return;p.pick[side]=a;sfx.tap();}
   else if(k==='tambang'){p.x+=side?.045:-.045;p.pull[side]=.12;MG.sh=.08;mgPuff(MG.W*(side?.8:.2),MG.H*.72,2,'#d9c08a',MG.H*.25);if(side===0||MG.two)sfx.tap();}
   else if(k==='karung'){if(p.st[side]>0)return;if(p.air[side]>0){p.st[side]=.7;p.air[side]=0;noise(.1,.15,'lowpass',400);}else{p.air[side]=.42;sfx.jump();mgPuff(MG.W*.1+p.pos[side]*MG.W*.76,MG.H*(.57+side*.27),4,'#e9dcc0',MG.H*.2);}}
-  else if(k==='dayung'){if(p.wob>0)return;if(side===p.last){p.wob=.6;MG.sh=.15;tone(160,.2,'sine',.08,-50);return;}p.last=side;p.pos+=.03;p.str[side]=.3;sfx.splash();mgPuff(MG.W*(.3+p.pos*.4)+(side?30:-30),MG.H*.74,5,'#cfeeff',MG.H*.25);if(!MG.two&&side===0)p.bot=.22;}
+  else if(k==='dayung'){if(p.wob>0)return;if(side===p.last){p.wob=.6;MG.sh=.15;tone(160,.2,'sine',.08,-50);return;}p.last=side;p.pos+=.03;p.str[side]=.3;sfx.splash();mgPuff(MG.W*(.3+p.pos*.4)+(side?30:-30),MG.H*.74,5,'#cfeeff',MG.H*.25);if(!MG.two&&side===0)p.bot=.22*mgBf();}
   else if(k==='bakiak'){if(p.wob>0)return;const b=Math.round(MG.t/BEAT);if(b<1||Math.abs(MG.t-b*BEAT)>.27){p.wob=.45;MG.sh=.1;tone(170,.15,'sine',.07,-40);return;}if(p.tb[side]===b)return;p.tb[side]=b;if(!MG.two&&side===0)p.tb[1]=b;sfx.tap();
     if(p.tb[0]===b&&p.tb[1]===b){p.pos+=1/14;p.ft^=1;p.hop=.25;tone(p.ft?330:392,.12,'square',.08);noise(.05,.15,'lowpass',700);mgPuff(MG.W*(.14+p.pos*.66),MG.H*.84,6,'#e9dcc0',MG.H*.2);}}
   else if(k==='pinang'){if(side===1){if(p.sup>0||p.rest>0)return;p.sup=1;tone(196,.25,'triangle',.1);mgPuff(MG.W*.5,MG.H*.86,5,'#e9dcc0',MG.H*.15);}
@@ -118,19 +120,19 @@ function miniStep(dt){const p=MG.p;if(NET.on&&!NET.host)return;if(!MG.run||!p)re
   if(k==='suit'){if(p.ph===0){if(ai&&p.pick[0]>=0&&p.pick[1]<0)p.pick[1]=Math.floor(Math.random()*3);if(p.pick[0]>=0&&p.pick[1]>=0){p.ph=1;p.pt=.9;}}
     else if(p.ph===1){p.pt-=dt;if(p.pt<=0){p.ph=2;p.pt=1.3;const a=p.pick[0],b=p.pick[1];p.rw=a===b?-1:((a+2)%3===b?0:1);if(p.rw>=0){p.sc[p.rw]++;sfx.coin();MG.sh=.2;mgPuff(MG.W*(p.rw?.62:.38),MG.H*.45,16,['#ffd84a','#fff'],MG.H*.5);}else sfx.tap();}}
     else{p.pt-=dt;if(p.pt<=0){if(p.sc[0]>=3)miniEnd(0);else if(p.sc[1]>=3)miniEnd(1);else{p.ph=0;p.pick=[-1,-1];}}}}
-  else if(k==='tambang'){if(ai&&MG.t>.6){p.ai-=dt;if(p.ai<=0){p.ai=.17+Math.random()*.12;p.x+=.045;p.pull[1]=.12;}}p.pull[0]-=dt;p.pull[1]-=dt;if(p.x<=-1)miniEnd(0);else if(p.x>=1)miniEnd(1);}
+  else if(k==='tambang'){if(ai&&MG.t>.6){p.ai-=dt;if(p.ai<=0){p.ai=(.17+Math.random()*.12)*mgBf();p.x+=.045;p.pull[1]=.12;}}p.pull[0]-=dt;p.pull[1]-=dt;if(p.x<=-1)miniEnd(0);else if(p.x>=1)miniEnd(1);}
   else if(k==='karung'){for(let s=0;s<2;s++){if(p.st[s]>0)p.st[s]-=dt;if(p.air[s]>0){p.air[s]-=dt;p.pos[s]+=dt/.42*.07;if(p.air[s]<=0){p.air[s]=0;noise(.05,.1,'lowpass',500);}}}
-    if(ai&&p.air[1]<=0&&p.st[1]<=0&&MG.t>.5){p.ai-=dt;if(p.ai<=0){p.ai=.16+Math.random()*.22;p.air[1]=.42;}}if(p.pos[0]>=1)miniEnd(0);else if(p.pos[1]>=1)miniEnd(1);}
+    if(ai&&p.air[1]<=0&&p.st[1]<=0&&MG.t>.5){p.ai-=dt;if(p.ai<=0){p.ai=(.16+Math.random()*.22)*mgBf();p.air[1]=.42;}}if(p.pos[0]>=1)miniEnd(0);else if(p.pos[1]>=1)miniEnd(1);}
   else if(k==='dayung'){p.tl-=dt;if(p.wob>0)p.wob-=dt;p.str[0]-=dt;p.str[1]-=dt;if(p.bot>0){p.bot-=dt;if(p.bot<=0&&p.last===0){p.last=1;p.pos+=.03;p.str[1]=.3;mgPuff(MG.W*(.3+p.pos*.4)+30,MG.H*.74,5,'#cfeeff',MG.H*.25);}}if(p.pos>=1)miniEnd(0);else if(p.tl<=0)miniEnd(1);}
   else if(k==='bakiak'){p.tl-=dt;if(p.wob>0)p.wob-=dt;if(p.hop>0)p.hop-=dt;const b=Math.round(MG.t/BEAT);if(b!==p.bb){p.bb=b;if(b>=1)tone(b%2?262:294,.07,'triangle',.05);}if(p.pos>=.999)miniEnd(0);else if(p.tl<=0)miniEnd(1);}
   else if(k==='pinang'){p.tl-=dt;if(p.cl>0)p.cl-=dt;if(p.slip>0)p.slip-=dt;if(p.rest>0)p.rest-=dt;if(p.sup>0){p.sup-=dt;if(p.sup<=0)p.rest=.45;}else p.pos=Math.max(0,p.pos-.025*dt);
-    if(ai&&p.sup<=0&&p.rest<=0){p.bot-=dt;if(p.bot<=0){p.bot=.25;p.sup=1;tone(196,.25,'triangle',.1);}}if(p.pos>=1)miniEnd(0);else if(p.tl<=0)miniEnd(1);}
+    if(ai&&p.sup<=0&&p.rest<=0){p.bot-=dt;if(p.bot<=0){p.bot=.25*mgBf();p.sup=1;tone(196,.25,'triangle',.1);}}if(p.pos>=1)miniEnd(0);else if(p.tl<=0)miniEnd(1);}
   else if(k==='sepeda'){for(let s=0;s<2;s++){if(p.st[s]>0)p.st[s]-=dt;if(p.air[s]>0)p.air[s]=Math.max(0,p.air[s]-dt);if(p.bo[s]>0)p.bo[s]-=dt;const tv=p.st[s]>0?3:p.bo[s]>0?15:10.5;p.v[s]+=(tv-p.v[s])*Math.min(1,dt*3);p.pos[s]+=p.v[s]*dt;
       for(let i=0;i<p.ob.length;i++){const o=p.ob[i];if(i<=p.hit[s]||Math.abs(o[0]-p.pos[s])>.7)continue;const up=p.air[s]>.08;if((o[1]<2&&!up)||(o[1]===3&&up)){p.hit[s]=i;p.st[s]=.9;p.air[s]=0;p.bo[s]=0;MG.sh=.15;noise(.15,.2,'lowpass',500);tone(200,.2,'sawtooth',.05,-90);mgPuff(MG.W*.3,MG.H*(.6+s*.24),8,'#e9dcc0',MG.H*.3);}}
-      if(ai&&s===1&&p.air[1]<=0&&p.st[1]<=0)for(const o of p.ob){const dd=o[0]-p.pos[1];if(dd>0&&dd<(o[1]===2?.6:2.6)&&o[1]!==3&&!o.t){o.t=1;if(Math.random()<.78){p.air[1]=.62;if(o[1]===2)p.bo[1]=1.6;}}}}
+      if(ai&&s===1&&p.air[1]<=0&&p.st[1]<=0)for(const o of p.ob){const dd=o[0]-p.pos[1];if(dd>0&&dd<(o[1]===2?.6:2.6)&&o[1]!==3&&!o.t){o.t=1;if(Math.random()<Math.min(.97,.78/mgBf())){p.air[1]=.62;if(o[1]===2)p.bo[1]=1.6;}}}}
     if(p.pos[0]>=p.len)miniEnd(0);else if(p.pos[1]>=p.len)miniEnd(1);}
   else{for(let s=0;s<2;s++){if(p.cd[s]>0)p.cd[s]-=dt;if(p.chomp[s]>0)p.chomp[s]-=dt;}
-    if(ai){const th=Math.sin(MG.t*2+p.ph[1]);if(Math.abs(th)<.12&&p.cd[1]<=0){p.cd[1]=.6;if(Math.random()<.45){p.bite[1]++;p.chomp[1]=.25;}}}if(p.bite[0]>=5)miniEnd(0);else if(p.bite[1]>=5)miniEnd(1);}}
+    if(ai){const th=Math.sin(MG.t*2+p.ph[1]);if(Math.abs(th)<.12&&p.cd[1]<=0){p.cd[1]=.6;if(Math.random()<Math.min(.9,.45/mgBf())){p.bite[1]++;p.chomp[1]=.25;}}}if(p.bite[0]>=5)miniEnd(0);else if(p.bite[1]>=5)miniEnd(1);}}
 function miniDraw(){const x=MG.ctx;if(!x||!x.fillRect)return;const W=MG.W,H=MG.H,p=MG.p,k=MG.id,E=(t,px,py,s)=>{x.font=s+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py);},
     T=(t,px,py,s,c)=>{x.font='800 '+s+'px "Baloo 2",Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=s*.22;x.strokeStyle='#2a1b4a';x.lineJoin='round';x.strokeText(t,px,py);x.fillStyle=c||'#fff';x.fillText(t,px,py);};
   x.save();if(MG.sh>0)x.translate((Math.random()-.5)*10*MG.sh/.2,(Math.random()-.5)*10*MG.sh/.2);
