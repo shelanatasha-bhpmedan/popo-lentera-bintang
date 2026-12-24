@@ -684,13 +684,9 @@ function house(x,z,rot,wall,roof,warm){
   boxes.push({x0:x-2.3,x1:x+2.3,z0:z-2.3,z1:z+2.3,y0:y,y1:y+3,dx:0,dy:0,dz:0,mv:null});if(!rot)circles.push({x:x+2.82,z:z+1.7,r:.38,top:y+1.1});
 }
 house(-10,30,0,0xfff1d6,0xe2574c,true);house(10,31,0,0xffe9c2,0x4a9be0,false);house(15,42,0,0xfff1d6,0xf2a03d,true);
-// sumur dan lapak pasar desa: bentuk sederhana dulu, lalu diganti model 3D siap pakai (CC0, lihat MODELS.md) begitu termuat
-(()=>{const wy=terrainH(-3,35.5),my=terrainH(-9.5,41.5),tmp=[part(CYL,tmat(0xcfc6b6,HT.st),-3,wy+.45,35.5,1.1,.9,1.1,scene),part(BOX,tmat(0x9a5f34,HT.pk),-9.5,my+.6,41.5,4.6,1.2,2.6,scene)];
-  circles.push({x:-3,z:35.5,r:1.45,top:wy+2.4},{x:-9.5,z:41.5,r:2.5,top:my+3});
-  mdlLoad('desa',P=>{for(const m of tmp)m.visible=false;const K=['building_home_A_red','building_home_B_blue','building_tavern_yellow'],SC=[5.6,4.9,3.9];
-    HS.forEach((g,i)=>{for(const c of g.children)c.visible=false;mdl(P,K[i],0,.2,0,SC[i],0,g);mdl(P,'barrel',2.82,.2,1.7,3.8,0,g);mdl(P,'crate_A_big',-2.95,.2,1.2,4.4,.3,g);if(i!==1)mdl(P,'sack',-2.9,.2,-.4,7,1.2,g);if(i)mdl(P,'bucket_water',2.9,.2,-.6,6,0,g);});
-    mdl(P,'building_well_red',-3,wy,35.5,4.2,.5);mdl(P,'bucket_water',-1.3,wy,36.6,6,0);
-    mdl(P,'building_market_blue',-9.5,my,41.5,2.7,Math.PI);mdl(P,'crate_B_big',-6.4,my,42.6,4.6,.5);mdl(P,'sack',-6.5,terrainH(-6.5,41.2),41.2,7,.2);mdl(P,'wheelbarrow',-12.9,terrainH(-12.9,40.2),40.2,5,2.2);});})();
+// rumah desa diganti model 3D siap pakai (CC0, lihat MODELS.md) begitu termuat; rumah lama tetap dipakai kalau gagal
+mdlLoad('desa',P=>{const K=['building_home_A_red','building_home_B_blue','building_tavern_yellow'],SC=[5.6,4.9,3.9];
+  HS.forEach((g,i)=>{for(const c of g.children)c.visible=false;mdl(P,K[i],0,.2,0,SC[i],0,g);mdl(P,'barrel',2.82,.2,1.7,3.8,0,g);mdl(P,'crate_A_big',-2.95,.2,1.2,4.4,.3,g);if(i!==1)mdl(P,'sack',-2.9,.2,-.4,7,1.2,g);if(i)mdl(P,'bucket_water',2.9,.2,-.6,6,0,g);});});
 // api unggun
 const fire={f:[],l:null,g:null};
 (()=>{const y=terrainH(0,27);for(let i=0;i<8;i++){const a=i*.785;part(DOD,i%2?0x9b948a:0xb4ada2,Math.cos(a)*.95,y+.14,27+Math.sin(a)*.95,.3,.24,.3,scene);}
