@@ -6,7 +6,7 @@ const KOP={st:0,cp:0,cps:[],dyn:[],rs:[],FIN:12,t:0,run:false,CK:{0:1,2:1,4:1,6:
   tips:['Lari zigzag di antara tumpukan karung','Jalan pelan di bambu, jangan nyebur ke lumpur','Lompat dari ban ke ban','Lompati kelapa yang menggelinding','Panjat tembok satu per satu, lalu turun','Lewat saat karung berayun menjauh','Naik papan yang bergeser kiri kanan','Ambil 5 karung beras supaya jalan ke gudang terbuka','Lawan arah ban berjalan','Lewat saat air berhenti menyemprot','Lompati palang yang menyapu lantai','Pantul naik ke Menara Bendera'],
   lyr:['Kopdes, kopdes, koperasi desa!','Beras, gula, kerupuk, ada semua!','Manager Popo siap siaga,','utang dicatat, senyum dijaga!','Satu, dua, tiga, baris yang rapi!','Yang nyalip antrean, push-up lagi!','Komandan Wowo teriak lagi:','Hidup Popowi! Hidup Popowi!']};
 const onKop=()=>P.x>120&&P.z<-90&&P.z>-230;
-function kopGo(){kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
+function kopGo(){if(KOP.deco)mdlLoad('kopdes',KOP.deco);kidOff(true);$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},450);if(racing)endRace(false);bossSleep();
   KOP.cp=0;KOP.st=0;KOP.t=0;KOP.run=false;KOP.spinT=0;KOP.woT=0;KOP.lk=-1;song=-2;musicPlay(6);for(const r of KOP.rs)r();const c=KOP.cps[0];respawn(c.x,c.y,c.z,1);safeA=safeB={x:c.x,y:c.y,z:c.z};cam.yaw=-Math.PI/2;P.rot=Math.PI/2;updCam(0,true);sfx.check();kopWoAt(1);
   for(const q of KOP.cps)if(q.ck)q.fm.color.setHex(q.i?0xe2382f:0x5cc46a);
   toast('Selamat datang, Manager Kopdes Popo! Ikuti latihan Komandan Wowo sampai Menara Bendera.',5);hud();}
@@ -36,9 +36,9 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   let cx=X+4.5;const dyn=u=>D.push({x:cx,u}),next=(i,len)=>{cx+=len;cpAt(i,cx+3.4,6.8,y);cx+=6.8;};
   // pos 0: halaman kopdes dengan warung koperasi
   cpAt(0,X,9,y);
-  {const g=grp(X-1.5,y,Z-5.6);part(BOX,0xfff3cf,0,1.3,0,5,2.6,2.2,g);const rf=part(PYR,0xe2382f,0,3.3,0,4.2,1.5,2.6,g);rf.rotation.y=Math.PI/4;const s=label('KOPDES POPO',3.6,.9,'#ffffff','#2c7a3a');s.position.set(0,2.2,1.16);g.add(s);part(BOX,0x8a5a2b,0,.55,1.2,3.2,.1,.6,g);for(let i=0;i<3;i++)part(BOX,[0xe9dcc0,0xffd84a,0xff8a3a][i],-1+i,.85,1.25,.6,.5,.4,g);}
+  {const g=grp(X-1.5,y,Z-5.6);KOP.shop=g;part(BOX,0xfff3cf,0,1.3,0,5,2.6,2.2,g);const rf=part(PYR,0xe2382f,0,3.3,0,4.2,1.5,2.6,g);rf.rotation.y=Math.PI/4;const s=label('KOPDES POPO',3.6,.9,'#ffffff','#2c7a3a');s.position.set(0,2.2,1.16);g.add(s);part(BOX,0x8a5a2b,0,.55,1.2,3.2,.1,.6,g);for(let i=0;i<3;i++)part(BOX,[0xe9dcc0,0xffd84a,0xff8a3a][i],-1+i,.85,1.25,.6,.5,.4,g);}
   // 1 zigzag karung beras
-  grass(cx+11,Z,20,8,y);[[5,-1.5],[10,1.5],[15,-1.5]].forEach(q=>{addBox(cx+q[0],Z+q[1],1.3,5,y,y+2.3,0xe9dcc0,0xd9c7a0);addCoin(cx+q[0],Z-q[1]*2,y+1);});
+  grass(cx+11,Z,20,8,y);KOP.sw=[];[[5,-1.5],[10,1.5],[15,-1.5]].forEach(q=>{KOP.sw.push(addBox(cx+q[0],Z+q[1],1.3,5,y,y+2.3,0xe9dcc0,0xd9c7a0));addCoin(cx+q[0],Z-q[1]*2,y+1);});
   next(1,22);
   // 2 titian bambu
   [[3.75,0],[10.2,1.9],[16.7,-1.3]].forEach(q=>{addBox(cx+q[0],Z+q[1],5.5,.85,y-.4,y,0x9bc46a,0xb9d98a);addCoin(cx+q[0],Z+q[1],y+1);});
@@ -63,7 +63,7 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   // 8 angkut karung ke gudang
   {grass(cx+5,Z,8,8,y);const st=[],br=addBox(cx+18.4,Z,9.6,2.6,y-.4,y,0xc98f4e,0xd9a55c);hide(br,true);const gate=grp(cx+13.8,y,Z);for(const s of[-1,1])part(BOX,0x8a5a2b,0,1.6,s*1.6,.3,3.2,.3,gate);const sg=label('GUDANG',3,.8,'#2c7a3a','#ffffff');sg.position.set(0,3.4,0);sg.rotation.y=-Math.PI/2;gate.add(sg);
     [[5,-7],[5,7],[11,-5],[11,5],[11.6,0]].forEach((q,i)=>{const x=cx+q[0],z=Z+q[1];grass(x,z,2.6,2.6,y);const m=part(BOX,0xe9dcc0,x,y+.9,z,.7,.5,.5);part(BOX,0x2c7a3a,0,0,0,1.02,.3,1.02,m);m.userData.nolod=1;scene.add(m);st.push({x,z,m,got:false});});
-    KOP.rs.push(()=>{st.forEach(o=>{o.got=false;o.m.visible=true;});hide(br,true);});
+    KOP.s8=st;KOP.rs.push(()=>{st.forEach(o=>{o.got=false;o.m.visible=true;});hide(br,true);});
     dyn(dt=>{for(const o of st){if(o.got)continue;o.m.rotation.y+=dt*2;o.m.position.y=y+.9+Math.sin(T0*3+o.x)*.12;if(Math.hypot(P.x-o.x,P.z-o.z)<1.4&&Math.abs(P.y-y)<3.2){o.got=true;o.m.visible=false;const n=st.filter(q=>q.got).length;sfx.star();burst(o.x,y+1.2,o.z,14,0xffe27a,5,.12);toast(n>=5?'Lima karung terkumpul! Jalan ke gudang terbuka.':'Karung beras '+n+'/5',2.2);if(n>=5)hide(br,false);}}});}
   next(8,24.4);
   // 9 ban berjalan gudang
@@ -83,9 +83,29 @@ function kopGoal(){const T=(e,t,o)=>o?{e,t,x:o.x,z:o.z}:{e,t},st=KOP.st;
   [[3,0],[9,2.5],[15,5]].forEach((q,i)=>{grass(cx+q[0],Z,3.4,3.4,y+q[1],[0x4aa3ff,0xff8a3a,0x5cc46a][i]);addSpring(cx+q[0],Z,15.5,true);});
   {const x=cx+24.5,top=y+7.5;KOP.cps.push({i:12,x,y:top,z:Z,fm:new THREE.MeshLambertMaterial({color:0xffd84a}),ck:false});addBox(x,Z,10,10,top-9,top,0xc96f4a,GR);const g=grp(x+2.6,top,Z);part(CYL,0xe9e9ef,0,2.6,0,.09,5.2,.09,g);part(SPH,0xffd84a,0,5.3,0,.2,.2,.2,g);const fl=label('KOPDES',2.4,1.3,'#2c7a3a','#ffd84a');fl.position.set(1.25,4.4,0);g.add(fl);KOP.fin={x:x+2.6,z:Z,g,top,fl};circles.push({x:x+2.6,z:Z,r:.3,top:top+5});KOP.end=x;}
   // lumpur di bawah lintasan
-  {const L=KOP.end-X+40,m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xa9744a,map:tclone(HT.dr,Math.round(L/7),5)}));m.position.set(X+L/2-20,6.3,Z);m.scale.set(L,.3,34);m.receiveShadow=true;m.userData.nolod=1;scene.add(m);for(let i=0;i<26;i++){const p=part(SPH,0x6f4526,X-10+i*(L/26),6.45,Z+(i%2?1:-1)*(5+(i*7)%9),1.6+(i%3)*.6,.12,1.2+(i%2)*.7);scene.add(p);}}
+  {const L=KOP.end-X+40,m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0x86c95a,map:tclone(HT.dr,Math.round(L/7),5)}));m.position.set(X+L/2-20,6.3,Z);m.scale.set(L,.3,34);m.receiveShadow=true;m.userData.nolod=1;scene.add(m);{const mu=new THREE.Mesh(BOX,new THREE.MeshPhongMaterial({color:0x9a6740,map:tclone(HT.dr,Math.round(L/6),3),specular:0x554433,shininess:30}));mu.position.set(X+L/2-20,6.83,Z);mu.scale.set(L,.64,18.6);mu.receiveShadow=true;mu.userData.nolod=1;scene.add(mu);}for(let i=0;i<26;i++){const p=part(SPH,0x6f4526,X-10+i*(L/26),7.15,Z+(i%2?1:-1)*(2.5+(i*7)%6),1.6+(i%3)*.6,.12,1.2+(i%2)*.7);scene.add(p);}}
   // pohon kelapa dan bendera kecil hiasan
   for(let i=0;i<12;i++){const x=X+8+i*24,z=Z+(i%2?12:-12),g=palmAt(x,6.4,z,1.45,true);g.userData.nolod=1;part(SPH,i%2?0x5aa64a:0x4c9440,x+3.2,6.75,z+(i%2?-2.4:2.4),1.3,.7,1.1,scene);part(DOD,i%3?0x9b948a:0xb4ada2,x-4.5,6.7,z+(i%2?2:-2),.6+(i%3)*.25,.5,.7,scene);}
+  // kampung koperasi dan kemah latihan di kiri kanan lintasan, dari model 3D siap pakai (CC0, lihat MODELS.md)
+  KOP.deco=P=>{if(KOP.decoOn)return;KOP.decoOn=1;const GY=6.45,E=KOP.end,N=Z-13,S=Z+13,inst={},I=(k,x,yy,z,s,r)=>(inst[k]||(inst[k]=[])).push([x,yy,z,s,r||0]);
+    {const g=KOP.shop;if(g&&g.children.length>2){g.children[0].visible=g.children[1].visible=false;mdl(P,'building_market_green',0,0,-.9,2.9,0,g);g.children[2].position.set(0,3.15,.2);}}
+    // panggung Komandan Wowo dekat garis awal
+    mdl(P,'building_stage_A',X+9,GY,N+1.5,6,0);I('flag_red',X+5.6,GY+1.6,N+1,11);I('flag_yellow',X+12.6,GY+1.6,N+1,11);
+    {const s=label('MARKAS LATIHAN',6.4,1.1,'#2c7a3a','#ffd84a');s.position.set(X+9,GY+4.6,N-1.6);s.rotation.y=-Math.PI/2;s.userData.nolod=1;scene.add(s);for(const e of[-1,1])scene.add(part(CYL,0x8a5a2b,X+9+e*3,GY+2.3,N-1.6,.12,4.6,.12));}
+    const F=[['building_home_A_green',5.5],['tent',7],['trees_A_medium',4.2],['building_windmill_green',5.5],['pile'],['building_home_B_green',5],['tent',7],['building_tower_A_green',4.2],['hills_B',4.6],['building_well_green',4.6],['tent',7],['pile']];
+    for(const sd of[N,S]){const north=sd===N,rot=north?0:Math.PI;let j=0;for(let x=X+22;x<E+14;x+=12,j++){let palm=false;for(let i=0;i<12;i++)if((i%2===0)===north&&Math.abs(x-(X+8+i*24))<5.5)palm=true;if(palm)continue;
+        const f=F[(j+(north?0:5))%F.length],z=sd+((j*37)%5-2)*.5;
+        if(f[0]==='pile'){I('crate_A_big',x-1.2,GY,z,6);I('crate_B_big',x+.3,GY,z+.4,6,.4);I('crate_A_big',x-.5,GY+1.26,z+.15,5,.25);I('barrel',x+2,GY,z-.5,6);I('barrel',x+2.9,GY,z+.7,5.4,1);I('pallet',x-3,GY,z+.6,7,.3);for(let k=0;k<3;k++)I('sack',x-3+k*.25,GY+.56+k*.5,z+.6,10,.3+k*.5);mdl(P,'wheelbarrow',x+.8,GY,z+(north?2.6:-2.6),6,rot+.7);}
+        else if(f[0]==='tent'){I('tent',x-1.9,GY,z,7,rot+.3);I('tent',x+2.2,GY,z+(north?-1:1),6.2,rot-.4);I('bucket_water',x+.3,GY,z+(north?2.2:-2.2),7);I('barrel',x+4.4,GY,z+(north?1.5:-1.5),5.5);}
+        else mdl(P,f[0],x,GY,z+(f[0]==='building_tower_A_green'?(north?-1.5:1.5):0),f[1],rot);}
+      // deret pohon di belakang, pagar kayu dan bendera di tepi lumpur
+      let n=0;for(let x=X-17;x<E+18;x+=6.5,n++)I(n%2?'tree_single_A':'tree_single_B',x+((n*13)%5-2)*.6,GY+.4,sd+(north?-3.4:3.4)+((n*7)%3-1)*.4,5.2+(n%3)*.9,n*1.3);
+      const zf=north?Z-9.8:Z+9.8;n=0;for(let x=X-15;x<E+16;x+=3.48,n++){if(n%6===5)continue;I('fence_wood_straight',x,GY,zf-3,3,Math.PI/2);if(n%4===0)I(['flag_green','flag_yellow','flag_red'][(n/4)%3],x-1.7,GY+1.5,zf,9,north?0:Math.PI);}
+      for(let k=0;k<14;k++)I('rock_single_C',X+6+k*((E-X)/14)+(k%3),7.1,Z+(north?-1:1)*(6.2+(k*5)%3),5+(k%3)*1.5,k*2.1);}
+    // karung beras sungguhan untuk tembok zigzag dan karung angkut
+    for(const b of KOP.sw||[]){for(const c of b.m.children)c.visible=false;const bx=(b.x0+b.x1)/2;for(let ly=0;ly<4;ly++)for(let k=0;k<3;k++)I('sack',bx+((ly+k)%2?.07:-.07),b.y0+ly*.575,b.z0+.97+k*1.63,10.5,ly%2?.1:-.08);}
+    for(const o of KOP.s8||[]){o.m.geometry=P.geo.sack;o.m.material=P.mat;o.m.scale.setScalar(12);for(const c of o.m.children)c.visible=false;}
+    for(const k in inst)mdlInst(P,k,inst[k]);};
   // Komandan Wowo: beruang rekaan berseragam loreng dan berbaret
   {const g=new THREE.Group(),BR=0x8a5a3a,LT=0xd9b48a;g.userData.nolod=1;part(SPH,BR,0,.62,0,.5,.56,.46,g);part(SPH,camoM,0,.6,0,.53,.5,.49,g);part(BOX,0x3f2015,0,.36,0,.56*2,.09,.52*2,g).scale.set(1.08,.09,1);
     const hd=new THREE.Group();hd.position.set(0,1.42,.02);g.add(hd);part(SPH,BR,0,0,0,.46,.42,.42,hd);for(const s of[-1,1]){part(SPH,BR,s*.33,.33,0,.15,.15,.09,hd);part(SPH,0x21110a,s*.16,.08,.37,.06,.07,.04,hd);}part(SPH,LT,0,-.1,.32,.22,.17,.17,hd);part(SPH,0x21110a,0,-.04,.48,.07,.05,.04,hd);
